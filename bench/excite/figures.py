@@ -19,6 +19,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
+from bench import superbench as sb
 from bench.excite.attn_report import auc, hits
 from bench.stats import sign_test
 from bench.guidance.figures import BLUE, FPS, GRID, INK, INK2, panel, plt, save
@@ -182,7 +183,7 @@ def fig_neglect(out, probe="omnivoice_attn_probe_missed.pt", bins_per_window=12,
     (a) no guidance; (b) excitation in steps 1-K, the attention used (with the bias); (c) the window frames' own
     attention (bias taken out), median over items. From `bench.excite.probe_attn_omnivoice --at 1 ... 32`."""
     p = torch.load(out / "attn" / probe, weights_only=False)
-    ids = [i for i in p if all(p[i][s]["same_audio"] for s in ("base", "e2"))]
+    ids = [i for i in sb.reported("omnivoice", p) if all(p[i][s]["same_audio"] for s in ("base", "e2"))]
     n_steps = max(p[ids[0]]["base"]["steps"])
     edges = np.linspace(-span, 1 + span, int(bins_per_window * (1 + 2 * span)) + 1)
 

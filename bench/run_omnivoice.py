@@ -3,7 +3,7 @@
 Writes <out>/omnivoice_<setting>/<id>.wav and one row per clip to <out>/timing.jsonl. Resumes a stopped run.
 Every setting of an item gets the same seed and reference voice.
 
-    python -m bench.run_omnivoice --out out [--settings base e2] [--per_type 2]
+    python -m bench.run_omnivoice --out out [--settings base e2] [--per_type 2] [--lang zh]
 """
 import argparse
 import os
@@ -58,6 +58,8 @@ def main():
     ap.add_argument("--settings", nargs="+", default=list(sb.SETTINGS), choices=list(sb.SETTINGS))
     ap.add_argument("--per_type", type=int, default=0, help="first N items of each type (0: all)")
     ap.add_argument("--seed", type=int, default=sb.CONFIG["seed"])
+    ap.add_argument("--lang", default="en", choices=sb.LANGS, help="item set (not en: --out separately)")
+    ap.add_argument("--suffix", default="", help="appended to system names, e.g. _k4 for a run with --steps 4")
     ap.add_argument("--max_vram_gb", type=float, default=0, help="cap this process's GPU memory (0: no cap)")
     add_args(ap)
     args = ap.parse_args()
@@ -68,7 +70,7 @@ def main():
     if args.max_vram_gb:
         total = torch.cuda.get_device_properties(0).total_memory
         torch.cuda.set_per_process_memory_fraction(min(1.0, args.max_vram_gb * 2**30 / total), 0)
-    items = sb.items("omnivoice", per_type=args.per_type)
+    items = sb.items("omnivoice", lang=args.lang, per_type=args.per_type)
     args.out.mkdir(parents=True, exist_ok=True)
     done = sb.done_rows(args.out)
     model, guide = load(args)
@@ -78,21 +80,26 @@ def main():
         if k == 0:  # untimed warm-up of every shape
             for name in args.settings:
                 guide.setting = sb.SETTINGS[name]
-                model.generate(text=it["text"], language="en", voice_clone_prompt=prompt)
+                model.generate(text=it["text"], language=sb.speech_lang(args.lang), voice_clone_prompt=prompt)
         for name in args.settings:
-            system = f"omnivoice_{name}"
+            system = f"omnivoice_{name}{args.suffix}"
             if (system, it["id"]) in done:
                 continue
             (args.out / system).mkdir(exist_ok=True)
-            guide.setting = sb.SETTINGS[name]
+            guide.setting, guide.last = sb.SETTINGS[name], None
             torch.manual_seed(args.seed)
             torch.cuda.synchronize()
             start = time.perf_counter()
-            audio = model.generate(text=it["text"], language="en", voice_clone_prompt=prompt)[0]
+            audio = model.generate(text=it["text"], language=sb.speech_lang(args.lang), voice_clone_prompt=prompt)[0]
             torch.cuda.synchronize()
             gen_s = time.perf_counter() - start
             audio = torch.as_tensor(audio).squeeze().float().cpu().numpy()
             sf.write(args.out / system / f"{it['id']}.wav", audio, model.sampling_rate)
+            if guide.last is not None:  # the window, in frames (25/s) of the generated length T
+                frames = guide.last["window"].nonzero().squeeze(-1).tolist()
+                sb.append_jsonl(args.out / "windows.jsonl", {"id": it["id"], "system": system,
+                                                            "lo": frames[0], "hi": frames[-1] + 1,
+                                                            "T": len(guide.last["window"])})
             sb.append_jsonl(args.out / "timing.jsonl", {"id": it["id"], "system": system, "type": it["type"],
                                                        "gen_s": round(gen_s, 3),
                                                        "out_s": round(len(audio) / model.sampling_rate, 2)})

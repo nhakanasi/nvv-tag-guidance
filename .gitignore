@@ -15,3 +15,5 @@ __pycache__/
 
 # Attention traces behind bench/excite/README.md are kept
 !results/attn/*.pt
+
+colab/*.zip

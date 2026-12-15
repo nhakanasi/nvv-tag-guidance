@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listening test</title>
+<style>
+  :root { --ink: #1d1d1f; --muted: #6b6b70; --line: #d9d9de; --accent: #2457c5; --bg: #fafafa; --card: #fff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  main { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 20px; margin-top: 16px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  .text { font-size: 19px; margin: 12px 0 16px; }
+  .tag { background: #fff2c2; border-radius: 4px; padding: 0 4px; font-weight: 600; }
+  audio { width: 100%; }
+  fieldset { border: 0; padding: 0; margin: 18px 0 0; }
+  legend { font-weight: 600; margin-bottom: 6px; }
+  .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opts label { border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; cursor: pointer; user-select: none; }
+  .opts input { margin-right: 6px; }
+  .opts label:has(input:checked) { border-color: var(--accent); background: #eaf0fc; }
+  .nav { display: flex; gap: 8px; align-items: center; margin-top: 20px; }
+  button { font: inherit; padding: 8px 16px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .45; cursor: default; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+  .bar > div { height: 100%; background: var(--accent); width: 0; }
+  input[type=text] { font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; width: 260px; }
+  .warn { color: #b3261e; font-size: 14px; min-height: 1.5em; margin-top: 8px; }
+  ul { padding-left: 20px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Listening test</h1>
+
+  <section id="start" class="card">
+    <p>Each clip is a sentence spoken by a speech model. The text shows a sound in brackets, such as
+      <span class="tag">[laughter]</span>, at the place where the speaker was asked to make it.</p>
+    <p>For each clip:</p>
+    <ul>
+      <li><b>Is the bracketed sound there?</b> Choose <i>at its place</i> if you hear it next to the bracket (give or take a
+        word or two), <i>elsewhere</i> if you hear it somewhere else in the clip, <i>not there</i> if you do not hear it.</li>
+      <li>Optionally, say whether you hear any other non-verbal sound the text does not ask for, and rate overall naturalness.</li>
+    </ul>
+    <p>Judge each clip on its own. Use headphones in a quiet room. Play a clip as often as you like. Your answers are saved in
+      this browser as you go, so you can close the page and continue later with the same name.</p>
+    <p class="muted">Keys: 1 at its place, 2 elsewhere, 3 not there, 4 not sure, Space play/pause, Enter next.</p>
+    <label>Your name or ID: <input id="who" type="text" autocomplete="off"></label>
+    <div class="nav"><button id="go" class="primary">Start</button></div>
+    <div class="warn" id="startWarn"></div>
+  </section>
+
+  <section id="test" hidden>
+    <div class="muted"><span id="pos"></span> · <span id="done"></span> answered</div>
+    <div class="bar"><div id="fill"></div></div>
+    <div class="card">
+      <audio id="player" controls preload="auto"></audio>
+      <div class="text" id="text"></div>
+
+      <fieldset>
+        <legend>1. Is the bracketed sound there?</legend>
+        <div class="opts" id="q1">
+          <label><input type="radio" name="present" value="at place">at its place</label>
+          <label><input type="radio" name="present" value="elsewhere">elsewhere in the clip</label>
+          <label><input type="radio" name="present" value="absent">not there</label>
+          <label><input type="radio" name="present" value="not sure">not sure</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>2. Any other non-verbal sound the text does not ask for? <span class="muted">(optional)</span></legend>
+        <div class="opts">
+          <label><input type="radio" name="other" value="yes">yes</label>
+          <label><input type="radio" name="other" value="no">no</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>3. Overall naturalness <span class="muted">(optional; 1 bad, 5 excellent)</span></legend>
+        <div class="opts">
+          <label><input type="radio" name="mos" value="1">1</label>
+          <label><input type="radio" name="mos" value="2">2</label>
+          <label><input type="radio" name="mos" value="3">3</label>
+          <label><input type="radio" name="mos" value="4">4</label>
+          <label><input type="radio" name="mos" value="5">5</label>
+        </div>
+      </fieldset>
+
+      <div class="nav">
+        <button id="prev">Back</button>
+        <button id="next" class="primary">Next</button>
+        <span style="flex:1"></span>
+        <button id="export">Download answers</button>
+      </div>
+      <div class="warn" id="warn"></div>
+    </div>
+  </section>
+
+  <section id="end" class="card" hidden>
+    <p><b>All clips answered. Thank you.</b></p>
+    <p>Click below to download your answers, and send the file back.</p>
+    <div class="nav"><button id="export2" class="primary">Download answers</button><button id="review">Review answers</button></div>
+  </section>
+</main>
+
+<script>
+const CLIPS = __CLIPS__;
+const $ = id => document.getElementById(id);
+let who = "", order = [], i = 0, ans = {};
+
+function hash(s) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
+function shuffled(arr, seed) {  // per-listener order, stable across reloads
+  const a = arr.slice(); let x = seed || 1;
+  for (let k = a.length - 1; k > 0; k--) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; const j = (x >>> 0) % (k + 1); [a[k], a[j]] = [a[j], a[k]]; }
+  return a;
+}
+const key = () => "listening:" + who;
+const save = () => localStorage.setItem(key(), JSON.stringify({ i, ans }));
+const esc = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const answered = () => order.filter(c => ans[c.clip] && ans[c.clip].present).length;
+
+function show() {
+  const c = order[i], a = ans[c.clip] || {};
+  $("player").src = "audio/" + c.clip + ".wav";
+  $("text").innerHTML = esc(c.text).replace(/\[([^\]]+)\]/g, '<span class="tag">[$1]</span>');
+  for (const name of ["present", "other", "mos"])
+    document.querySelectorAll(`input[name=${name}]`).forEach(r => r.checked = a[name] === r.value);
+  $("pos").textContent = `Clip ${i + 1} of ${order.length}`;
+  $("done").textContent = answered();
+  $("fill").style.width = (100 * answered() / order.length) + "%";
+  $("prev").disabled = i === 0;
+  $("next").textContent = i === order.length - 1 ? "Finish" : "Next";
+  $("warn").textContent = "";
+}
+
+function record(e) {
+  const c = order[i].clip;
+  ans[c] = Object.assign(ans[c] || {}, { [e.target.name]: e.target.value, time: new Date().toISOString() });
+  save(); $("done").textContent = answered(); $("fill").style.width = (100 * answered() / order.length) + "%";
+}
+
+function next() {
+  if (!(ans[order[i].clip] || {}).present) { $("warn").textContent = "Please answer question 1 first."; return; }
+  if (i < order.length - 1) { i++; save(); show(); $("player").play().catch(() => {}); return; }
+  const missing = order.findIndex(c => !(ans[c.clip] || {}).present);
+  if (missing >= 0) { i = missing; save(); show(); $("warn").textContent = "This clip still needs an answer."; return; }
+  $("test").hidden = true; $("end").hidden = false;
+}
+
+function exportCsv() {
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const rows = [["listener", "clip", "present", "other", "mos", "time"].join(",")];
+  for (const c of CLIPS) { const a = ans[c.clip] || {}; rows.push([who, c.clip, a.present, a.other, a.mos, a.time].map(q).join(",")); }
+  const url = URL.createObjectURL(new Blob([rows.join("\n") + "\n"], { type: "text/csv" }));
+  const link = Object.assign(document.createElement("a"), { href: url, download: `answers_${who.replace(/\W+/g, "_")}.csv` });
+  document.body.appendChild(link); link.click(); link.remove(); URL.revokeObjectURL(url);
+}
+
+$("go").onclick = () => {
+  who = $("who").value.trim();
+  if (!who) { $("startWarn").textContent = "Please enter a name or ID."; return; }
+  order = shuffled(CLIPS, hash(who));
+  const saved = JSON.parse(localStorage.getItem(key()) || "null");
+  if (saved) ({ i, ans } = saved);
+  $("start").hidden = true; $("test").hidden = false; show();
+};
+$("who").addEventListener("keydown", e => { if (e.key === "Enter") $("go").click(); });
+document.querySelectorAll("#test input[type=radio]").forEach(r => r.addEventListener("change", record));
+$("prev").onclick = () => { if (i > 0) { i--; save(); show(); } };
+$("next").onclick = next;
+$("export").onclick = $("export2").onclick = exportCsv;
+$("review").onclick = () => { $("end").hidden = true; $("test").hidden = false; i = 0; show(); };
+
+document.addEventListener("keydown", e => {
+  if ($("test").hidden || e.target.tagName === "INPUT" && e.target.type === "text") return;
+  if (["BUTTON", "AUDIO"].includes(e.target.tagName) && (e.key === " " || e.key === "Enter")) return;  // native action
+  const opts = { "1": "at place", "2": "elsewhere", "3": "absent", "4": "not sure" };
+  if (opts[e.key]) { const r = document.querySelector(`input[name=present][value="${opts[e.key]}"]`); r.checked = true; r.dispatchEvent(new Event("change")); }
+  else if (e.key === " ") { e.preventDefault(); const p = $("player"); p.paused ? p.play() : p.pause(); }
+  else if (e.key === "Enter") { e.preventDefault(); next(); }
+});
+</script>
+</body>
+</html>

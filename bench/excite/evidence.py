@@ -52,6 +52,10 @@ def attention_section(out, lines):
         lines += ["Attention shares skipped: torch is not installed.", ""]
         return None
     traces = {f.stem: torch.load(f) for f in attn.glob("*.pt")} if attn.exists() else {}
+    for name in ("omnivoice_base", "omnivoice_e2", "cosyvoice_base", "cosyvoice_e2"):  # reported items only
+        if isinstance(traces.get(name), dict):
+            keep = set(sb.reported(name, traces[name]))
+            traces[name] = {i: r for i, r in traces[name].items() if i in keep}
     rows = []
     ob, oe = traces.get("omnivoice_base"), traces.get("omnivoice_e2")
     if ob and oe:

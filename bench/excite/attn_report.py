@@ -23,12 +23,14 @@ from pathlib import Path
 
 import torch
 
+from bench import superbench as sb
 from bench.outcomes import outcome
 
 
 def hits(root, system, delta=2):
     preds = json.loads((root / system / f"{system}.json").read_text(encoding="utf-8")).values()
-    return {p["id"]: outcome(p, delta) == "hit" for p in preds}
+    keep = set(sb.reported(system, [p["id"] for p in preds]))
+    return {p["id"]: outcome(p, delta) == "hit" for p in preds if p["id"] in keep}
 
 
 def auc(pos, neg):
@@ -67,6 +69,8 @@ def main():
         hb, he = hits(pred_root, f"{model}_base"), hits(pred_root, f"{model}_e2")
         rows, layer_rows = {}, []
         for i in base:
+            if i not in hb or i not in he:
+                continue
             bn, _ = per_layer(model, base[i])
             en, ex = per_layer(model, e2[i])
             if bn is None or en is None:

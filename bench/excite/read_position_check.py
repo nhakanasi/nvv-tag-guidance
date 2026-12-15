@@ -6,6 +6,7 @@ step: the Spearman correlation between the peak's text position and the step ind
 for the mean over all layers, and for the mean over --layers (the read position the method uses).
 
     python -m bench.excite.read_position_check --items 4
+    python -m bench.excite.read_position_check --lang en_dev --per_type 4 --items 28 --out out_dev   # dev check
 
 Writes <out>/read_position_check.md and prints it.
 """
@@ -37,12 +38,14 @@ def spearman(x, y):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, default=Path("out"))
-    ap.add_argument("--items", type=int, default=4, help="first item of each of the first N types")
+    ap.add_argument("--items", type=int, default=4, help="at most N items")
+    ap.add_argument("--per_type", type=int, default=1, help="first N items of each type")
+    ap.add_argument("--lang", default="en", choices=sb.LANGS)
     ap.add_argument("--seed", type=int, default=sb.CONFIG["seed"])
     run_cosyvoice.add_args(ap)
     args = ap.parse_args()
 
-    items = sb.items("cosyvoice", per_type=1)[:args.items]
+    items = sb.items("cosyvoice", lang=args.lang, per_type=args.per_type)[:args.items]
     cosy = run_cosyvoice.Cosy(args)
     n_layers = cosy.lm.llm.model.config.num_hidden_layers
     rows, per_layer = [], {layer: [] for layer in range(n_layers)}
@@ -75,6 +78,9 @@ def main():
     for layer, v in per_layer.items():
         v = [x for x in v if x == x]  # nan: the peak never moves on that item
         lines.append(f"| {layer} | {min(v):.2f} | {sum(v) / len(v):.2f} |" if v else f"| {layer} | - | - |")
+    mean = {layer: sum(x for x in v if x == x) / max(1, sum(x == x for x in v)) for layer, v in per_layer.items()}
+    lines += ["", "Layers by mean correlation: " + ", ".join(f"{k} ({mean[k]:.2f})" for k in
+                                                          sorted(mean, key=mean.get, reverse=True)[:6])]
     text = "\n".join(lines) + "\n"
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / "read_position_check.md").write_text(text, encoding="utf-8")

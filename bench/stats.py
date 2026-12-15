@@ -22,7 +22,9 @@ class Judged:
     def preds(self, system):
         if system not in self._preds:
             path = self.root / f"run{self.run}" / system / f"{system}.json"
-            self._preds[system] = {p["id"]: p for p in json.loads(path.read_text(encoding="utf-8")).values()}
+            preds = {p["id"]: p for p in json.loads(path.read_text(encoding="utf-8")).values()}
+            keep = set(sb.reported(system, preds))
+            self._preds[system] = {i: p for i, p in preds.items() if i in keep}
         return self._preds[system]
 
     def outcomes(self, system):

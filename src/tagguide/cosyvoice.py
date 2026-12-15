@@ -119,7 +119,7 @@ def guided_inference(lm, reader, job):
         # job["lazy"]: the extra streams run only at steps in the window; the tokens emitted since their last run are
         # fed then as one chunk (same inputs, so the same log-probabilities up to float error), not one per step.
         lazy = job.get("lazy", False)
-        caches, out_tokens, in_win, inside = [None] * len(streams), [], False, 0
+        caches, out_tokens, in_win, inside, trace = [None] * len(streams), [], False, 0, []
         pending = [[] for _ in streams]
         inputs = streams
         for i in range(max_len):
@@ -146,7 +146,9 @@ def guided_inference(lm, reader, job):
             if in_win:  # renormalized even with no contrast, as in the runs reported
                 c = contrast.apply(c, lps[0], lps[1:], job["setting"]).log_softmax(dim=-1)
             top = self.sampling_ids(c.squeeze(0), out_tokens, sampling, ignore_eos=i < min_len)
-            # job["gate"](pos): another localization, for analysis (bench/guidance/control_cosyvoice.py)
+            trace.append(in_win)
+            # job["gate"](pos): another localization, for analysis (bench/guidance/control_cosyvoice.py,
+            # bench/window/sweep_cosyvoice.py); called once per step
             at_tag = job["gate"](pos) if "gate" in job else lo <= pos < hi
             inside += at_tag
             in_win = bool(l1 or l2 or bias) and at_tag
@@ -157,5 +159,7 @@ def guided_inference(lm, reader, job):
             nxt = self.speech_embedding.weight[top].reshape(1, 1, -1)
             inputs = [nxt] * len(streams)
         job["in_window"] = inside / max(len(out_tokens), 1)
+        # for analysis (bench/window/locality.py): the speech tokens and whether each was sampled in the window
+        job["tokens"], job["guided"] = out_tokens, trace[:len(out_tokens)]
 
     return types.MethodType(inference, lm)

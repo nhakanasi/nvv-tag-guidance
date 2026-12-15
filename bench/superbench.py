@@ -8,6 +8,7 @@ Paths and keys come from the environment or from <repo>/.env (loaded here, witho
 NVV_SUPERBENCH (benchmark checkout, default third_party/NVV-SuperBench), OMNIVOICE_CKPT, COSYVOICE_REPO,
 COSYVOICE_MODEL_DIR, QWEN_API_KEY, QWEN_BASE_URL.
 """
+import functools
 import json
 import os
 import re
@@ -32,6 +33,7 @@ BENCH = Path(os.environ.get("NVV_SUPERBENCH", ROOT / "third_party" / "NVV-SuperB
 CONFIG = yaml.safe_load((ROOT / "configs" / "superbench.yaml").read_text(encoding="utf-8"))
 SETTINGS = {name: tuple(v) for name, v in CONFIG["settings"].items()}
 MARK_RE = re.compile(r"<[^<>]+>")
+MARK_RE_SPACED = re.compile(r"\s*<[^<>]+>\s*")
 
 
 def read_jsonl(path):
@@ -55,13 +57,28 @@ def tidy(text):
     return re.sub(r"\s+([,.!?;:])", r"\1", text)
 
 
+LANGS = ["en", "zh", "vi", "en_dev"]  # item sets; en_dev: English dev items from bench/make_dev.py
+
+
+def speech_lang(lang):
+    """The language an item set is spoken in (en_dev is English)."""
+    return lang.split("_")[0]
+
+
+def dataset(lang):
+    """Items in NVV-SuperBench's schema: the benchmark's English and Chinese sets, or our own set
+    (data/nvbench_data_<lang>.json: Vietnamese from bench/make_vi.py, the English dev set from bench/make_dev.py)."""
+    path = BENCH / "dataset" / f"nvbench_data_{lang}.json"
+    return path if lang in ("en", "zh") else ROOT / "data" / f"nvbench_data_{lang}.json"
+
+
 def items(system, lang="en", types=None, per_type=0):
     """Benchmark items whose type the system covers, with the system's native tag in `text`.
 
     Returns dicts: id, type, tag, text (native tag), notag (tag removed), confuser (tag replaced by its confuser).
     """
-    tagmap, confuser = CONFIG[system]["tags"], CONFIG[system]["confuser"]
-    rows = json.loads((BENCH / "dataset" / f"nvbench_data_{lang}.json").read_text(encoding="utf-8"))
+    tagmap, confuser = CONFIG[system]["tags"], CONFIG[system].get("confuser", {})  # baselines have no confuser
+    rows = json.loads(dataset(lang).read_text(encoding="utf-8"))
     out, seen = [], {}
     for r in rows:
         kind = r["non_verbal_events"][0]
@@ -71,19 +88,47 @@ def items(system, lang="en", types=None, per_type=0):
             continue
         seen[kind] = seen.get(kind, 0) + 1
         tag = tagmap[kind]
+        twm = r["text_with_mark"]
+        if lang == "zh":  # Chinese has no spaces between words: drop the marker with the spaces around it
+            twm = MARK_RE_SPACED.sub(lambda m: m.group(0).strip(), twm)
+            sep = ""
+        else:
+            sep = " "
         out.append({
             "id": r["id"], "type": kind, "tag": tag,
-            "text": tidy(MARK_RE.sub(f" {tag} ", r["text_with_mark"])),
-            "notag": tidy(MARK_RE.sub(" ", r["text_with_mark"])),
-            "confuser": tidy(MARK_RE.sub(f" {confuser[tag]} ", r["text_with_mark"])),
+            "text": tidy(MARK_RE.sub(f"{sep}{tag}{sep}", twm)),
+            "notag": tidy(MARK_RE.sub(sep, twm)),
+            "confuser": tidy(MARK_RE.sub(f"{sep}{confuser[tag]}{sep}", twm)) if tag in confuser else None,
         })
     return out
 
 
+@functools.lru_cache(maxsize=None)
+def excluded_ids(model):
+    """Ids of the types a model's reported results leave out (CONFIG[model]["report_exclude"]), in the test sets
+    (the dev set, which only checks the settings, is kept whole)."""
+    drop = set(CONFIG[model].get("report_exclude", []))
+    ids = set()
+    for lang in ("en", "vi", "zh"):
+        try:
+            rows = json.loads(dataset(lang).read_text(encoding="utf-8"))
+        except FileNotFoundError:
+            continue
+        ids |= {r["id"] for r in rows if r["non_verbal_events"][0] in drop}
+    return frozenset(ids)
+
+
+def reported(system, ids):
+    """`ids` without the items the system's model leaves out of its reported results."""
+    drop = excluded_ids(system.split("_")[0])
+    return [i for i in ids if i not in drop]
+
+
 def ref_for(item_id):
-    """Fixed reference voice per item: female for odd ids, male for even (refs/make_refs.py)."""
-    n = int(item_id.split("_")[-1])
-    name = "female" if n % 2 else "male"
+    """Fixed reference voice per item: female for odd ids, male for even, in the item's language
+    (refs/make_refs.py; Chinese voices are zh_female / zh_male)."""
+    lang, n = item_id.split("_")[0], int(item_id.split("_")[-1])
+    name = ("" if lang == "en" else f"{lang}_") + ("female" if n % 2 else "male")
     return REFS / f"{name}.wav", (REFS / f"{name}.txt").read_text(encoding="utf-8").strip()
 
 

@@ -23,6 +23,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
+from bench import superbench as sb  # noqa: E402
 from bench.guidance.confusion_report import item_kl, mannwhitney_p  # noqa: E402
 from bench.guidance.lcg_report import cosyvoice_tag_spans  # noqa: E402
 from bench.stats import Judged, sign_test  # noqa: E402
@@ -192,7 +193,8 @@ def fig_frame(out, item="en_1428", cb=0, frame=14):
                labels=["default token (top without the tag)", "tokens the tag raised"], fontsize=7.5,
                loc="upper left", bbox_to_anchor=(0.08, -0.13), ncol=2, frameon=False)
 
-    keep = [r for r in res.values() if r["same_audio"]]
+    reported = set(sb.reported("omnivoice", res))
+    keep = [r for i, r in res.items() if r["same_audio"] and i in reported]
     ax = fig.add_subplot(gs[0, 4])
     cols = [("no tag", [r["steps"][0]["conf"][0] for r in keep], ORANGE),
             ("tag", [r["steps"][0]["conf"][1] for r in keep], "#b8b7b1"),

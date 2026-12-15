@@ -91,4 +91,16 @@ if __name__ == "__main__":
         sys.exit("QWEN_API_KEY not set (environment or .env)")
     os.environ.setdefault("GEMINI_API_KEY", "unused")  # predict_nvc.py refuses to start without one
     sys.argv = [str(PREDICT)] + sys.argv[1:]
-    runpy.run_path(str(PREDICT), run_name="__main__")
+    lang = os.environ.get("NVV_LANG", "en")
+    if lang in ("en", "zh"):
+        runpy.run_path(str(PREDICT), run_name="__main__")
+    else:
+        # predict_nvc.py knows only en_/zh_ ids and counts words as ASCII runs, which splits or drops words with
+        # diacritics (Vietnamese). For other languages: accept <lang>_<n> ids and count Unicode word runs.
+        # English and Chinese keep the benchmark's rules, so their results stay comparable.
+        import re
+
+        main = runpy.run_path(str(PREDICT), run_name="predict_nvc")["main"]
+        main.__globals__["ID_RE"] = re.compile(rf"((?:en|zh|{lang})_[0-9]+)", re.IGNORECASE)
+        main.__globals__["tokenize_words"] = lambda text: re.findall(r"\w+(?:'\w+)?", text or "")
+        main()

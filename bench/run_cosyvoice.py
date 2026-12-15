@@ -4,7 +4,7 @@ Writes <out>/cosyvoice_<setting>/<id>.wav, <out>/timing.jsonl and <out>/windows.
 whose read position was at the tag). Resumes a stopped run. Needs a CosyVoice checkout (COSYVOICE_REPO) and the
 CosyVoice2-0.5B model (COSYVOICE_MODEL_DIR).
 
-    python -m bench.run_cosyvoice --out out [--settings base e2] [--per_type 2] [--lazy]
+    python -m bench.run_cosyvoice --out out [--settings base e2] [--per_type 2] [--lazy] [--lang zh]
 """
 import argparse
 import sys
@@ -77,6 +77,7 @@ def main():
     ap.add_argument("--settings", nargs="+", default=list(sb.SETTINGS), choices=list(sb.SETTINGS))
     ap.add_argument("--per_type", type=int, default=0, help="first N items of each type (0: all)")
     ap.add_argument("--seed", type=int, default=sb.CONFIG["seed"])
+    ap.add_argument("--lang", default="en", choices=sb.LANGS, help="item set (not en: --out separately)")
     ap.add_argument("--lazy", action="store_true",
                     help="run the extra streams only in the window (systems cosyvoice_<setting>_lazy)")
     add_args(ap)
@@ -85,7 +86,7 @@ def main():
     import soundfile as sf
     import torch
 
-    items = sb.items("cosyvoice", per_type=args.per_type)
+    items = sb.items("cosyvoice", lang=args.lang, per_type=args.per_type)
     args.out.mkdir(parents=True, exist_ok=True)
     done = sb.done_rows(args.out)
     cosy = Cosy(args)
@@ -106,8 +107,10 @@ def main():
             gen_s = time.perf_counter() - start
             (args.out / system).mkdir(exist_ok=True)
             sf.write(args.out / system / f"{it['id']}.wav", audio, cosy.sample_rate)
+            steps = [t for t, on in enumerate(job.get("guided", [])) if on]  # speech tokens, 25/s
             sb.append_jsonl(args.out / "windows.jsonl",
-                            {"id": it["id"], "system": system, "in_window": round(job.get("in_window", 0.0), 4)})
+                            {"id": it["id"], "system": system, "in_window": round(job.get("in_window", 0.0), 4),
+                             "lo": steps[0] if steps else None, "hi": steps[-1] + 1 if steps else None})
             sb.append_jsonl(args.out / "timing.jsonl", {"id": it["id"], "system": system, "type": it["type"],
                                                        "gen_s": round(gen_s, 3),
                                                        "out_s": round(len(audio) / cosy.sample_rate, 2)})

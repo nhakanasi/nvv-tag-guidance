@@ -19,6 +19,8 @@ import collections
 import json
 from pathlib import Path
 
+from bench import superbench as sb
+
 
 def outcome(p, delta):
     target = p["target_tag"].strip("<>")
@@ -41,6 +43,8 @@ def main():
     lines = ["| system | items | hit | off | other | none | other NVVs heard (top 3) |", "|---|---|---|---|---|---|---|"]
     for sys_dir in sorted((root / f"run{args.run}").iterdir()):
         preds = json.loads((sys_dir / f"{sys_dir.name}.json").read_text(encoding="utf-8")).values()
+        keep = set(sb.reported(sys_dir.name, [p["id"] for p in preds]))
+        preds = [p for p in preds if p["id"] in keep]
         counts, heard = collections.Counter(), collections.Counter()
         for p in preds:
             o = outcome(p, args.delta)

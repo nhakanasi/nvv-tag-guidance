@@ -67,6 +67,54 @@ class MaskProbe:
         return self.inner(module, query, key, value, attention_mask, **kwargs)
 
 
+class LCG:
+    """LCG's mask on a Guide: attaches a MaskProbe to the model and makes the guide set its queries and keys for
+    each item. .mask(argmax) gives the raw and dilated masks; .window is a Guide.step_window (the contrast's
+    window at each step, from that step's pass); .excite_window a Guide.step_excite_window (excitation's frames at
+    each step, from one more pass of the conditional row without the bias, so the mask is read as for the
+    contrast)."""
+
+    def __init__(self, model, guide, torch):
+        import torch.nn.functional as F
+        from omnivoice.models.omnivoice import _combine_text
+
+        self.model, self.guide, self.torch, self.F = model, guide, torch, F
+        self.probe = MaskProbe(model.llm, torch)
+        self.tag_rel = None
+        positions = guide.tag_token_positions
+
+        def traced_positions(task, text, cond_len, grouped=False):
+            """Set the probe's queries (target frames) and keys (the transcript's text tokens) for row 0."""
+            keys = positions(task, text, cond_len, grouped)
+            head, tail = "<|text_start|>", "<|text_end|>"
+            wrapped = f"{head}{_combine_text(ref_text=task.ref_texts[0], text=text)}{tail}"
+            enc = model.text_tokenizer(wrapped, return_offsets_mapping=True)
+            t_len = task.target_lens[0]
+            style_len = cond_len - len(enc.input_ids) - task.ref_audio_tokens[0].size(-1) - t_len
+            text_pos = [style_len + i for i, (a, b) in enumerate(enc.offset_mapping)
+                        if b > a and a >= len(head) and b <= len(wrapped) - len(tail)]
+            self.probe.q = torch.arange(cond_len - t_len, cond_len, device=model.device)
+            self.probe.text = torch.tensor(text_pos, device=model.device)
+            self.tag_rel = torch.tensor([text_pos.index(p) for p in keys], device=model.device)
+            return keys
+
+        guide.tag_token_positions = traced_positions
+
+    def mask(self, argmax):
+        """Raw LCG mask ([T] bool: frames whose peak token is the tag's) and its dilation."""
+        raw = self.torch.isin(argmax, self.tag_rel)
+        dil = self.F.max_pool1d(raw.float().view(1, 1, -1), 2 * RADIUS + 1, 1, RADIUS).view(-1) > 0
+        return raw, dil
+
+    def window(self, step, w):
+        return self.mask(self.probe.argmax[-1])[1].view(1, 1, -1, 1).float()
+
+    def excite_window(self, step, win):
+        ids, amask, allow = self.guide.batch
+        self.model(input_ids=ids[:1], audio_mask=amask[:1], attention_mask=allow[:1])
+        return self.mask(self.probe.argmax.pop())[1]
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
@@ -78,46 +126,20 @@ def main():
 
     import soundfile as sf
     import torch
-    import torch.nn.functional as F
-    from omnivoice.models.omnivoice import _combine_text
 
     items = [it for it in sb.items("omnivoice") if args.ids is None or it["id"] in args.ids]
     model, guide = run_omnivoice.load(args)
     voices = run_omnivoice.Voices(model)
-    probe = MaskProbe(model.llm, torch)
+    lcg = LCG(model, guide, torch)
+    probe, lcg_mask, lcg_window = lcg.probe, lcg.mask, lcg.window
     state = {}
-    window, positions = guide.window, guide.tag_token_positions
+    window = guide.window
 
     def traced_window(task, text):
         state["win"] = window(task, text)
         return state["win"]
 
-    def traced_positions(task, text, cond_len, grouped=False):
-        """Set the probe's queries (target frames) and keys (the transcript's text tokens) for row 0."""
-        keys = positions(task, text, cond_len, grouped)
-        head, tail = "<|text_start|>", "<|text_end|>"
-        wrapped = f"{head}{_combine_text(ref_text=task.ref_texts[0], text=text)}{tail}"
-        enc = model.text_tokenizer(wrapped, return_offsets_mapping=True)
-        t_len = task.target_lens[0]
-        style_len = cond_len - len(enc.input_ids) - task.ref_audio_tokens[0].size(-1) - t_len
-        text_pos = [style_len + i for i, (a, b) in enumerate(enc.offset_mapping)
-                    if b > a and a >= len(head) and b <= len(wrapped) - len(tail)]
-        probe.q = torch.arange(cond_len - t_len, cond_len, device=model.device)
-        probe.text = torch.tensor(text_pos, device=model.device)
-        state["tag_rel"] = torch.tensor([text_pos.index(p) for p in keys], device=model.device)
-        return keys
-
-    def lcg_mask(argmax):
-        """Raw LCG mask ([T] bool: frames whose peak token is the tag's) and its dilation."""
-        raw = torch.isin(argmax, state["tag_rel"])
-        dil = F.max_pool1d(raw.float().view(1, 1, -1), 2 * RADIUS + 1, 1, RADIUS).view(-1) > 0
-        return raw, dil
-
-    def lcg_window(step, w):
-        _, dil = lcg_mask(probe.argmax[-1])
-        return dil.view(1, 1, -1, 1).float()
-
-    guide.window, guide.tag_token_positions = traced_window, traced_positions
+    guide.window = traced_window
     (args.out / "attn").mkdir(exist_ok=True)
     done = sb.done_rows(args.out)
     for name in args.systems:
@@ -148,7 +170,7 @@ def main():
                                     {"id": it["id"], "system": system, "type": it["type"], "gen_s": round(gen_s, 3),
                                      "out_s": round(len(audio) / model.sampling_rate, 2)})
             result[it["id"]] = {"raw": raw.cpu(), "argmax": torch.stack(probe.argmax).short().cpu(),
-                                "tag_rel": state["tag_rel"].cpu(), "window": state["win"].cpu(),
+                                "tag_rel": lcg.tag_rel.cpu(), "window": state["win"].cpu(),
                                 "type": it["type"], "same_audio": same}
             print(f"[{name} {k + 1}/{len(items)}] {it['id']} raw frames step8={int(raw[min(7, len(raw) - 1)].sum())}"
                   f" last={int(raw[-1].sum())} same_audio={same}", flush=True)

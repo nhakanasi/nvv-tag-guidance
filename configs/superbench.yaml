@@ -7,6 +7,10 @@ settings:
   t3: [0, 3, 0]
   e2: [0, 0, 2]
   p2t3e2: [2, 3, 2]
+  p1: [1, 0, 0]       # p1, p4, e1, e4: sensitivity to lambda and b, chosen on the dev set (bench/make_dev.py)
+  p4: [4, 0, 0]
+  e1: [0, 0, 1]
+  e4: [0, 0, 4]
 
 seed: 0
 
@@ -16,6 +20,9 @@ seed: 0
 omnivoice:
   steps: 8            # first K of OmniVoice's 32 decoding steps
   dilate_s: 0.3       # seconds added on each side of the tag's window
+  # Types synthesized but left out of the reported results: in English the model reads [dissatisfaction-hnn] out
+  # as the word "dissatisfaction" (Whisper, 5 of 18 items without guidance), a tag it has not learned to voice.
+  report_exclude: [hmm]
   tags:
     laugh: "[laughter]"
     sigh: "[sigh]"
@@ -50,6 +57,54 @@ cosyvoice:
     "[lipsmack]": "[clucking]"
     "[hissing]": "[sigh]"
     "[sigh]": "[breath]"
+
+# Baselines (bench/run_baseline.py): other models, unguided, on the items of the types each one has a tag for.
+# VoxCPM2 (openbmb/VoxCPM2): the tags its cookbook recommends that match a benchmark type.
+voxcpm:
+  checkpoint: openbmb/VoxCPM2
+  tags:
+    laugh: "[laughing]"
+    sigh: "[sigh]"
+# VoxCPM2 fine-tuned on NVV-tagged speech (the NVVSpeech Challenge 2026 Track-2 baseline); its tags as listed for
+# TCG-VoxCPM2, which is fine-tuned from it.
+voxcpmnv:
+  checkpoint: NVVSpeech-Challenge/NVVSpeech-Challenge-Track2-Baseline
+  tags:
+    breath: "[breath]"
+    laugh: "[laugh]"
+    cough: "[cough]"
+    hiss: "[hiss]"
+    sigh: "[sigh]"
+    lipsmack: "[lipsmack]"
+# Dia-1.6B (nari-labs/Dia-1.6B-0626): the tags of its README list that match a benchmark type.
+dia:
+  checkpoint: nari-labs/Dia-1.6B-0626
+  tags:
+    laugh: "(laughs)"
+    clears_throat: "(clears throat)"
+    sigh: "(sighs)"
+    gasp: "(gasps)"
+    cough: "(coughs)"
+    groan: "(groans)"
+    sniff: "(sniffs)"
+    inhale: "(inhales)"
+    exhale: "(exhales)"
+    burps: "(burps)"
+    humming: "(humming)"
+    sneeze: "(sneezes)"
+    chuckle: "(chuckle)"
+# Fish Audio Drama 3 (fishaudio/drama-3): free-form bracketed directions, so every type, in plain words.
+drama:
+  checkpoint: fishaudio/drama-3
+  tags:
+    breath: "[breath]"
+    laugh: "[laughs]"
+    cough: "[cough]"
+    clucking: "[tongue click]"
+    quick_breath: "[quick breath]"
+    hiss: "[hiss]"
+    sigh: "[sighs]"
+    lipsmack: "[lip smack]"
 
 judge:
   model: qwen3.8-omni-flash   # the paper's gemini-2.5-pro is closed to new API users

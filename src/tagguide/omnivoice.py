@@ -90,6 +90,12 @@ class Guide:
         Override to localize differently (bench/guidance/lcg_omnivoice.py does, with LCG's attention mask)."""
         return w
 
+    def step_excite_window(self, step, win):
+        """The frames excitation acts from at `step` ([T] bool), called before that step's forward pass; the bias
+        is rebuilt only when a different tensor is returned. Override to localize differently
+        (bench/window/sweep_omnivoice.py does, with LCG's attention mask)."""
+        return win
+
     def tag_token_positions(self, task, text, cond_len, grouped=False):
         """Positions of the tags' text tokens in the conditional input (one list per tag if grouped). Override to
         excite other tokens (bench/control_omnivoice.py does, for its placebo)."""
@@ -128,11 +134,9 @@ class Guide:
             allow[i, :, pad, pad] = True
 
         keys = torch.tensor(self.tag_token_positions(task, text, c_lens[0]), device=m.device)
-        excited = None
-        if bias:  # +b from the window's frames to the tag's tokens, conditional row only
-            excited = excite.additive_mask(allow, 0, c_lens[0] - t_len + torch.nonzero(win).squeeze(-1), keys, bias,
-                                           dtype)
+        excited, excited_from = None, None  # +b from the window's frames to the tag's tokens, conditional row only
         late, late_L = [0, n - 1], max(c_lens[0], t_len)
+        self.batch = (ids, amask, allow)  # the current inputs, for step_excite_window overrides
 
         # OmniVoice's own unmasking schedule.
         tokens = torch.full((1, C, t_len), m.config.audio_mask_id, dtype=torch.long, device=m.device)
@@ -149,7 +153,14 @@ class Guide:
         c_lo, c_hi = self.contrast_steps or (0, self.steps)
         for s in range(gen_config.num_step):
             early = c_lo <= s < c_hi
-            mask = excited if excited is not None and e_lo <= s < e_hi else allow
+            mask = allow
+            if bias and e_lo <= s < e_hi:
+                frames = self.step_excite_window(s, win)
+                if frames is not excited_from:
+                    excited_from = frames
+                    excited = excite.additive_mask(allow, 0, c_lens[0] - t_len + torch.nonzero(frames).squeeze(-1),
+                                                   keys, bias, dtype)
+                mask = excited
             if early:
                 logits = m(input_ids=ids, audio_mask=amask, attention_mask=mask).logits.float()
                 n_rows = n
@@ -183,4 +194,5 @@ class Guide:
             for i in range(n - 1):
                 ids[i, :, c_lens[i] - t_len:c_lens[i]] = tokens[0]
             ids[-1, :, :t_len] = tokens[0]
+        self.last = {"tokens": tokens[0], "window": win}  # for analysis (bench/window/locality.py)
         return tokens[0]
