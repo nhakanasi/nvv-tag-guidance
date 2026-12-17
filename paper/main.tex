@@ -204,22 +204,22 @@ Presence guidance uses $\lambda = 2$ and excitation $b = 2$, in the first $K = 8
     \toprule
     Model & Items & Setting & F1 & WER (\%) & SIM-o & RTF \\
     \midrule
-    OmniVoice   & 132 & none       & 0.918 & \textbf{5.6} & \textbf{0.81} & \textbf{0.15} \\
-                &     & presence   & \underline{0.981} & 5.7 & \textbf{0.81} & \textbf{0.15} \\
-                &     & excitation & 0.972 & \textbf{5.6} & \textbf{0.81} & \textbf{0.15} \\
-                &     & combined   & \textbf{0.985} & 6.6 & 0.80 & 0.16 \\
+    OmniVoice   & 132 & none       & 0.918 {\scriptsize $\pm$ 0.015} & \textbf{5.6} & \textbf{0.81} & \textbf{0.15} \\
+                &     & presence   & \underline{0.981} {\scriptsize $\pm$ 0.004} & 5.7 & \textbf{0.81} & \textbf{0.15} \\
+                &     & excitation & 0.972 {\scriptsize $\pm$ 0.004} & \textbf{5.6} & \textbf{0.81} & \textbf{0.15} \\
+                &     & pres.\,+\,exc. & \textbf{0.985} & 6.6 & 0.80 & 0.16 \\
     \midrule
-    CosyVoice 2 & 400 & none       & 0.560 & \underline{4.4} & \textbf{0.75} & \textbf{0.87} \\
-                &     & presence   & 0.601 & 5.2 & 0.74 & 1.02 \\
-                &     & excitation & \underline{0.607} & \textbf{4.3} & \textbf{0.75} & \underline{0.88} \\
-                &     & combined   & \textbf{0.666} & 7.4 & 0.73 & 1.19 \\
+    CosyVoice 2 & 400 & none       & 0.560 {\scriptsize $\pm$ 0.006} & \underline{4.4} & \textbf{0.75} & \textbf{0.87} \\
+                &     & presence   & 0.601 {\scriptsize $\pm$ 0.006} & 5.2 & 0.74 & 1.02 \\
+                &     & excitation & \underline{0.607} {\scriptsize $\pm$ 0.015} & \textbf{4.3} & \textbf{0.75} & \underline{0.88} \\
+                &     & pres.\,+\,exc. & \textbf{0.666} & 7.4 & 0.73 & 1.19 \\
     \midrule
     VoxCPM2     & 100 & none       & 0.604 & 1.8 & 0.79 & 1.15 \\
     \midrule
     VoxCPM2-NVV & 300 & none       & 0.532 & 2.2 & 0.69 & 1.10 \\
     \bottomrule
   \end{tabular}
-  \caption{English tag-based NVV-SuperBench, seed 0. Each model is scored on the types its tags cover, so rows compare only within a model. F1: mean of three judge runs (one for \emph{combined} and the VoxCPM2 models). Combined: both methods plus a contrast against a similar tag. Bold: best; underlined: second.}
+  \caption{English tag-based NVV-SuperBench, seed 0. Each model is scored on the types its tags cover, so rows compare only within a model. F1: mean $\pm$ s.d.\ over three judge runs (one run for presence + excitation and the VoxCPM2 models). Bold: best; underlined: second.}
   \label{tab:main}
 \end{table*}
 Both methods voice more tags on both models (Table~\ref{tab:main}). On OmniVoice, F1 rises from 0.918 to 0.981 with presence guidance and 0.972 with excitation; on CosyVoice~2, from 0.560 to 0.601 and 0.607. Every gain exceeds the spread between judge runs and has a bootstrap interval above zero, although by item only excitation is significant on CosyVoice~2 ($p = .021$, against $p = .19$ for presence guidance). The gains do not come from a judge biased towards guided clips: an independent sound-event detector, FlexSED, rejects fewer of the clips the judge accepts once guidance is applied (Appendix~\ref{app:judge}).
@@ -252,7 +252,7 @@ Guidance lowers some quality scores slightly. Over three seeds, excitation keeps
 
 Without guidance, most misses are a sound placed too far from the tag or no sound at all, and both methods reduce both (Table~\ref{tab:outcomes}, Appendix~\ref{app:results}). They differ in what else they add: on CosyVoice~2, presence guidance also produces unrequested sounds, mostly a hesitation \emph{hmm}, while excitation does not. Presence guidance pushes towards whatever the tag changes; excitation only makes the window read the tag.
 
-Combining the two methods with a contrast against a similar tag gives the highest F1 on both models, at a further cost in WER and SIM-o on CosyVoice~2. For reference, unguided VoxCPM2 is level with unguided CosyVoice~2 on laughs and sighs, and its NVV fine-tuned version is below it on its six types; with either method, CosyVoice~2 is ahead of both on the same items.
+Combining presence guidance and excitation gives the highest F1 on both models, at a further cost in WER and SIM-o on CosyVoice~2. For reference, unguided VoxCPM2 is level with unguided CosyVoice~2 on laughs and sighs, and its NVV fine-tuned version is below it on its six types; with either method, CosyVoice~2 is ahead of both on the same items.
 
 \subsection{Why tags are missed}
 \label{sec:why}
@@ -330,7 +330,7 @@ College students volunteered for the listening test. They heard only synthetic s
 A(j) = T\,\frac{D(x_{<j})}{D(x)},
 \label{eq:align}
 \end{equation}
-where $x$ is the untagged text and $x_{<j}$ its first $j$ characters. $D$ is used as OmniVoice ships it: an estimate $d$ below 50 frames (2\,s) is raised to $50\,(d/50)^{1/3}$, so a boundary within the first 2\,s of speech is placed later than its share of the text (on 62 of the 150 synthesized items, by up to 20 frames). The margin is $\delta = 0.3$\,s; over the 132 reported items the window is a median of 29 frames (range 16--124) out of 167.
+where $x$ is the untagged text and $x_{<j}$ its first $j$ characters. $D$ is used as OmniVoice ships it: an estimate $d$ below 50 frames (2\,s) is raised to $50\,(d/50)^{1/3}$, so a boundary within the first 2\,s of speech is placed later than its share of the text, by up to 20 frames. The margin is $\delta = 0.3$\,s; over the 132 items the window is a median of 29 frames (range 16--124) out of 167.
 
 \paragraph{CosyVoice~2.} At step $t$, let $\bar a_{t,j}$ be the conditional stream's attention from the current speech token to target-text token $j$, normalized over the target text, before any bias, and averaged over the heads of layers $\mathcal L = \{11, 16\}$ (0-based). The read position is
 \begin{equation}
@@ -397,7 +397,7 @@ On CosyVoice~2 the read position never reaches the tag's tokens on 98 of the 400
 
 \label{app:judge}For the types FlexSED has a class for, we compare the judge's verdict that the target sound is present anywhere (majority of three runs) with FlexSED's clip-level detection (peak posterior at its event threshold). If guided clips primed the judge, it would accept more of them without FlexSED's support. It accepts fewer: the clips the judge accepts and FlexSED rejects number 7, 1 and 0 on OmniVoice (laughter; no guidance, presence, excitation) and 38, 13 and 13 on CosyVoice~2 (laughter, breath, quick breath and cough). FlexSED does not detect sighs (at most 5 of 50 in any setting, against 50 for the judge), so sighs are not checked.
 
-Running CosyVoice~2's second LM stream only at steps in the window, fed the tokens emitted since its last run as one chunk, gives the same clips up to float error (at most $4\cdot10^{-4}$ per sample on 48 items) and lowers the RTF on 64 items from 1.36 to 1.02 for presence guidance and from 1.91 to 1.19 for the two methods combined, against 0.82 and 0.87 without guidance in the same two sessions. Table~\ref{tab:main} reports this faster version.
+Running CosyVoice~2's second LM stream only at steps in the window, fed the tokens emitted since its last run as one chunk, gives the same clips up to float error (at most $4\cdot10^{-4}$ per sample on 48 items) and lowers the RTF on 64 items from 1.36 to 1.02 for presence guidance and from 1.91 to 1.19 for presence + excitation, against 0.82 and 0.87 without guidance in the same two sessions. Table~\ref{tab:main} reports this faster version. The presence + excitation run also includes a small contrast against a similar tag (weight 3).
 
 \label{app:listen}In the listening test, naturalness ratings are low overall and partly follow whether the listener heard the sound (2.49 when they did, 1.65 when they did not). Listeners agree with each other on whether the sound is at its place with Fleiss' $\kappa = 0.58$; their majority agrees with the judge on 20 of 30 clips ($\kappa = 0.31$). The judge accepts more clips than the listeners on CosyVoice~2 (12 of 18 against 4), and the same clips on OmniVoice.
 
