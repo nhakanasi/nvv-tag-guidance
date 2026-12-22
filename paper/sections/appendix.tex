@@ -1,0 +1,161 @@
+\appendix
+\section{Window placement}
+\label{app:window}
+
+\paragraph{Window.} Let $\mathcal J$ be the target text's positions, $j_s \in \mathcal J$ the one where the word before the tag starts, $j_e$ the one where the word after it ends, and $A(j)$ the output position at which text position $j$ is spoken. The window is
+\begin{equation}
+m_i = \big[\, A(j_s) - \delta \le i < A(j_e) + \delta \,\big],
+\label{eq:window}
+\end{equation}
+where $\delta$ is a margin for the error of $A$. The alignment $A$ is not observed and is taken from the model, as follows.
+
+\paragraph{OmniVoice.} With $N$ the number of output frames, the output position of text position $j$ comes from the model's own duration estimator $D$:
+\begin{equation}
+A(j) = N\,\frac{D(\bar x_{<j})}{D(\bar x)},
+\label{eq:align}
+\end{equation}
+where $\bar x$ is the text without the tag (Section~\ref{sec:presence}) and $\bar x_{<j}$ its part before text position $j$. $D$ is used as OmniVoice ships it: an estimate $e$ below 50 frames (2\,s) is raised to $50\,(e/50)^{1/3}$, so a boundary within the first 2\,s of speech is placed later than its share of the text, by up to 20 frames. The margin is $\delta = 0.3$\,s; over the 132 items the window is a median of 29 frames (range 16--124) out of 167.
+
+\paragraph{CosyVoice~2.} The position emitted at step $t$ is $i = t$. Let $\hat a^{(t)}_j$ be its attention weight $a^{(t)}_{ij}$ to target-text position $j$ in the pass on $x$, normalized over $\mathcal J$, taken before any bias and averaged over the heads of layers $\mathcal L = \{11, 16\}$ (0-based). The read position is
+\begin{equation}
+r_t = \arg\max_{j \in \mathcal J}\,(\kappa * \hat a^{(t)})_j,
+\label{eq:read}
+\end{equation}
+with $\kappa$ a three-token box filter. In these layers $r_t$ moves monotonically with $t$ (Spearman $\rho$ 0.98--1.00 on 27 dev sentences, against a mean of 0.39 for the mean over all layers; they rank first of the 24 layers), so it stands for $A^{-1}$, and the window of Eq.~\eqref{eq:window} becomes, for the position $i = t$,
+\begin{equation}
+m_i = \big[\,j_s - \delta \le r_{t-1} < j_e + \delta\,\big], \qquad \delta = 1\ \text{token};
+\label{eq:window-cosy}
+\end{equation}
+the methods at step $t$ use the read position of step $t-1$, so the gate is $g_t = m_i$.
+
+\section{Application schedule}
+\label{app:when}
+Let $O_t$ be the output positions still open at step $t$. A committed token is never revised, so at step $t$ either method can change only the window positions in $O_t$. This bounds when the methods can act; when they are needed follows from how the model reads the tag. Let
+\begin{equation}
+\beta^{(t)} = \frac{1}{\sum_i m_i} \sum_{i} m_i\, \frac{\sum_{j \in \Ttag} a^{(t)}_{ij}}{\sum_{j \in \mathcal J} a^{(t)}_{ij}}
+\label{eq:share}
+\end{equation}
+be the window's share of text attention on the tag, with $a^{(t)}_{ij}$ averaged over heads and layers and taken without the bias. At the first step $\beta^{(t)}$ barely separates the tags the model will voice from those it will miss; during decoding it falls on the missed tags, whose positions take their content from the surrounding words (Section~\ref{sec:neglect}). As in Attend-and-Excite, which acts only in the early steps where the image layout is decided, both methods are therefore switched on by a gate $g_t$ that is on early. A masked generative model leaves almost the whole window open in its first steps, so its gate is on for the first $K$ steps. An autoregressive model reads the text and commits each position at the step that emits it, so its gate is on at every step whose position lies in the window. At the other steps presence guidance can skip the pass for $c_{\nt}$. The gate need not stay on: after it stops, $\beta^{(t)}$ stays above its unguided value (Figure~\ref{fig:neglect}).
+
+\section{Further results}
+\label{app:results}
+
+\label{app:dev}We fixed $\lambda = 2$, $b = 2$, $K = 8$ and $\delta = 0.3$\,s before synthesizing any benchmark item, in an earlier Vietnamese pilot with fine-tuned OmniVoice checkpoints, and ran no other $\lambda$ or $b$ on the test items. To check these values we use a dev set that shares no item with the test: benchmark sentences for nearby sounds that no model has a tag for (such as chuckle or exhale), marked with the closest covered tag (250 items on OmniVoice, 175 on CosyVoice~2). It is scored without the judge, by FlexSED inside the window, WER and SIM-o. Presence guidance barely changes across $\lambda \in \{1, 2, 4\}$. Excitation finds more sounds as $b$ grows, but $b = 4$ costs speaker similarity on both models. Detection stops improving beyond $K = 8$, and $\delta$ matches the median gap (0.28\,s) between the duration rule's word boundaries and forced-aligned ones. In every case the dev set picks the value we had already used.
+
+
+\begin{table}[h]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lccc}
+    \toprule
+    Steps & Committed & F1 $\uparrow$ & vs 1--8 \\
+    \midrule
+    1--8   & 0\%  & 0.972 & -- \\
+    9--32  & 3\%  & \textbf{0.977} & 3/2 (1) \\
+    1--32  & 0\%  & \underline{0.974} & 1/1 \\
+    25--32 & 23\% & 0.947 & 6/1 (.12) \\
+    29--32 & 41\% & 0.923 & 10/1 (.012) \\
+    \bottomrule
+  \end{tabular}
+  \caption{Excitation started at other steps, OmniVoice, first judge run. Committed: share of the target's tokens already committed when the bias starts. Last column: items fixed and broken against steps 1--8. Bold: best; underlined: second.}
+  \label{tab:steps}
+\end{table}
+
+\label{sec:where}The same bias on another word's tokens (the word before the tag, or the sentence's first word; first judge run) gives F1 0.920 and 0.924, fixing about as many items as it breaks, and excitation beats it on 11 items against 2 ($p = .022$) and 10 against 2 ($p = .039$). The bias has to go to the tag.
+
+
+\label{sec:steps-res}Excitation started at step 9, while the gap between voiced and missed tags is still opening, keeps the gain; started at step 25 or 29, after the gap has settled (mean AUC 0.79 from step 20), it loses most or all of it (Table~\ref{tab:steps}, Appendix~\ref{app:results}). The 9--32 setting also excites for 24 steps instead of 8, so the table shows when the bias must start, not how long it must last. Running either method beyond step 8 adds nothing: presence guidance in all 32 steps gives 130 hits against 128 on the 131 items judged for both ($p = .5$), and excitation in all 32 the same F1 as in 1--8.
+
+\label{app:judge}For the types FlexSED has a class for, we compare the judge's verdict that the target sound is present anywhere (majority of three runs) with FlexSED's clip-level detection (peak posterior at its event threshold). If guided clips primed the judge, it would accept more of them without FlexSED's support. It accepts fewer: the clips the judge accepts and FlexSED rejects number 7, 1 and 0 on OmniVoice (laughter; no guidance, presence, excitation) and 38, 13 and 13 on CosyVoice~2 (laughter, breath, quick breath and cough). FlexSED does not detect sighs (at most 5 of 50 in any setting, against 50 for the judge), so sighs are not checked.
+
+Running CosyVoice~2's pass on $\bar x$ (its second language-model stream) only at steps with $g_t = 1$, fed the tokens emitted since its last run as one chunk, gives the same clips up to float error (at most $4\cdot10^{-4}$ per sample on 48 items) and lowers the RTF on 64 items from 1.36 to 1.02 for presence guidance and from 1.91 to 1.19 for presence + excitation, against 0.82 and 0.87 without guidance in the same two sessions. Table~\ref{tab:main} reports this faster version. The presence + excitation run also includes a small contrast against a similar tag (weight 3).
+
+\label{app:listen}In the listening test, naturalness ratings are low overall and partly follow whether the listener heard the sound (2.49 when they did, 1.65 when they did not). Listeners agree with each other on whether the sound is at its place with Fleiss' $\kappa = 0.58$; their majority agrees with the judge on 20 of 30 clips ($\kappa = 0.31$). The judge accepts more clips than the listeners on CosyVoice~2 (12 of 18 against 4), and the same clips on OmniVoice.
+
+\section{Window size and source}
+\label{app:window-res}
+
+\begin{table*}[h]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{l@{\hskip 10pt}cccc@{\hskip 14pt}cccc}
+    \toprule
+    & \multicolumn{4}{c}{Presence guidance} & \multicolumn{4}{c}{Excitation} \\
+    \cmidrule(r{14pt}){2-5} \cmidrule{6-9}
+    Window & F1 $\uparrow$ & WER (\%) $\downarrow$ & SIM-o $\uparrow$ & Out $\downarrow$ & F1 $\uparrow$ & WER (\%) $\downarrow$ & SIM-o $\uparrow$ & Out $\downarrow$ \\
+    \midrule
+    \multicolumn{9}{l}{\emph{OmniVoice}} \\
+    $\delta = 0$            & 0.966 & \underline{5.7} & \textbf{0.81} & \textbf{0.41} & 0.972 & \textbf{5.5} & \textbf{0.81} & \textbf{0.55} \\
+    $\delta = 0.15$\,s      & 0.972 & \underline{5.7} & \textbf{0.81} & \underline{0.44} & 0.961 & \underline{5.6} & \textbf{0.81} & \underline{0.59} \\
+    $\delta = 0.3$\,s (ours) & 0.981 & \underline{5.7} & \textbf{0.81} & 0.46 & 0.972 & \underline{5.6} & \textbf{0.81} & 0.61 \\
+    $\delta = 0.6$\,s       & \underline{0.982} & 6.0 & 0.80 & 0.55 & \underline{0.986} & 5.7 & \textbf{0.81} & 0.65 \\
+    global                  & 0.981 & \underline{5.7} & 0.77 & 0.79 & 0.956 & \underline{5.6} & 0.78 & 0.78 \\
+    attention mask          & \textbf{0.991} & \textbf{5.6} & \textbf{0.81} & 0.54 & \textbf{0.987} & 5.7 & \textbf{0.81} & 0.67 \\
+    \midrule
+    \multicolumn{9}{l}{\emph{CosyVoice~2}} \\
+    $\delta = 0$            & \textbf{0.639} & \underline{4.8} & \underline{0.74} & & \textbf{0.607} & 3.9 & \textbf{0.75} & \\
+    $\delta = 1$ token (ours) & 0.608 & 5.2 & \underline{0.74} & & \textbf{0.607} & 4.3 & \textbf{0.75} & \\
+    $\delta = 2$ tokens     & 0.596 & 5.4 & \underline{0.74} & & 0.579 & \textbf{3.5} & \textbf{0.75} & \\
+    global                  & \underline{0.610} & 6.2 & 0.73 & & 0.605 & \textbf{3.5} & 0.74 & \\
+    duration window         & 0.560 & \textbf{3.9} & \textbf{0.75} & & 0.532 & 3.6 & \textbf{0.75} & \\
+    \bottomrule
+  \end{tabular}
+  \caption{Window size and source. Out: change outside the window (0: none, 1: a new sample). Bold: best; underlined: second.}
+  \label{tab:window}
+\end{table*}
+
+Table~\ref{tab:window} varies the window's margin $\delta$, replaces it by every output position ($m_i = 1$ for all $i$, \emph{global}), and swaps its source: on OmniVoice for the attention-derived mask of \citet{lee2026plcg}, on CosyVoice~2 for OmniVoice's duration rule driven by the prompt's speaking rate.
+
+F1 levels off at a small margin: on OmniVoice every margin, including none, gives 128--131 of 132 hits against 121 without guidance, and on CosyVoice~2 no margin differs from ours ($p \ge .2$). A larger window only changes more of the rest of the clip. Acting globally costs speaker similarity, giving each model and method its lowest SIM-o, and global excitation also loses F1 on OmniVoice: a bias spread over every frame no longer says where the sound goes.
+
+The source matters only in that it must follow the alignment. On OmniVoice the attention mask and the duration window reach the same F1, WER and SIM-o, but the mask changes more of the clip and, for excitation, needs an extra pass (RTF $\times$1.25). On CosyVoice~2 the duration window fails (F1 0.560 and 0.532, no better than without guidance), because an autoregressive model's speaking rate drifts from the prompt's. Each model thus offers a cheap window: its durations when the output length is fixed, its attention when it is open.
+
+The window also limits the change. On OmniVoice the windowed settings change 0.41--0.67 of what a new sample changes outside the window, against 0.78--0.79 when acting globally; they change more than nothing because a change inside reorders the commits elsewhere. On CosyVoice~2 they keep the unguided prefix up to the window (23--27\% of tokens, against 1\% for a new seed), after which the continuation is a new sample, as in any autoregressive model.
+
+
+
+\section{Other languages}
+\label{app:lang}
+We also run both models on the Chinese tag-based part of NVV-SuperBench, with the same settings and no tuning. These clips are scored only by FlexSED, as the share of clips in which it detects the target sound anywhere, so the check covers presence, not placement (Table~\ref{tab:lang}). On CosyVoice~2 both methods find the sound in more clips, with excitation significant on laughter and quick breath. OmniVoice already voices nearly every Chinese laugh and sigh without guidance, so there is nothing to recover. As in English, the methods leave cough unchanged.
+
+\begin{table}[h]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{llccc}
+    \toprule
+    Model & Type & none & presence & excitation \\
+    \midrule
+    OmniVoice   & laugh        & 49 & 50 & 50 \\
+                & sigh         & 50 & 50 & 49 \\
+    \midrule
+    CosyVoice~2 & breath       & 43 & 45 & 47 \\
+                & cough        & 7  & 4  & 5 \\
+                & laugh        & 39 & 47$^{*}$ & 48$^{*}$ \\
+                & quick breath & 42 & 46 & 50$^{*}$ \\
+                & sigh         & 0  & 6$^{*}$ & 0 \\
+                & all          & 131 & 148$^{*}$ & 150$^{*}$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{Chinese: clips in which FlexSED detects the target sound $\uparrow$, out of 50 per type. $^{*}$: differs from no guidance at $p < .05$, exact sign test over items.}
+  \label{tab:lang}
+\end{table}
+
+\section{Examples}
+\label{app:examples}
+
+\begin{figure*}[h]
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/fig_example.pdf}
+  \caption{Two laughs OmniVoice misses without guidance, same seed and voice: (a) Example~1 (no sound) and (b) Example~2 (a faint sound; ``\ldots{} charges straight at the glass door. \tg{laughter} He didn't even slow down.''). Top two rows: mel spectrograms without and with presence guidance; dashed lines: the window. Bottom: FlexSED's laughter probability.}
+  \label{fig:example}
+\end{figure*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.72\textwidth]{figures/fig_attention.pdf}
+  \caption{Where each audio frame around the missed laugh of Example~1 reads in the text, OmniVoice. Rows: audio frames (time upward); columns: the text tokens around the tag (tag in bold blue); each row is the frame's attention on the target text (mean over heads and layers), normalized to 100\%; dashed lines: the window. (a) No guidance, step 1; (b) no guidance, step 16; (c) excitation in steps 1--8, the model's own attention at step 16 (no bias at that step). The window's share of text attention on the tag, $\beta^{(t)}$ of Eq.~\eqref{eq:share}, is 13\%, 8\% and 11\%.}
+  \label{fig:attention}
+\end{figure*}

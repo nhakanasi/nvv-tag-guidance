@@ -1,0 +1,115 @@
+% Overview figure. Blue/green palette.
+% Attention: tagblue shades; tag: tagblue; window: wgreen band (wgreenL) with outer rows faded;
+% excitation bias: bgreen; pass on x-bar: navy; decoding steps: decided = grey, masked = empty.
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=3pt]}, x=1cm, y=1cm,
+  arr/.style={->, draw=ink2, line width=0.6pt},
+  lab/.style={rotate=55, anchor=south west, inner sep=1pt}]
+\def\cw{0.36}\def\rh{0.22}
+
+% ---------- attention of the pass on x: 8 frames x 5 tokens, tag = column 2 ----------
+\def\lx{0.9}
+\foreach \r in {0,...,7}{
+  \foreach \c in {0,...,4}{
+    \pgfmathsetmacro{\a}{{0,0.3,0.8,1.2,2,2.8,3.2,4}[\r]}
+    \pgfmathsetmacro{\v}{85*exp(-((\c-\a)^2)/0.35)*(\c==2 ? 0.35 : 1)}
+    \ifnum\r>1 \ifnum\r<7 \def\bg{wgreenL}\else\def\bg{white}\fi\else\def\bg{white}\fi
+    \fill[tagblue!\v!\bg] ({\lx+\c*\cw},{-\r*\rh}) rectangle ++(\cw,-\rh);
+  }
+}
+% excitation: +b on the tag column inside the window (rows 2-6)
+\fill[bgreen] ({\lx+2*\cw},{-2*\rh}) rectangle ++(\cw,{-5*\rh});
+\node[font=\tiny\bfseries, text=ink] at ({\lx+2.5*\cw},{-4.5*\rh}) {$+b$};
+\foreach \c in {0,...,5}{\draw[white, line width=0.4pt] ({\lx+\c*\cw},0) -- ++(0,{-8*\rh});}
+\foreach \r in {0,...,8}{\draw[white, line width=0.4pt] (\lx,{-\r*\rh}) -- ++({5*\cw},0);}
+\draw[ink2, line width=0.4pt] (\lx,0) rectangle ++({5*\cw},{-8*\rh});
+% window: fade the rows outside it, then outline it
+\fill[white, opacity=0.5] (\lx,0) rectangle ++({5*\cw},{-2*\rh});
+\fill[white, opacity=0.5] (\lx,{-7*\rh}) rectangle ++({5*\cw},{-1*\rh});
+\draw[wgreen, line width=1.1pt] ({\lx-0.03},{-2*\rh}) rectangle ({\lx+5*\cw+0.03},{-7*\rh});
+% output frames, labelled by the word they speak
+\node[text=ink, font=\tiny, anchor=east] at ({\lx-0.04},{-1*\rh}) {the};
+\node[text=ink, font=\tiny, anchor=east] at ({\lx-0.04},{-3*\rh}) {room?};
+\node[text=ink, font=\tiny, anchor=east] at ({\lx-0.04},{-4.5*\rh}) {\texttt{[laughter]}};
+\node[text=ink, font=\tiny, anchor=east] at ({\lx-0.04},{-6*\rh}) {you're};
+\node[text=ink, font=\tiny, anchor=east] at ({\lx-0.04},{-7.5*\rh}) {kidding};
+\node[text=ink, font=\tiny, rotate=90, anchor=south] at ({\lx-1.12},{-4*\rh}) {output positions $i$};
+\draw[decorate, decoration={brace, amplitude=2.5pt}, wgreen, line width=0.7pt]
+  ({\lx+5*\cw+0.1},{-2*\rh}) -- ({\lx+5*\cw+0.1},{-7*\rh});
+\node[text=ink, anchor=west, align=left, inner sep=1pt] at ({\lx+5*\cw+0.2},{-4.5*\rh}) {window\\$m_i{=}1$};
+% tokens of x
+\foreach \w [count=\k from 0] in {the,room?,,you're,kidding}{
+  \node[lab, text=ink] at ({\lx+(\k+0.5)*\cw},0.02) {\w};}
+\node[lab, text=ink] at ({\lx+2.5*\cw},0.02) {\texttt{[laughter]}};
+\node[text=ink, font=\footnotesize] at ({\lx+2.5*\cw},1.35) {$x$};
+
+% ---------- attention of the pass on x-bar: 8 frames x 4 tokens ----------
+\def\rx{4.9}
+\foreach \r in {0,...,7}{
+  \foreach \c in {0,...,3}{
+    \pgfmathsetmacro{\a}{{0,0.3,0.8,1.2,1.6,2,2.4,3}[\r]}
+    \pgfmathsetmacro{\v}{85*exp(-((\c-\a)^2)/0.35)}
+    \fill[tagblue!\v!white] ({\rx+\c*\cw},{-\r*\rh}) rectangle ++(\cw,-\rh);
+  }
+}
+\foreach \c in {0,...,4}{\draw[white, line width=0.4pt] ({\rx+\c*\cw},0) -- ++(0,{-8*\rh});}
+\foreach \r in {0,...,8}{\draw[white, line width=0.4pt] (\rx,{-\r*\rh}) -- ++({4*\cw},0);}
+\draw[navy, line width=0.6pt] (\rx,0) rectangle ++({4*\cw},{-8*\rh});
+\foreach \w [count=\k from 0] in {the,room?,you're,kidding}{
+  \node[lab, text=ink] at ({\rx+(\k+0.5)*\cw},0.02) {\w};}
+\node[text=ink, font=\footnotesize] at ({\rx+2*\cw},1.35) {$\bar x$};
+\node[text=ink] (sm) at (3.85,1.35) {same model};
+\draw[ink2, dashed, line width=0.4pt] (sm.west) -- ({\lx+2.5*\cw+0.25},1.35);
+\draw[ink2, dashed, line width=0.4pt] (sm.east) -- ({\rx+2*\cw-0.25},1.35);
+
+% ---------- next-token distributions at a frame i inside the window ----------
+% \ovbars{x0}{baseline}{h0,...,h5}: bar 3 (a tag-like token) in blue
+\def\ovbars#1#2#3{%
+  \foreach \h [count=\k from 0] in {#3}{
+    \ifnum\k=3 \def\bc{tagblue}\else\def\bc{ink2!55}\fi
+    \fill[\bc] ({#1+\k*0.2},#2) rectangle ++(0.15,\h);}
+  \draw[ink2, line width=0.4pt] ({#1-0.05},#2) -- ++(1.25,0);}
+\def\yb{-2.75}
+\ovbars{1.15}{\yb}{0.22,0.32,0.18,0.42,0.14,0.18}
+\ovbars{5.0}{\yb}{0.28,0.36,0.24,0.08,0.2,0.24}
+\node[text=ink, anchor=north] at (1.75,{\yb-0.02}) {$\tilde c_i$};
+\node[text=ink, anchor=north] at (5.6,{\yb-0.02}) {$c_{\nt,i}$};
+\draw[arr] (1.75,{-8*\rh-0.05}) -- node[right, text=ink, font=\tiny, inner sep=1pt] {position $i$ in window} (1.75,{\yb+0.48});
+\draw[arr, draw=navy] (5.6,{-8*\rh-0.05}) -- (5.6,{\yb+0.42});
+
+% combination
+\def\yo{-4.25}
+\ovbars{3.05}{\yo}{0.18,0.24,0.12,0.72,0.08,0.14}
+\node[text=ink, anchor=north, align=center] at (3.65,{\yo-0.02}) {$\ell_i$\\[-1pt]{\tiny scores over speech tokens}};
+\draw[arr] (1.75,{\yb-0.4}) to[out=-90, in=180] (2.95,{\yo+0.35});
+\draw[arr, draw=navy] (5.6,{\yb-0.4}) to[out=-90, in=0] (4.35,{\yo+0.35});
+\node[text=ink, fill=white, inner sep=1pt] at (3.65,{\yb-0.42})
+  {$\tilde\ell_{0,i} + \lambda\,(\tilde c_i - c_{\nt,i})$};
+
+% ---------- when: the frames over the decoding steps ----------
+% each row is the whole output (8 frames) after step t; grey = decided, empty = still masked;
+% green outline = the window frames the methods act on, only while g_t = 1
+\def\sx{1.0}\def\sp{0.26}\def\ss{0.2}
+\begin{scope}[font=\tiny]
+\node[text=ink, anchor=west] at ({\sx-0.55},-5.13) {decoding steps $t$: the output positions after each step (grey = decided)};
+% the words each frame speaks: one text token spans several frames
+\foreach \w/\a/\b/\col in {the/0/1/ink2, room?/2/4/wgreen, \texttt{[laughter]}/5/8/tagblue, you're/9/11/wgreen, kidding/12/14/ink2}{
+  \draw[\col, line width=0.6pt] ({\sx+\a*\sp},-5.62) -- ({\sx+\b*\sp+\ss},-5.62);
+  \foreach \k in {\a,...,\b}{\draw[\col, line width=0.3pt] ({\sx+\k*\sp+\ss/2},-5.62) -- ++(0,-0.08);}
+  \node[text=ink, anchor=south, inner sep=1pt] at ({\sx+(\a+\b)*\sp/2+\ss/2},-5.6) {\w};}
+\foreach \t/\y/\dec/\on in {1/-5.78/{6,13}/1, 2/-6.1/{1,4,6,9,13}/1, 3/-6.42/{0,1,3,4,6,8,9,12,13}/1, S/-7.0/{0,1,2,3,4,5,6,7,8,9,10,11,12,13,14}/0}{
+  \node[text=ink, anchor=east] at ({\sx-0.08},{\y-\ss/2}) {$t{=}\t$};
+  \foreach \k in {0,...,14}{
+    \gdef\fc{white}
+    \foreach \d in \dec {\ifnum\d=\k \gdef\fc{ink2!45}\fi}
+    \fill[\fc] ({\sx+\k*\sp},\y) rectangle ++(\ss,-\ss);
+    \draw[gridgray!60!ink2, line width=0.3pt] ({\sx+\k*\sp},\y) rectangle ++(\ss,-\ss);}
+  \ifnum\on=1
+    \draw[wgreen, line width=0.8pt] ({\sx+2*\sp-0.03},{\y+0.03}) rectangle ({\sx+11*\sp+\ss+0.03},{\y-\ss-0.03});
+  \fi}
+\node[text=ink, inner sep=0pt] at ({\sx+7*\sp+\ss/2},-6.78) {$\cdots$};
+\draw[decorate, decoration={brace, amplitude=2.5pt}, wgreen, line width=0.7pt]
+  ({\sx+15*\sp+0.05},-5.75) -- ({\sx+15*\sp+0.05},{-6.42-\ss-0.03});
+\node[text=ink, anchor=west, align=left, inner sep=1pt] at ({\sx+15*\sp+0.15},-6.2) {early steps, $g_t{=}1$:\\both methods act\\on the window};
+\node[text=ink, anchor=west, align=left, inner sep=1pt] at ({\sx+15*\sp+0.15},{-7.0-\ss/2}) {later steps, $g_t{=}0$:\\model decodes as usual};
+\end{scope}
+\end{tikzpicture}

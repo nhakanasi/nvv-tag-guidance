@@ -1,0 +1,84 @@
+\section{Method}
+\label{sec:method}
+
+\subsection{Overview}
+\label{sec:overview}
+We take a trained TTS model that turns a text $x$ containing a tag into discrete speech tokens and reads the text through attention, and we change only how it is decoded. Both of our methods act on a \emph{window} of output positions around the tag (Section~\ref{sec:window}) and only in the early decoding steps, while the model still reads the tag. Inside the window, \emph{presence guidance} contrasts the model's prediction with its prediction for the same text without the tag (Section~\ref{sec:presence}), and \emph{attention excitation} raises the attention from the window to the tag's text tokens, which amounts to the same contrast applied inside every attention head (Section~\ref{sec:excite}). Section~\ref{sec:combined} gives the decoding rule with both methods, and Figure~\ref{fig:overview} illustrates it.
+
+\subsection{Localization window}
+\label{sec:window}
+A tag concerns only a short stretch of the utterance: the sound itself and its joins to the words on either side. We therefore apply both methods only to the output positions from the start of the word before the tag to the end of the word after it, widened by a small margin, and leave every other position to the model. Limiting the change to this window keeps what the tag does not concern, the voice, the words and their timing, as the model would produce them. We write $m_i = 1$ for an output position $i$ in the window and $m_i = 0$ outside it.
+
+\begin{figure}[t]
+  \centering
+  \resizebox{\columnwidth}{!}{\input{figures/overview.tex}}
+  \caption{Overview. Inside a window of frames around the tag, excitation raises attention to the tag ($+b$) and presence guidance contrasts the model's prediction with and without the tag ($\lambda$); both act only in the early decoding steps.}
+  \label{fig:overview}
+\end{figure}
+
+The model does not say where a word is spoken, so we take the window from its own alignment. When the output length is fixed before decoding, the model's duration estimator places each word at the share of the predicted duration that the text before it takes. When the length is open, the model's attention shows which text token it is reading at each step, and the window is on while that token lies within the tag's words (Appendix~\ref{app:window}).
+
+\subsection{Presence guidance}
+\label{sec:presence}
+At each decoding step the model gives, for every output position $i$ still open, log-probabilities $c_i$ over the speech tokens, and decodes from scores $\ell_{0,i}$: $c_i$ itself, or the model's own classifier-free guided form of it. Let $c_{\nt,i}$ be the log-probabilities for the same text with the tag removed, $\bar x$, computed on the same output so far. Inside the window we add the difference between the two:
+\begin{equation}
+\ell_i = \ell_{0,i} + \lambda\, m_i\, (c_i - c_{\nt,i}),
+\label{eq:presence}
+\end{equation}
+followed by a log-softmax, with $\lambda = 2$. As in CFG the model is contrasted with itself, but the two inputs differ only by the tag, so the difference is what the tag asks for: tokens the tag made more likely are raised, tokens it made less likely are lowered, and tokens it does not affect are left alone (Figure~\ref{fig:frame}). Computing $c_{\nt}$ takes one more forward pass, on $\bar x$.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_frame.pdf}
+  \caption{(a)--(c) One frame in the window of the missed laugh of Example~1 (``\ldots{} from across the room? \tg{laughter} You're going to take someone's eye out.''), first codebook, first step: OmniVoice's distribution over audio tokens (a) without the tag, (b) with it and (c) with presence guidance. Orange: the default token; blue: tokens the tag raised. (d) Top-token probability in the window at step 1 over 79 items, and outside the window; bars: medians.}
+  \label{fig:frame}
+\end{figure*}
+
+\subsection{Attention excitation}
+\label{sec:excite}
+In text-to-image diffusion, raising the cross-attention to a neglected word in the early steps makes the image show it \citep{chefer2023attend}. We carry this to speech with the simplest intervention, a constant bias $b$ on the attention scores \citep{guardieiro2025instaboost}: in every layer and head of the pass that reads the tagged text, we add $b$ to the scores from each output position in the window to each of the tag's text tokens. This multiplies the odds that a window position attends to the tag by $e^b$ ($\approx 7.4$ at $b = 2$, the value we use), and needs no gradient and no extra forward pass.
+
+The bias is itself a contrast of the kind presence guidance uses. Let $\alpha_i$ be the attention mass of a head at output position $i$ on the tag's tokens $\Ttag$, and $\tilde\alpha_i = \alpha_i e^b / (1 - \alpha_i + \alpha_i e^b)$ that mass after the bias. The bias rescales all tag weights in a row by the same factor, so the head's output $o_i$ and its excited output $\tilde o_i$ mix the same two vectors, the tag's values and the output $o_i^{\nt}$ the head would give had it not read the tag, with weights $\alpha_i$ and $\tilde\alpha_i$. Hence
+\begin{equation}
+\begin{aligned}
+\tilde o_i &= o_i + w_i\,\big(o_i - o_i^{\nt}\big),\\
+w_i &= \frac{(e^b - 1)(1 - \alpha_i)}{1 - \alpha_i + \alpha_i e^b}.
+\end{aligned}
+\label{eq:relation}
+\end{equation}
+This is a CFG-like contrast with the tag as the condition, in every head at every window position. Its scale adapts, from about $e^b - 1$ for a head that barely reads the tag to 0 for a head that reads only the tag, so it cannot overshoot. Unlike presence guidance it acts inside every layer, and $o_i^{\nt}$ is never computed: one softmax with the bias gives $\tilde o_i$.
+
+\subsection{Combined decoding rule}
+\label{sec:combined}
+Both methods are switched on by a gate $g_t \in \{0, 1\}$ that is on only in the early steps $t$ of decoding, while the model still reads the tag (Appendix~\ref{app:when}). With both methods, at step $t$ the model attends with the scores
+\begin{equation}
+\tilde s^{(t)}_{ij} = s^{(t)}_{ij} + b\, g_t\, m_i\, [\, j \in \Ttag \,]
+\label{eq:combined-attn}
+\end{equation}
+and decodes, at every open position $i$, from
+\begin{equation}
+\ell^{(t)}_i = \tilde\ell^{(t)}_{0,i} + \lambda\, g_t\, m_i\, \big(\tilde c^{(t)}_i - c^{(t)}_{\nt,i}\big),
+\label{eq:combined}
+\end{equation}
+followed by a log-softmax and the model's own commit rule. Here $s_{ij}$ are the model's attention scores, $[\cdot]$ is 1 if the condition holds and 0 otherwise, and a tilde marks a quantity computed with the excited scores; the pass on $\bar x$ has no tag to excite. With $b = 0$ this is presence guidance, with $\lambda = 0$ excitation, and with the gate off the model decodes as it would without either. Algorithm~\ref{alg:decode} summarizes the procedure.
+
+\begin{algorithm}[t]
+\caption{Decoding with presence guidance and attention excitation}
+\label{alg:decode}
+\small
+\begin{algorithmic}[1]
+\Require text $x$ with the tag and $\bar x$ without it; tag tokens $\Ttag$; window $m_i$ (Section~\ref{sec:window}); gate $g_t$; weights $\lambda$, $b$; number of steps $S$
+\For{$t = 1, \dots, S$}
+  \If{$g_t = 1$}
+    \State $\tilde s^{(t)}_{ij} \gets s^{(t)}_{ij} + b\, m_i\, [\, j \in \Ttag \,]$ \Comment{Eq.~\eqref{eq:combined-attn}}
+    \State $\tilde c^{(t)}_i,\ \tilde\ell^{(t)}_{0,i} \gets$ model on $x$ with scores $\tilde s^{(t)}_{ij}$
+    \State $c^{(t)}_{\nt,i} \gets$ model on $\bar x$
+    \State $\ell^{(t)}_i \gets \tilde\ell^{(t)}_{0,i} + \lambda\, m_i\, (\tilde c^{(t)}_i - c^{(t)}_{\nt,i})$ \Comment{Eq.~\eqref{eq:combined}}
+  \Else
+    \State $c^{(t)}_i,\ \ell^{(t)}_{0,i} \gets$ model on $x$; \ $\ell^{(t)}_i \gets \ell^{(t)}_{0,i}$
+  \EndIf
+  \State $\ell^{(t)}_i \gets \operatorname{log\text{-}softmax}(\ell^{(t)}_i)$
+  \State commit open positions $i$ from $\ell^{(t)}_i$ \Comment{model's rule}
+\EndFor
+\end{algorithmic}
+\end{algorithm}

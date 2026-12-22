@@ -1,0 +1,19 @@
+\section{Introduction}
+\label{sec:intro}
+
+Speech carries more than words. Laughter, sighs, breaths and hesitations tell a listener how the speaker feels, and recent text-to-speech (TTS) models let a user ask for them with inline tags, as in ``\ldots{} from across the room? \tg{laughter} You're going to take someone's eye out.'' \citep{du2024cosyvoice2,nari2025dia,zhu2026omnivoice}. The tags work less often than the words. On NVV-SuperBench \citep{xue2026nvvsuperbench}, which checks whether the tagged non-verbal vocalization (NVV) is heard where the tag is, open models leave many tags silent or voice them several words away.
+
+Many of these models share one design: a transformer that turns the text into discrete speech tokens and reads the text through attention, whether it fills all tokens in parallel by iterative unmasking, as OmniVoice does \citep{zhu2026omnivoice}, or emits them one at a time, as CosyVoice~2 does \citep{du2024cosyvoice2}. We study NVV tags in this family. Because such a model builds its output step by step from its own predictions, whether a tag is voiced depends on how the model is decoded, not only on what it has learned.
+
+The usual answer to a missed tag is more data. Tags are learned from corpora whose transcripts mark the vocalizations \citep{borisov2025nonverbaltts,liao2025nvspeech}, and a model that misses a tag is taken to need more or cleaner examples of it. Such data is expensive: NVVs are short, varied and rare in read speech, and marking them takes human annotation or an error-prone detector. Retraining a large TTS model for every tag it misses is also out of reach for most users of open checkpoints. Meanwhile the decoding side is largely untouched. Decoding-time control, from classifier-free guidance \citep{ho2022cfg} to attention steering \citep{chefer2023attend,zhang2024pasta}, is standard for images and text, yet a TTS model with a tag is decoded exactly as without one.
+
+We find that a trained model already knows its tags and loses them in decoding. In OmniVoice, removing a tag changes the prediction around it several times more than swapping it for another tag, so the model knows that a sound belongs there. But the tag makes its output positions the least confident in the clip, and on missed tags these positions stop attending to the tag as decoding proceeds. We therefore propose two training-free methods that act only on the output near the tag and only early in decoding, while the tag is still read. \emph{Presence guidance} contrasts the model's prediction with its prediction for the same text without the tag. \emph{Attention excitation} strengthens the attention from the output near the tag to the tag's text tokens; we show that it can be read as the same contrast applied inside every attention head, and that it needs no extra pass.
+
+On NVV-SuperBench, both methods voice more tags on a masked generative and an autoregressive model, recovering most of the masked model's misses, while intelligibility and speaker similarity stay close to those of the unguided model.
+
+Our contributions are:
+\begin{itemize}
+\item We formalize why a trained model misses its tags through its output distribution and its attention: the tag flattens the distribution at its output positions, which puts every tag at risk under confidence-first decoding, and what separates the missed tags is attention to the tag that drifts away during decoding.
+\item We propose presence guidance and attention excitation, two decoding methods that need no data or training and act only near the tag and early in decoding, and derive excitation as guidance inside attention.
+\item We show on NVV-SuperBench, with a masked generative and an autoregressive model, that both methods raise tag F1 with little or no loss in intelligibility and speaker similarity, with controls for where and when they act.
+\end{itemize}

@@ -1,0 +1,108 @@
+\section{Results}
+\label{sec:results}
+\subsection{Main results}
+
+\begin{table*}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{8pt}
+  \begin{tabular}{llccccc}
+    \toprule
+    Model & Setting & F1 $\uparrow$ & WER (\%) $\downarrow$ & SIM-o $\uparrow$ & UTMOS $\uparrow$ & RTF $\downarrow$ \\
+    \midrule
+    OmniVoice   & none       & 0.918 & \textbf{5.6} & \textbf{0.81} & \textbf{4.34} & \textbf{0.15} \\
+                & presence   & \underline{0.981} & 5.7 & \textbf{0.81} & \underline{4.29} & \textbf{0.15} \\
+                & excitation & 0.972 & \textbf{5.6} & \textbf{0.81} & 4.26 & \textbf{0.15} \\
+                & pres.\,+\,exc. & \textbf{0.985} & 6.6 & 0.80 & 4.13 & 0.16 \\
+    \midrule
+    CosyVoice 2 & none       & 0.560 & \underline{4.4} & \textbf{0.75} & \textbf{4.37} & \textbf{0.87} \\
+                & presence   & 0.601 & 5.2 & 0.74 & 4.30 & 1.02 \\
+                & excitation & \underline{0.607} & \textbf{4.3} & \textbf{0.75} & \underline{4.31} & \underline{0.88} \\
+                & pres.\,+\,exc. & \textbf{0.666} & 7.4 & 0.73 & 4.11 & 1.19 \\
+    % VoxCPM2 rows removed for now (unguided references, 100 / 300 items, one judge run):
+    % VoxCPM2     & none       & 0.604 & 1.8 & 0.79 & 4.28 & 1.15 \\
+    % VoxCPM2-NVV & none       & 0.532 & 2.2 & 0.69 & 4.23 & 1.10 \\
+    \bottomrule
+  \end{tabular}
+  \caption{English tag-based NVV-SuperBench, seed 0. Each model is scored on the types its tags cover, so rows compare only within a model. F1: mean over three judge runs (s.d.\ at most 0.015), or one run for presence + excitation; the presence + excitation run also includes a contrast against a similar tag (Appendix~\ref{app:results}). Bold: best; underlined: second.}
+  \label{tab:main}
+\end{table*}
+Both methods voice more tags on both models (Table~\ref{tab:main}). On OmniVoice, F1 rises from 0.918 to 0.981 with presence guidance and 0.972 with excitation; on CosyVoice~2, from 0.560 to 0.601 and 0.607. Every gain exceeds the spread between judge runs and has a bootstrap interval above zero, although by item only excitation is significant on CosyVoice~2 ($p = .021$, against $p = .19$ for presence guidance). The gains do not come from a judge biased towards guided clips: an independent sound-event detector, FlexSED \citep{hai2025flexsed}, rejects fewer of the clips the judge accepts once guidance is applied (Appendix~\ref{app:judge}).
+
+The two methods trade tag accuracy against cost. Presence guidance gives the higher F1 on OmniVoice, but it needs a second pass, raises WER on CosyVoice~2 by 0.8 points and adds unrequested sounds there (Section~\ref{sec:gains}). Excitation costs no extra pass, keeps WER and SIM-o on both models (over three seeds, SIM-o drops slightly on CosyVoice~2), and gives the only gain that is significant by item on CosyVoice~2, so it is the better default. Combining the two gives the highest F1 on both models, at a further cost in WER, SIM-o and UTMOS on both.
+
+The gains are robust to sampling. Over three seeds they are $+0.038$ and $+0.030$ on OmniVoice and $+0.048$ and $+0.066$ on CosyVoice~2, positive on every seed; they are smaller on OmniVoice because seed 0 is its weakest unguided seed. A second unguided sample alone does not close the gap: on CosyVoice~2 it voices as many tags as the first (215 against 215, first judge run), and on OmniVoice fewer than either method (126 against 129). Only picking the better of two unguided samples with an ideal detector does better on CosyVoice~2 (F1 0.674 against 0.608 and 0.609), at twice the synthesis cost and with a tag detector at synthesis time; on OmniVoice it matches the methods (0.985 against 0.977).
+% Removed for now with the VoxCPM2 rows: For reference, unguided VoxCPM2 is level with unguided CosyVoice~2 on laughs and sighs, and its NVV fine-tuned version is below it on its six types; with either method, CosyVoice~2 is ahead of both on the same items.
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{8pt}
+  \begin{tabular}{llcc}
+    \toprule
+    Model & Setting & UTMOS $\uparrow$ & MOS $\uparrow$ \\
+    \midrule
+    OmniVoice   & none       & \textbf{4.34} & \textbf{2.33} \\
+                & presence   & \underline{4.29} & 2.17 \\
+                & excitation & 4.26 & \underline{2.25} \\
+    \midrule
+    CosyVoice 2 & none       & \textbf{4.37} & 1.44 \\
+                & presence   & 4.30 & \textbf{2.06} \\
+                & excitation & \underline{4.31} & \underline{2.00} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Predicted against heard naturalness. UTMOS: all items, seed 0, as in Table~\ref{tab:main}. MOS: listening test on 10 items (4 OmniVoice, 6 CosyVoice~2), from 1 to 5. Bold: best; underlined: second.}
+  \label{tab:listen}
+\end{table}
+
+The predicted naturalness drops slightly. UTMOS falls by 0.05 to 0.08 with either method over three seeds ($p < .001$), most on items where guidance adds the sound, which a predictor trained on plain speech may count as a defect. Listeners do not hear this drop (Table~\ref{tab:listen}): they rate guided clips no lower than unguided ones on average ($+0.30$ for both methods, $p = .09$), while UTMOS falls by 0.10 on the same clips. On OmniVoice the three settings differ by at most 0.16; on CosyVoice~2 the guided clips score higher, partly because listeners hear the requested sound more often (Appendix~\ref{app:listen}). The test is small, so we read it as showing that the predicted drop is not clearly audible.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_neglect.pdf}
+  \caption{The 12 tags OmniVoice misses without guidance (first judge run): how much the audio frames attend to the tag over the 32 decoding steps (mean over heads and layers; share of each frame's attention on the target text). Frames are placed relative to the tag's window (dashed lines) and averaged over the items. (a) No guidance. (b) Excitation in steps 1--8, the attention actually used (with the bias; the colour scale saturates in steps 1--8). (c) The window's share of text attention on the tag, $\beta^{(t)}$ of Eq.~\eqref{eq:share}, with the bias taken out, median over the items.}
+  \label{fig:neglect}
+\end{figure*}
+
+\subsection{Where the gains come from}
+\label{sec:gains}
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{5pt}
+  \begin{tabular}{llrrrr}
+    \toprule
+    Model & Setting & Hit $\uparrow$ & Off $\downarrow$ & Other $\downarrow$ & None $\downarrow$ \\
+    \midrule
+    OmniVoice   & none       & 120 & 9   & 0  & 3 \\
+                & presence   & \textbf{129} & \textbf{3}   & 0  & \textbf{0} \\
+                & excitation & \textbf{129} & \textbf{3}   & 0  & \textbf{0} \\
+    \midrule
+    CosyVoice 2 & none       & 213 & 113 & \textbf{43} & 31 \\
+                & presence   & \textbf{236} & \textbf{85}  & 63 & \textbf{16} \\
+                & excitation & \textbf{236} & \underline{96}  & \underline{44} & \underline{24} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Outcome of each item, first judge run. Off: heard more than 2 words from the tag; other: another NVV instead; none: nothing heard. Bold: best; underlined: second.}
+  \label{tab:outcomes}
+\end{table}
+
+Without guidance, most misses are a sound placed too far from the tag or no sound at all, and both methods turn both into hits (Table~\ref{tab:outcomes}). They differ in what else they produce: on CosyVoice~2 presence guidance also yields unrequested sounds, mostly a hesitation \emph{hmm}, while excitation does not. Presence guidance pushes towards whatever the tag changes in the prediction; excitation only makes the window read the tag.
+
+Both methods strengthen what the model already reads, and they cannot help where it never reads the tag. On CosyVoice~2 the read position never reaches the tag's tokens on 98 of the 400 unguided items. On the other 302, presence guidance fixes 55 items and breaks 26 ($p = .0017$); on these 98 it fixes 13 and breaks 19 ($p = .38$), since $c$ and $c_{\nt}$ barely differ and the guided clip is only another sample. A quarter of CosyVoice~2's items thus leave the methods nothing to strengthen, which accounts for part of the smaller gain on the autoregressive model.
+
+\subsection{Why tags are missed}
+\label{sec:why}
+
+
+
+On OmniVoice, the tag mainly marks that a sound goes at its place, not which one: removing it changes the prediction in the window 2--5 times more than swapping it for the closest other tag. At the tag's frames it removes the default token without promoting a clear alternative (Figure~\ref{fig:frame}), so these frames are the least confident in the clip (median top-token probability 0.059 against 0.095 without the tag, $p = 4\cdot10^{-13}$). Since OmniVoice commits confident tokens first, this puts every tagged item at risk, but it holds for hits and misses alike and does not explain which tags are missed.
+
+\label{sec:neglect}What separates the misses is attention. At step 1 the window attends to voiced and missed tags alike (AUC 0.61); during decoding this attention rises on voiced tags and falls on missed ones (AUC 0.78 by step 16; Figures~\ref{fig:neglect} and~\ref{fig:attention}). Excitation in steps 1--8 keeps the model's own attention to the tag above the unguided run until the last step (higher on 11 of 12 missed items, $p = .006$), and 10 of the 12 tags are then voiced. The bias raises attention by less than $e^b$ (5.0-fold on OmniVoice, 4.0-fold on CosyVoice~2), because the odds boost saturates in heads that already read the tag (Section~\ref{sec:excite}). FlexSED \citep{hai2025flexsed} confirms that the sound appears in the window: its median peak there rises from 0.002 to 0.13 over the 100 laugh and sigh items ($p = 3\cdot10^{-6}$; examples in Figure~\ref{fig:example}).
+
+\subsection{Design choices}
+\label{sec:window-res}
+\label{sec:controls}
+The window needs only a small margin and must follow the model's alignment (Appendix~\ref{app:window-res}). On OmniVoice every margin, including none, gives nearly all hits, and a wider window only changes more of the clip. Acting on every output position instead lowers SIM-o on both models, and for excitation also F1 on OmniVoice: a bias spread over every frame no longer says where the sound goes. On OmniVoice the duration window matches the attention-derived mask of \citet{lee2026plcg} at lower cost, while on CosyVoice~2 a duration window fails, because an autoregressive model's speaking rate drifts from the prompt's. The window also limits the change: the windowed settings change 0.41--0.67 of what a new sample changes outside the window on OmniVoice, against 0.78--0.79 when acting globally.
+
+The bias must target the tag: on another word's tokens it fixes about as many items as it breaks. It must also start early: started at step 9 it keeps the gain, at step 25 or 29 it loses most of it, and running either method beyond step 8 adds nothing (Appendix~\ref{app:results}).
