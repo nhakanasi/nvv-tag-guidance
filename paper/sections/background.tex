@@ -38,9 +38,34 @@ which OmniVoice uses, up to a fixed offset per codebook, to decide which positio
 
 \subsection{Attention dynamics during decoding}
 \label{sec:attn-dynamics}
-% To write: the window's attention to the tag over decoding steps, realized vs missed
-% (AUC 0.61 at step 1 -> 0.78 by step 16); the autoregressive read position skipping the tag.
+\textcolor{blue}{TODO: Need further revision}
+
+While reduced prediction confidence characterizes NVV-associated output positions, it does not adequately distinguish successful realizations from failures. We therefore investigate how attention to NVV tags evolves during decoding and whether differences in attention patterns are associated with the eventual realization of the requested vocalization.
+
+\paragraph{Masked generative decoding.} In OmniVoice, the iterative refinement of speech token predictions allows us to track the evolution of attention at fixed output positions throughout decoding. Let \(a_{ij}^{(t)}\) denote the attention weight from output position \(i\) to text token \(j\) at decoding step \(t\), averaged across attention heads and transformer layers. We quantify the relative attention allocated to the target NVV tag within the window's output positions \(\mathcal{W}\) (Section~\ref{sec:window}) as
+\begin{equation}
+\beta^{(t)} = \frac{1}{|\mathcal{W}|} \sum_{i \in \mathcal{W}} \frac{\sum_{j \in \Ttag} a_{ij}^{(t)}}{\sum_{j \in \mathcal{J}} a_{ij}^{(t)}},
+\label{eq:tag-share}
+\end{equation}
+where \(\mathcal{J}\) denotes the set of target text token positions. Normalizing over the target text isolates the relative contribution of the NVV tag to textual conditioning.
+
+We compare attention trajectories across 120 successfully realized and 12 missed NVVs in unguided generations, as determined by the first evaluation run. As illustrated in Figure~\ref{fig:neglect}, both groups initially exhibit comparable attention to the target tag. As decoding progresses, however, their attention trajectories diverge, with successfully realized NVVs receiving increasingly greater attention relative to missed ones. To quantify this separation, we measure the area under the receiver operating characteristic curve (AUC) using \(\beta^{(t)}\) as a predictor of successful realization. The AUC increases from 0.61 at the first decoding step to 0.78 at step 16, indicating that attention allocation becomes increasingly informative of the eventual realization outcome.
+
+These observations suggest that the persistence of tag conditioning throughout decoding plays an important role in NVV realization. Since committed speech tokens remain unchanged in subsequent decoding steps, the opportunity to influence the generated vocalization diminishes as decoding progresses. This motivates reinforcing attention to the target tag during the early stages of generation, when most output positions remain undecided.
+
+\paragraph{Autoregressive decoding.} In autoregressive TTS models, each decoding step generates a new speech token, precluding the direct examination of attention trajectories at fixed output positions. Instead, we investigate how the model's attention progresses through the input text during generation. Following the approximately monotonic alignment between text and speech observed in attention-based TTS \citep{tachibana2018guided,ghosh2026magpielf}, we estimate the current read position from the attention distribution over text tokens.
+
+Specifically, let \(\hat{a}_j^{(t)}\) denote the normalized attention weight assigned to text token \(j\) at decoding step \(t\), averaged over all heads of two selected layers. We estimate the read position as
+\begin{equation}
+r_t = \arg\max_{j \in \mathcal{J}}\, \big(\kappa * \hat{a}^{(t)}\big)_j,
+\label{eq:read-pos}
+\end{equation}
+where \(\kappa\) denotes a three-token box filter that smooths local fluctuations in attention. Details of the layer selection procedure are provided in Appendix~\ref{app:window}.
+
+Our analysis of CosyVoice~2 reveals that the estimated read position can bypass the target NVV tag entirely. Across 400 unguided generations, 98 exhibit no decoding step satisfying \(r_t \in \Ttag\). This observation highlights a potential limitation of attention-based localization in autoregressive generation, where the alignment between speech and text may progress past the target tag without explicitly focusing on it. Consequently, restricting interventions to the exact tag position may overlook relevant generation steps, motivating the use of a broader window encompassing neighboring words.
 
 \subsection{Implications for inference-time control}
 \label{sec:implications}
-% To write: each observation -> a design choice of Section~\ref{sec:method}.
+\textcolor{blue}{TODO: Need further revision}
+
+Taken together, these findings motivate two complementary approaches to improving NVV realization. The sensitivity of local speech token predictions to tag removal suggests that the contribution of NVV conditioning can be amplified through a contrast between tagged and untagged inputs. Meanwhile, the divergence in attention trajectories suggests that explicitly reinforcing attention to target tags may help sustain their influence during generation. Both observations motivate localized interventions that account for the temporal characteristics of the underlying decoding process, enabling targeted control while limiting unintended changes to surrounding speech.
