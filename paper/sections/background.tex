@@ -5,17 +5,19 @@
 \label{sec:formulation}
 Given a text sequence \(x = (x_1, \ldots, x_L)\) containing an inline NVV tag, we consider the task of generating speech that realizes the requested vocalization at its intended temporal position while preserving the linguistic content and speaker characteristics of the utterance. Let \(\Ttag \subseteq \{1,\ldots,L\}\) denote the set of text token positions corresponding to the target NVV tag, and \(\bar{x}\) the corresponding text sequence with the tag removed.
 
-We consider TTS models that generate a discrete speech token sequence \(y = (y_1,\ldots,y_N)\) conditioned on the input text \(x\) and an optional speaker prompt. At decoding step \(t\), the model predicts a distribution over the speech token vocabulary \(\mathcal{V}\) for each undecided output position \(i \in \mathcal{O}_t\):
-\[
-p_\theta(y_i \mid x, y^{(t)}),
-\qquad i \in \mathcal{O}_t,
-\]
-where \(y^{(t)}\) denotes the partially generated speech sequence at the beginning of step \(t\), and \(\theta\) denotes the model parameters. We omit speaker conditioning from the notation for simplicity.
+We consider TTS models that generate a discrete speech token sequence \(y = (y_1,\ldots,y_N)\)\footnote{OmniVoice predicts several codebook tokens per frame and commits them separately. We index frames by \(i\) and suppress the codebook index: log-probabilities are per codebook, and everything we define on them applies to each codebook alike.} conditioned on the input text \(x\) and an optional speaker prompt. At decoding step \(t\), the model predicts a distribution over the speech token vocabulary \(\mathcal{V}\) for each undecided output position \(i \in \mathcal{O}_t\), with log-probabilities
+\begin{equation}
+c_i^{(t)}(v) = \log p_\theta\big(y_i = v \mid x, y^{(t)}\big), \qquad v \in \mathcal{V},
+\label{eq:logprob}
+\end{equation}
+where \(y^{(t)}\) denotes the partially generated speech sequence at the beginning of step \(t\), and \(\theta\) denotes the model parameters. We write \(c_{\nt,i}^{(t)}\) for the log-probabilities computed in the same way on \(\bar{x}\). Both are computed on the same partially generated speech \(y^{(t)}\), so their difference reflects only the change in the textual conditioning. Throughout, \(\theta\) is kept fixed; we change only how the model is decoded. We omit speaker conditioning from the notation for simplicity.
 
-In masked generative models such as OmniVoice \citep{zhu2026omnivoice}, the output length \(N\) is determined before decoding, and generation proceeds by iteratively unmasking speech tokens according to prediction confidence. In contrast, autoregressive models such as CosyVoice~2 \citep{du2024cosyvoice2} generate speech tokens sequentially, with \(\mathcal{O}_t = \{t\}\) and \(y^{(t)} = y_{<t}\). Both paradigms rely on attention over the input text to condition speech token predictions, providing a common basis for investigating how NVV tags influence the decoding process.
+In masked generative models such as OmniVoice \citep{zhu2026omnivoice}, the output length \(N\) is determined before decoding, and generation proceeds over a fixed number of steps \(S\) by iteratively unmasking speech tokens according to prediction confidence. In contrast, autoregressive models such as CosyVoice~2 \citep{du2024cosyvoice2} generate speech tokens sequentially, with \(\mathcal{O}_t = \{t\}\), \(y^{(t)} = y_{<t}\), and \(S = N\). In both paradigms, speech token predictions are conditioned on the text through attention from speech positions to text tokens, providing a common basis for investigating how NVV tags influence the decoding process.
 
 \subsection{Influence of NVV tags on token predictions}
 \label{sec:tag-influence}
+\paragraph{Diagnostic setup.} We conduct our analysis on the English tag-based subset of NVV-SuperBench \citep{xue2026nvvsuperbench}, comprising 132 utterances for OmniVoice and 400 for CosyVoice~2, restricted to the NVV categories supported by each model. We examine unguided generations and categorize each utterance according to whether the requested NVV is realized at its intended position, following the evaluation protocol described in Section~\ref{sec:metrics}.
+
 % To write: what the tag tells the model (removal vs swap, 2--5x) and its effect on
 % prediction confidence at the tag's positions (0.059 vs 0.095); holds for hits and misses alike.
 
