@@ -1,0 +1,29 @@
+\section{Background and motivation}
+\label{sec:background}
+
+\subsection{Problem formulation}
+\label{sec:formulation}
+Given a text sequence \(x = (x_1, \ldots, x_L)\) containing an inline NVV tag, we consider the task of generating speech that realizes the requested vocalization at its intended temporal position while preserving the linguistic content and speaker characteristics of the utterance. Let \(\Ttag \subseteq \{1,\ldots,L\}\) denote the set of text token positions corresponding to the target NVV tag, and \(\bar{x}\) the corresponding text sequence with the tag removed.
+
+We consider TTS models that generate a discrete speech token sequence \(y = (y_1,\ldots,y_N)\) conditioned on the input text \(x\) and an optional speaker prompt. At decoding step \(t\), the model predicts a distribution over the speech token vocabulary \(\mathcal{V}\) for each undecided output position \(i \in \mathcal{O}_t\):
+\[
+p_\theta(y_i \mid x, y^{(t)}),
+\qquad i \in \mathcal{O}_t,
+\]
+where \(y^{(t)}\) denotes the partially generated speech sequence at the beginning of step \(t\), and \(\theta\) denotes the model parameters. We omit speaker conditioning from the notation for simplicity.
+
+In masked generative models such as OmniVoice \citep{zhu2026omnivoice}, the output length \(N\) is determined before decoding, and generation proceeds by iteratively unmasking speech tokens according to prediction confidence. In contrast, autoregressive models such as CosyVoice~2 \citep{du2024cosyvoice2} generate speech tokens sequentially, with \(\mathcal{O}_t = \{t\}\) and \(y^{(t)} = y_{<t}\). Both paradigms rely on attention over the input text to condition speech token predictions, providing a common basis for investigating how NVV tags influence the decoding process.
+
+\subsection{Influence of NVV tags on token predictions}
+\label{sec:tag-influence}
+% To write: what the tag tells the model (removal vs swap, 2--5x) and its effect on
+% prediction confidence at the tag's positions (0.059 vs 0.095); holds for hits and misses alike.
+
+\subsection{Attention dynamics during decoding}
+\label{sec:attn-dynamics}
+% To write: the window's attention to the tag over decoding steps, realized vs missed
+% (AUC 0.61 at step 1 -> 0.78 by step 16); the autoregressive read position skipping the tag.
+
+\subsection{Implications for inference-time control}
+\label{sec:implications}
+% To write: each observation -> a design choice of Section~\ref{sec:method}.
