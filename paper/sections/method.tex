@@ -27,13 +27,6 @@ At each decoding step the model gives, for every output position $i$ still open,
 \end{equation}
 followed by a log-softmax, with $\lambda = 2$. As in CFG the model is contrasted with itself, but the two inputs differ only by the tag, so the difference is what the tag asks for: tokens the tag made more likely are raised, tokens it made less likely are lowered, and tokens it does not affect are left alone (Figure~\ref{fig:frame}). Computing $c_{\nt}$ takes one more forward pass, on $\bar x$.
 
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=\textwidth]{figures/fig_frame.pdf}
-  \caption{(a)--(c) One frame in the window of the missed laugh of Example~1 (``\ldots{} from across the room? \tg{laughter} You're going to take someone's eye out.''), first codebook, first step: OmniVoice's distribution over audio tokens (a) without the tag, (b) with it and (c) with presence guidance. Orange: the default token; blue: tokens the tag raised. (d) Top-token probability in the window at step 1 over 79 items, and outside the window; bars: medians.}
-  \label{fig:frame}
-\end{figure*}
-
 \subsection{Attention excitation}
 \label{sec:excite}
 In text-to-image diffusion, raising the cross-attention to a neglected word in the early steps makes the image show it \citep{chefer2023attend}. We carry this to speech with the simplest intervention, a constant bias $b$ on the attention scores \citep{guardieiro2025instaboost}: in every layer and head of the pass that reads the tagged text, we add $b$ to the scores from each output position in the window to each of the tag's text tokens. This multiplies the odds that a window position attends to the tag by $e^b$ ($\approx 7.4$ at $b = 2$, the value we use), and needs no gradient and no extra forward pass.
