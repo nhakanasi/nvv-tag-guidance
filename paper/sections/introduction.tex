@@ -11,9 +11,9 @@ Building on these findings, we develop two training-free decoding strategies for
 
 On NVV-SuperBench, both methods voice more tags on a masked generative and an autoregressive model, recovering most of the masked model's misses, while intelligibility and speaker similarity stay close to those of the unguided model.
 
-Our contributions are:
+Our main contributions are as follows:
 \begin{itemize}
-\item We formalize why a trained model misses its tags through its output distribution and its attention: the tag flattens the distribution at its output positions, which puts every tag at risk under confidence-first decoding, and what separates the missed tags is attention to the tag that drifts away during decoding.
-\item We propose presence guidance and attention excitation, two decoding methods that need no data or training and act only near the tag and early in decoding, and derive excitation as guidance inside attention.
+\item We investigate the decoding dynamics underlying NVV realization in discrete-token TTS models. In masked generative decoding, we identify reduced prediction confidence at the tag's output positions and divergent attention trajectories between realized and missed NVVs. In autoregressive decoding, we observe that the estimated read position can skip the target tag entirely, limiting the effectiveness of decoding-time interventions.
+\item We introduce a localization and scheduling framework for applying presence guidance and attention excitation to NVV synthesis across masked generative and autoregressive TTS models. We further derive a head-level contrastive formulation of attention excitation, establishing a theoretical connection between the two interventions.
 \item We show on NVV-SuperBench, with a masked generative and an autoregressive model, that both methods raise tag F1 with little or no loss in intelligibility and speaker similarity, with controls for where and when they act.
 \end{itemize}
