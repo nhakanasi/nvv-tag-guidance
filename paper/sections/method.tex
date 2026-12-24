@@ -119,37 +119,39 @@ For a fixed finite bias \(b\) and bounded value vectors, this perturbation vanis
 \end{equation}
 Since \(\eta_i \in [0, 1]\), attention excitation interpolates, within each head, between the original head output and the tag-associated value aggregate. This reconciles Eqs.~\eqref{eq:relation} and~\eqref{eq:interp}: because \(o_i\) lies on the segment between \(o_i^{\setminus\mathrm{tag}} = v_i^{\mathrm{rest}}\) and \(v_i^{\mathrm{tag}}\), the extrapolation away from the tag-excluded reference in Eq.~\eqref{eq:relation} is bounded by the tag-associated value aggregate, moving the head output toward \(v_i^{\mathrm{tag}}\) but never beyond it, even though \(w_i\) can approach \(e^b - 1\). Presence guidance, in contrast, extrapolates at the output level, along the difference between tagged and untagged log-probabilities, without such a bound: tokens with low absolute probabilities under both conditions can receive substantial amplification when their likelihood ratios are sufficiently large. This distinction provides a potential explanation for the different behaviors of the two interventions on CosyVoice~2, where presence guidance increases the incidence of unrequested vocalizations, mostly a hesitation \emph{hmm}, while excitation yields a rate comparable to unguided decoding (Section~\ref{sec:gains}).
 
-\subsection{Combined decoding rule}
+\subsection{Unified decoding rule}
 \label{sec:combined}
-Both methods are switched on by the intervention mask $h^{(t)}_i$ of Section~\ref{sec:window} (Appendix~\ref{app:when}). With both methods, at step $t$ the model attends with the scores
+Both interventions can be applied independently or jointly within the same decoding procedure. When combined, attention excitation first modifies the internal attention scores of the tagged conditional branch according to Eq.~\eqref{eq:excite}. Presence guidance subsequently operates on the resulting token predictions. Let \(\tilde{c}_i^{(t)}\) and \(\tilde{\ell}_{0,i}^{(t)}\) denote the conditional log-probabilities and native decoding scores obtained under attention excitation, respectively. The unified decoding rule is given by
 \begin{equation}
-\tilde s^{(t)}_{ij} = s^{(t)}_{ij} + b\, h^{(t)}_i\, [\, j \in \Ttag \,]
-\label{eq:combined-attn}
-\end{equation}
-and decodes, at every open position $i$, from
-\begin{equation}
-\ell^{(t)}_i = \tilde\ell^{(t)}_{0,i} + \lambda\, h^{(t)}_i\, \big(\tilde c^{(t)}_i - c^{(t)}_{\nt,i}\big),
+\ell_i^{(t)} = \tilde{\ell}_{0,i}^{(t)} + \lambda\, h_i^{(t)} \big(\tilde{c}_i^{(t)} - c_{\nt,i}^{(t)}\big).
 \label{eq:combined}
 \end{equation}
-followed by a log-softmax and the model's own commit rule. Here $s_{ij}$ are the model's attention scores, $[\cdot]$ is 1 if the condition holds and 0 otherwise, and a tilde marks a quantity computed with the excited scores; the pass on $\bar x$ has no tag to excite. With $b = 0$ this is presence guidance, with $\lambda = 0$ excitation, and where $h^{(t)}_i = 0$ the model decodes as it would without either. Algorithm~\ref{alg:decode} summarizes the procedure.
+For models employing classifier-free guidance, excitation modifies only the tagged conditional prediction, leaving the unconditional reference unchanged. Consequently, the native guidance mechanism operates on the excited conditional distribution. The untagged branch used for presence guidance likewise remains unaffected by excitation.
+
+Setting \(b = 0\) recovers presence guidance alone, while setting \(\lambda = 0\) recovers attention excitation alone. When both coefficients are zero, the procedure reduces to native decoding. The resulting scores are normalized and passed to the model's original token selection and commitment procedure. Algorithm~\ref{alg:decode} summarizes the unified decoding process.
 
 \begin{algorithm}[t]
-\caption{Decoding with presence guidance and attention excitation}
+\caption{Unified decoding with localized NVV guidance. AR: autoregressive decoding only; CFG: models with classifier-free guidance only. Step superscripts are dropped inside the loop except on \(h\). The \(\bar x\) branch is evaluated on the same generation state; for caching in autoregressive decoding, see Appendix~\ref{app:results}.}
 \label{alg:decode}
 \small
 \begin{algorithmic}[1]
-\Require text $x$ with the tag and $\bar x$ without it; tag tokens $\Ttag$; intervention mask $h^{(t)}_i$ (Section~\ref{sec:window}); weights $\lambda$, $b$; number of steps $S$
-\For{$t = 1, \dots, S$}
-  \If{$h^{(t)}_i = 1$ for some $i$}
-    \State $\tilde s^{(t)}_{ij} \gets s^{(t)}_{ij} + b\, h^{(t)}_i\, [\, j \in \Ttag \,]$ \Comment{Eq.~\eqref{eq:combined-attn}}
-    \State $\tilde c^{(t)}_i,\ \tilde\ell^{(t)}_{0,i} \gets$ model on $x$ with scores $\tilde s^{(t)}_{ij}$
-    \State $c^{(t)}_{\nt,i} \gets$ model on $\bar x$
-    \State $\ell^{(t)}_i \gets \tilde\ell^{(t)}_{0,i} + \lambda\, h^{(t)}_i\, (\tilde c^{(t)}_i - c^{(t)}_{\nt,i})$ \Comment{Eq.~\eqref{eq:combined}}
-  \Else
-    \State $c^{(t)}_i,\ \ell^{(t)}_{0,i} \gets$ model on $x$; \ $\ell^{(t)}_i \gets \ell^{(t)}_{0,i}$
+\Require \(x\), \(\bar x\), \(\Ttag\); strengths \(\lambda\), \(b\); margin \(\delta\); \(K\) (masked)
+\State masked: \(\mathcal{W} \gets\) Eq.~\eqref{eq:window}
+\State \(t \gets 1\)
+\While{\(t \le S\) (masked) or no end of speech (AR)}
+  \State \(h^{(t)} \gets\) Eq.~\eqref{eq:mask-masked} or~\eqref{eq:window-cosy} \Comment{AR: \(h^{(1)} = 0\)}
+  \State \(B_{ij} \gets b\, h^{(t)}_i\, \ind[\, j \in \Ttag \,]\) \Comment{Eq.~\eqref{eq:excite}}
+  \State \(\tilde c \gets\) model\((x, y^{(t)})\) with additive bias \(B\)
+  \State AR: \(r_t \gets\) read position from pre-bias attention
+  \State CFG: \(c_{\emptyset} \gets\) model\((\varnothing, y^{(t)})\), no bias
+  \State \(\ell \gets \tilde\ell_0\) \Comment{native scores}
+  \If{\(\lambda > 0\) and \(h^{(t)}_i = 1\) for some \(i \in \mathcal{O}_t\)}
+    \State \(c_{\nt} \gets\) model\((\bar x, y^{(t)})\), no bias
+    \State \(\ell \gets \ell + \lambda\, h^{(t)} \odot (\tilde c - c_{\nt})\) \Comment{Eq.~\eqref{eq:combined}}
   \EndIf
-  \State $\ell^{(t)}_i \gets \operatorname{log\text{-}softmax}(\ell^{(t)}_i)$
-  \State commit open positions $i$ from $\ell^{(t)}_i$ \Comment{model's rule}
-\EndFor
+  \State commit tokens from \(\operatorname{softmax}(\ell)\) by the native rule
+  \State update \(y^{(t+1)}\); \(t \gets t + 1\)
+\EndWhile
+\State \Return \(y\)
 \end{algorithmic}
 \end{algorithm}
