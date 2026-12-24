@@ -82,15 +82,42 @@ We apply the bias across all transformer layers and attention heads, exclusively
 
 \subsection{Contrastive interpretation of attention excitation}
 \label{sec:relation}
-The bias is itself a contrast of the kind presence guidance uses. Let $\alpha_i$ be the attention mass of a head at output position $i$ on the tag's tokens $\Ttag$, and $\tilde\alpha_i = \alpha_i e^b / (1 - \alpha_i + \alpha_i e^b)$ that mass after the bias. The bias rescales all tag weights in a row by the same factor, so the head's output $o_i$ and its excited output $\tilde o_i$ mix the same two vectors, the tag's values and the output $o_i^{\nt}$ the head would give had it not read the tag, with weights $\alpha_i$ and $\tilde\alpha_i$. Hence
+Although presence guidance and attention excitation operate at different levels of the generation process, both admit a common contrastive formulation. We establish this relationship by examining the effect of attention excitation on the output of an individual attention head.
+
+\paragraph{Implicit contrastive guidance.} Consider an attention head at an output position \(i\) where the intervention is active, with indices omitted as in Section~\ref{sec:excite}. Let \(v_i^{\mathrm{tag}}\) and \(v_i^{\mathrm{rest}}\) denote the attention-weighted averages of the value vectors associated with the target tag and all remaining positions, respectively, normalized within each group. Since attention excitation preserves the relative attention weights within each group (Section~\ref{sec:excite}), the original and excited head outputs decompose as
 \begin{equation}
 \begin{aligned}
-\tilde o_i &= o_i + w_i\,\big(o_i - o_i^{\nt}\big),\\
+o_i &= \alpha_i\, v_i^{\mathrm{tag}} + (1 - \alpha_i)\, v_i^{\mathrm{rest}},\\
+\tilde{o}_i &= \tilde{\alpha}_i\, v_i^{\mathrm{tag}} + (1 - \tilde{\alpha}_i)\, v_i^{\mathrm{rest}}.
+\end{aligned}
+\label{eq:head-decomp}
+\end{equation}
+Let \(o_i^{\setminus\mathrm{tag}} = v_i^{\mathrm{rest}}\) denote the head output obtained by excluding the target tag from attention and renormalizing the remaining weights, holding the queries, keys, and values fixed. Substituting Eq.~\eqref{eq:excite-mass} and rearranging yields
+\begin{equation}
+\begin{aligned}
+\tilde{o}_i &= o_i + w_i \big(o_i - o_i^{\setminus\mathrm{tag}}\big),\\
 w_i &= \frac{(e^b - 1)(1 - \alpha_i)}{1 - \alpha_i + \alpha_i e^b}.
 \end{aligned}
 \label{eq:relation}
 \end{equation}
-This is a CFG-like contrast with the tag as the condition, in every head at every window position. Its scale adapts, from about $e^b - 1$ for a head that barely reads the tag to 0 for a head that reads only the tag, so it cannot overshoot. Unlike presence guidance it acts inside every layer, and $o_i^{\nt}$ is never computed: one softmax with the bias gives $\tilde o_i$.
+This formulation reveals that a constant additive attention bias implicitly implements contrastive guidance with an adaptive coefficient \(w_i\) determined by the original attention mass. While presence guidance explicitly evaluates the model on an untagged input, attention excitation constructs an analogous contrast within each attention head without explicitly computing the tag-excluded reference.
+
+\paragraph{Dependence on conditioning strength.} The magnitude of the intervention depends on the extent to which the model already attends to the target tag. Specifically, the change in the head output satisfies
+\begin{equation}
+\tilde{o}_i - o_i = \frac{\alpha_i (1 - \alpha_i)(e^b - 1)}{1 + \alpha_i (e^b - 1)} \big(v_i^{\mathrm{tag}} - v_i^{\mathrm{rest}}\big).
+\label{eq:perturbation}
+\end{equation}
+For a fixed finite bias \(b\) and bounded value vectors, this perturbation vanishes both as \(\alpha_i \to 0\), when the head barely attends to the tag, and as \(\alpha_i \to 1\), when it already attends almost exclusively to it. Presence guidance exhibits a related limitation when the tagged and untagged predictions are nearly identical, as the contrastive term \(c_i - c_{\nt,i}\) approaches zero. Both interventions therefore rely on an existing conditioning signal that can be amplified. This is consistent with our observation on CosyVoice~2 that presence guidance yields no significant net gain on the items whose estimated read position never reaches the tag (Section~\ref{sec:gains}), although a read position that bypasses the tag does not by itself imply negligible attention to the tag or negligible divergence between the tagged and untagged predictions.
+
+\paragraph{Interpolation and extrapolation.} Despite their shared contrastive structure, the two interventions differ in their amplification behavior. For \(b \geq 0\), the excited head output can equivalently be expressed as
+\begin{equation}
+\begin{aligned}
+\tilde{o}_i &= (1 - \eta_i)\, o_i + \eta_i\, v_i^{\mathrm{tag}},\\
+\eta_i &= \frac{\alpha_i (e^b - 1)}{1 + \alpha_i (e^b - 1)}.
+\end{aligned}
+\label{eq:interp}
+\end{equation}
+Since \(\eta_i \in [0, 1]\), attention excitation interpolates, within each head, between the original head output and the tag-associated value aggregate. This reconciles Eqs.~\eqref{eq:relation} and~\eqref{eq:interp}: because \(o_i\) lies on the segment between \(o_i^{\setminus\mathrm{tag}} = v_i^{\mathrm{rest}}\) and \(v_i^{\mathrm{tag}}\), the extrapolation away from the tag-excluded reference in Eq.~\eqref{eq:relation} is bounded by the tag-associated value aggregate, moving the head output toward \(v_i^{\mathrm{tag}}\) but never beyond it, even though \(w_i\) can approach \(e^b - 1\). Presence guidance, in contrast, extrapolates at the output level, along the difference between tagged and untagged log-probabilities, without such a bound: tokens with low absolute probabilities under both conditions can receive substantial amplification when their likelihood ratios are sufficiently large. This distinction provides a potential explanation for the different behaviors of the two interventions on CosyVoice~2, where presence guidance increases the incidence of unrequested vocalizations, mostly a hesitation \emph{hmm}, while excitation yields a rate comparable to unguided decoding (Section~\ref{sec:gains}).
 
 \subsection{Combined decoding rule}
 \label{sec:combined}
