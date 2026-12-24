@@ -6,14 +6,14 @@
 \label{sec:metrics}
 We follow standard zero-shot TTS protocols \citep{chen2024f5tts} for the speech itself and the benchmark's protocol for the tags. The objective metrics are:
 \begin{itemize}[leftmargin=*,itemsep=1pt,topsep=2pt]
-\item \textbf{Tag accuracy (F1):} the benchmark's verifier, an audio language model, reports whether the target NVV is present and before which word; a detection within two words of the tag is correct, and F1 is the harmonic mean of precision and recall over the tags. We use Qwen3.8-Omni-Flash \citep{qwen2025omni} in place of Gemini~2.5~Pro, which no longer accepts new users, so our F1 compares across settings but not with the published tables. The verifier's prompt and position rule are given in Appendix~\ref{app:verifier}.
+\item \textbf{Tag accuracy (F1):} the benchmark's verifier, an audio language model, reports whether the target NVV is present and before which word; a detection within two words of the tag is correct, and F1 is the harmonic mean of precision and recall over the tags. We use Qwen3.8-Omni-Flash \citep{qwen2025omni} in place of Gemini~2.5~Pro, which no longer accepts new users, so our F1 compares across settings but not with the published tables.
 \item \textbf{Intelligibility (WER):} word error rate of Whisper large-v3 \citep{radford2023whisper} against the untagged text, capped at 100\% per clip.
 \item \textbf{Speaker similarity (SIM-o):} cosine similarity between WavLM-large \citep{chen2022wavlm} ECAPA-TDNN \citep{desplanques2020ecapa} embeddings of the clip and the voice prompt.
 \item \textbf{Naturalness (UTMOS):} the mean opinion score predicted by UTMOS22 \citep{saeki2022utmos}.
 \item \textbf{Locality (Out):} how much a method changes the clip outside the window: the mean absolute log-mel difference between the guided and unguided clip of the same seed, over the frames outside the window, divided by the same distance between two unguided seeds (0: unchanged, 1: a new sample). On CosyVoice~2 we also report the share of unguided tokens kept before the first change.
 \item \textbf{Speed (RTF):} generation time over audio duration, on one RTX~5070~Ti.
 \end{itemize}
-The main settings are judged three times: we report the mean F1, count an item as hit when at least two runs hit it, and compare settings item by item with an exact sign test; the CosyVoice~2 window sweep and seeds 1 and 2 are judged once.
+The main settings are judged three times: we report the mean F1, count an item as hit when at least two runs hit it, and compare settings item by item with an exact sign test; the CosyVoice~2 window sweep is judged once.
 
 \label{sec:listen-setup}For the subjective evaluation, college students heard one random item per tag type in each main setting, in random order and blind to the setting. For each clip they judged whether the tag's sound was at its place and rated its naturalness from 1 to 5 (MOS).
 
@@ -22,8 +22,6 @@ The main settings are judged three times: we report the mean F1, count an item a
 \label{sec:impl-omni}
 \label{sec:impl-cosy}
 \label{sec:hparams}
-Both models are the public base checkpoints, unchanged in every English run: \texttt{k2-fsa/OmniVoice} at revision \texttt{c5fdb5c} and \texttt{FunAudioLLM/CosyVoice2-0.5B} at revision \texttt{eec1ae6}.
-
 \paragraph{OmniVoice} \citep{zhu2026omnivoice} is a masked generative model: it fixes the output length in advance and fills the speech tokens in 32 steps, the most confident first, decoding from its own CFG (scale 2). We place the window with its duration estimator and a margin $\delta = 0.3$\,s, which gives a median of 30 frames (1.2\,s) out of 168. Presence guidance runs $\bar x$ as one more row of the same batch, and excitation is an additive attention mask on the conditional row. Only 3\% of the tokens are committed by step 8, so the gate is on for the first $K = 8$ steps.
 
 \paragraph{CosyVoice~2} \citep{du2024cosyvoice2} (0.5B) is autoregressive: a language model emits one speech token per step and a flow-matching model renders them. Its CFG lies in the flow matcher, which does not see the text, so the language model decodes from $\ell_0 = c$ with its own top-$k$ sampling. We place the window from the read position in two attention layers, with a margin of one token; it is on for about a quarter of the steps, and since the position open at step $t$ is $i = t$, the gate is $g_t = m_i$. Presence guidance runs $\bar x$ as a second stream with its own cache, fed the same tokens.
