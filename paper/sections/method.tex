@@ -64,7 +64,21 @@ Presence guidance requires one additional evaluation of the model on \(\bar{x}\)
 
 \subsection{Attention excitation}
 \label{sec:excite}
-In text-to-image diffusion, raising the cross-attention to a neglected word in the early steps makes the image show it \citep{chefer2023attend}. We carry this to speech with the simplest intervention, a constant bias $b$ on the attention scores \citep{guardieiro2025instaboost}: in every layer and head of the pass that reads the tagged text, we add $b$ to the scores from each output position in the window to each of the tag's text tokens. This multiplies the odds that a window position attends to the tag by $e^b$ ($\approx 7.4$ at $b = 2$, the value we use), and needs no gradient and no extra forward pass.
+The divergence in attention trajectories observed in masked generative decoding (Section~\ref{sec:attn-dynamics}) motivates reinforcing attention to NVV tags during generation. In autoregressive decoding, the same intervention can strengthen the influence of the target tag as generation progresses through its surrounding region. Building on prior work in attention steering \citep{zhang2024pasta}, we adopt the additive attention bias of InstABoost \citep{guardieiro2025instaboost} and draw inspiration from the early intervention strategy of Attend-and-Excite \citep{chefer2023attend}. We adapt these techniques to NVV realization through the localization and scheduling mechanism introduced in Section~\ref{sec:window}.
+
+Let \(s_{ij}^{(t)}\) denote the pre-softmax attention score from speech position \(i\) to text position \(j\) at decoding step \(t\), suppressing layer and head indices for clarity. We modify the attention scores as follows:
+\begin{equation}
+\tilde{s}_{ij}^{(t)} = s_{ij}^{(t)} + b\, h_i^{(t)}\, \ind[\, j \in \Ttag \,],
+\label{eq:excite}
+\end{equation}
+where \(b \geq 0\) controls the excitation strength. For an active intervention (\(h_i^{(t)} = 1\)), let \(\alpha_i\) denote the total attention mass allocated to the target tag tokens within an individual attention head, normalized over all accessible key positions. Following softmax normalization, the resulting attention mass becomes
+\begin{equation}
+\tilde{\alpha}_i = \frac{\alpha_i e^b}{1 - \alpha_i + \alpha_i e^b}.
+\label{eq:excite-mass}
+\end{equation}
+Consequently, attention excitation multiplies the odds of attending to the target tag by \(e^b\) while preserving the relative attention weights within the tag and non-tag groups.
+
+We apply the bias across all transformer layers and attention heads, exclusively within the tagged conditional branch. When localization relies on attention, the read position \(r_t\) is estimated from attention weights computed before applying the bias, preventing the intervention from directly influencing its own alignment estimate. Excitation can be implemented as an additive attention mask and requires neither gradient-based optimization nor additional forward passes.
 
 \subsection{Contrastive interpretation of attention excitation}
 \label{sec:relation}
