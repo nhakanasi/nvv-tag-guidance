@@ -1,0 +1,12 @@
+{
+  "C:\\Users\\Admin\\Documents\\Code\\Para\\eval\\superbench\\out\\cosyvoice_e2\\en_1631.wav": {
+    "reason": "gemini_error",
+    "id": "en_1631",
+    "error": "RuntimeError('Model Studio 400: data: {\"error\":{\"code\":\"data_inspection_failed\",\"param\":null,\"message\":\"Input audio data may contain inappropriate content.\",\"type\":\"data_inspection_failed\"},\"id\":\"chatcmpl-bfc90cd5-8076-9895-8648-df543d5ad5cf\"}\\n\\n')"
+  },
+  "C:\\Users\\Admin\\Documents\\Code\\Para\\eval\\superbench\\out\\cosyvoice_e2\\en_1647.wav": {
+    "reason": "gemini_error",
+    "id": "en_1647",
+    "error": "RuntimeError('Model Studio 400: data: {\"error\":{\"code\":\"data_inspection_failed\",\"param\":null,\"message\":\"Input audio data may contain inappropriate content.\",\"type\":\"data_inspection_failed\"},\"id\":\"chatcmpl-f1901c16-cfd7-9733-9735-6939583dfdbb\"}\\n\\n')"
+  }
+}

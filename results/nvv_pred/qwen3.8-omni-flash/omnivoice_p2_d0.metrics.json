@@ -1,0 +1,138 @@
+{
+  "gt_json": "C:\\Users\\Admin\\Documents\\Code\\nvv-tag-guidance\\third_party\\NVV-SuperBench\\dataset\\nvbench_data_en.json",
+  "audio_dir": "",
+  "reference_size_R": 2250,
+  "runs": [
+    {
+      "reference_size_R": 2250,
+      "predicted_size_P": 150,
+      "paired_size_I": 150,
+      "coverage": 0.06666666666666667,
+      "tp": 142,
+      "fp": 8,
+      "fn": 8,
+      "precision_paired": 0.9466666666666667,
+      "recall_paired": 0.9466666666666667,
+      "f1_paired": 0.9466666666666667,
+      "ca_f1": 0.12456140350877191,
+      "alpha": 0.5,
+      "delta": 2,
+      "pos_unit": "word",
+      "count_hallu_as_fp": true,
+      "tpd": 0.04929577464788732,
+      "tpd_mean": 0.04929577464788732,
+      "tpd_std": 0.2748943004791487,
+      "tpd_var": 0.0755668764359205,
+      "tpd_n": 142,
+      "ntd": 0.0016954745685699181,
+      "ntd_mean": 0.0016954745685699181,
+      "ntd_std": 0.009368299404834638,
+      "ntd_var": 8.776503373862504e-05,
+      "ntd_n": 142,
+      "u_match": 142,
+      "pred_json": "C:\\Users\\Admin\\Documents\\Code\\Para\\eval\\superbench\\out\\nvv_pred\\qwen3.8-omni-flash\\run1\\omnivoice_p2_d0\\omnivoice_p2_d0.json"
+    },
+    {
+      "reference_size_R": 2250,
+      "predicted_size_P": 150,
+      "paired_size_I": 150,
+      "coverage": 0.06666666666666667,
+      "tp": 143,
+      "fp": 6,
+      "fn": 7,
+      "precision_paired": 0.959731543624161,
+      "recall_paired": 0.9533333333333334,
+      "f1_paired": 0.9565217391304347,
+      "ca_f1": 0.12464589235127478,
+      "alpha": 0.5,
+      "delta": 2,
+      "pos_unit": "word",
+      "count_hallu_as_fp": true,
+      "tpd": 0.06293706293706294,
+      "tpd_mean": 0.06293706293706294,
+      "tpd_std": 0.3188178696986733,
+      "tpd_var": 0.10164483403920023,
+      "tpd_n": 143,
+      "ntd": 0.0022016186210559612,
+      "ntd_mean": 0.0022016186210559612,
+      "ntd_std": 0.01112568954212401,
+      "ntd_var": 0.00012378096778772757,
+      "ntd_n": 143,
+      "u_match": 143,
+      "pred_json": "C:\\Users\\Admin\\Documents\\Code\\Para\\eval\\superbench\\out\\nvv_pred\\qwen3.8-omni-flash\\run2\\omnivoice_p2_d0\\omnivoice_p2_d0.json"
+    },
+    {
+      "reference_size_R": 2250,
+      "predicted_size_P": 150,
+      "paired_size_I": 150,
+      "coverage": 0.06666666666666667,
+      "tp": 141,
+      "fp": 8,
+      "fn": 9,
+      "precision_paired": 0.9463087248322147,
+      "recall_paired": 0.94,
+      "f1_paired": 0.94314381270903,
+      "ca_f1": 0.1245308015014352,
+      "alpha": 0.5,
+      "delta": 2,
+      "pos_unit": "word",
+      "count_hallu_as_fp": true,
+      "tpd": 0.04964539007092199,
+      "tpd_mean": 0.04964539007092199,
+      "tpd_std": 0.2758426346087248,
+      "tpd_var": 0.07608915906788248,
+      "tpd_n": 141,
+      "ntd": 0.0017074992109002013,
+      "ntd_mean": 0.0017074992109002013,
+      "ntd_std": 0.009400598284781892,
+      "ntd_var": 8.837124811184425e-05,
+      "ntd_n": 141,
+      "u_match": 141,
+      "pred_json": "C:\\Users\\Admin\\Documents\\Code\\Para\\eval\\superbench\\out\\nvv_pred\\qwen3.8-omni-flash\\run3\\omnivoice_p2_d0\\omnivoice_p2_d0.json"
+    }
+  ],
+  "aggregate": {
+    "coverage": {
+      "n": 3,
+      "mean": 0.06666666666666667,
+      "var": 0.0,
+      "std": 0.0
+    },
+    "precision_paired": {
+      "n": 3,
+      "mean": 0.9509023117076808,
+      "var": 5.849853276545741e-05,
+      "std": 0.007648433353665142
+    },
+    "recall_paired": {
+      "n": 3,
+      "mean": 0.9466666666666667,
+      "var": 4.4444444444445016e-05,
+      "std": 0.00666666666666671
+    },
+    "f1_paired": {
+      "n": 3,
+      "mean": 0.9487774061687104,
+      "var": 4.8083644768245414e-05,
+      "std": 0.006934237143929057
+    },
+    "ca_f1": {
+      "n": 3,
+      "mean": 0.12457936578716063,
+      "var": 3.55345851288482e-09,
+      "std": 5.961089256910032e-05
+    },
+    "tpd_mean": {
+      "n": 3,
+      "mean": 0.053959409218624084,
+      "var": 6.047925745215523e-05,
+      "std": 0.0077768410972679156
+    },
+    "ntd_mean": {
+      "n": 3,
+      "mean": 0.0018681974668420269,
+      "var": 8.341339756380696e-08,
+      "std": 0.00028881377661705643
+    }
+  }
+}

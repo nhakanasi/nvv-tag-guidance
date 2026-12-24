@@ -1,0 +1,36 @@
+{
+  "gt_json": "C:\\Users\\Admin\\Documents\\Code\\Para\\third_party\\NVV-SuperBench\\dataset\\nvbench_data_en.json",
+  "audio_dir": "",
+  "reference_size_R": 2250,
+  "runs": [
+    {
+      "reference_size_R": 2250,
+      "predicted_size_P": 399,
+      "paired_size_I": 399,
+      "coverage": 0.17733333333333334,
+      "tp": 202,
+      "fp": 167,
+      "fn": 193,
+      "precision_paired": 0.5474254742547425,
+      "recall_paired": 0.5113924050632911,
+      "f1_paired": 0.5287958115183246,
+      "ca_f1": 0.26559765899182425,
+      "alpha": 0.5,
+      "delta": 2,
+      "pos_unit": "word",
+      "count_hallu_as_fp": true,
+      "tpd": 0.31683168316831684,
+      "tpd_mean": 0.31683168316831684,
+      "tpd_std": 0.668118216805977,
+      "tpd_var": 0.4463819516279986,
+      "tpd_n": 202,
+      "ntd": 0.02048048029696272,
+      "ntd_mean": 0.02048048029696272,
+      "ntd_std": 0.04743919220742503,
+      "ntd_var": 0.0022504769572930156,
+      "ntd_n": 202,
+      "u_match": 202,
+      "pred_json": "eval\\superbench\\out_s2\\nvv_pred\\qwen3.8-omni-flash\\run1\\cosyvoice_base\\cosyvoice_base.json"
+    }
+  ]
+}

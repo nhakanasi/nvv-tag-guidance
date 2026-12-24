@@ -1,0 +1,7 @@
+{
+  "C:\\Users\\Admin\\Documents\\Code\\Para\\eval\\superbench\\out\\cosyvoice_p2_d0\\en_1647.wav": {
+    "reason": "gemini_error",
+    "id": "en_1647",
+    "error": "RuntimeError('Model Studio 400: data: {\"error\":{\"code\":\"data_inspection_failed\",\"param\":null,\"message\":\"Input audio data may contain inappropriate content.\",\"type\":\"data_inspection_failed\"},\"id\":\"chatcmpl-324e2094-0053-9317-a7cf-a4844fb29d30\"}\\n\\n')"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "C:\\Users\\Admin\\Documents\\Code\\Para\\eval\\superbench\\out\\omnivoice_e2_global\\en_40.wav": {
+    "reason": "gemini_error",
+    "id": "en_40",
+    "error": "RuntimeError('Model Studio 400: data: {\"error\":{\"code\":\"data_inspection_failed\",\"param\":null,\"message\":\"Input audio data may contain inappropriate content.\",\"type\":\"data_inspection_failed\"},\"id\":\"chatcmpl-f5d3d7f0-c8ee-9ee4-9f92-d10dc07195b6\"}\\n\\n')"
+  }
+}

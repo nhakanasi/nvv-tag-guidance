@@ -1,5 +1,5 @@
 {
-  "gt_json": "third_party\\NVV-SuperBench\\dataset\\nvbench_data_en.json",
+  "gt_json": "C:\\Users\\Admin\\Documents\\Code\\nvv-tag-guidance\\third_party\\NVV-SuperBench\\dataset\\nvbench_data_en.json",
   "audio_dir": "",
   "reference_size_R": 2250,
   "runs": [
@@ -30,7 +30,109 @@
       "ntd_var": 0.0019845487557670796,
       "ntd_n": 212,
       "u_match": 212,
-      "pred_json": "out\\nvv_pred\\qwen3.8-omni-flash\\run1\\cosyvoice_base\\cosyvoice_base.json"
+      "pred_json": "C:\\Users\\Admin\\Documents\\Code\\Para\\eval\\superbench\\out\\nvv_pred\\qwen3.8-omni-flash\\run1\\cosyvoice_base\\cosyvoice_base.json"
+    },
+    {
+      "reference_size_R": 2250,
+      "predicted_size_P": 398,
+      "paired_size_I": 398,
+      "coverage": 0.1768888888888889,
+      "tp": 215,
+      "fp": 160,
+      "fn": 179,
+      "precision_paired": 0.5733333333333334,
+      "recall_paired": 0.5456852791878173,
+      "f1_paired": 0.5591677503250976,
+      "ca_f1": 0.26875801884792416,
+      "alpha": 0.5,
+      "delta": 2,
+      "pos_unit": "word",
+      "count_hallu_as_fp": true,
+      "tpd": 0.2837209302325581,
+      "tpd_mean": 0.2837209302325581,
+      "tpd_std": 0.6401409864270554,
+      "tpd_var": 0.40978048250380356,
+      "tpd_n": 215,
+      "ntd": 0.017563104654966067,
+      "ntd_mean": 0.017563104654966067,
+      "ntd_std": 0.04293331658806759,
+      "ntd_var": 0.0018432696732512395,
+      "ntd_n": 215,
+      "u_match": 215,
+      "pred_json": "C:\\Users\\Admin\\Documents\\Code\\Para\\eval\\superbench\\out\\nvv_pred\\qwen3.8-omni-flash\\run2\\cosyvoice_base\\cosyvoice_base.json"
+    },
+    {
+      "reference_size_R": 2250,
+      "predicted_size_P": 398,
+      "paired_size_I": 398,
+      "coverage": 0.1768888888888889,
+      "tp": 208,
+      "fp": 158,
+      "fn": 186,
+      "precision_paired": 0.5683060109289617,
+      "recall_paired": 0.5279187817258884,
+      "f1_paired": 0.5473684210526316,
+      "ca_f1": 0.26737290872682645,
+      "alpha": 0.5,
+      "delta": 2,
+      "pos_unit": "word",
+      "count_hallu_as_fp": true,
+      "tpd": 0.3076923076923077,
+      "tpd_mean": 0.3076923076923077,
+      "tpd_std": 0.6531517505265563,
+      "tpd_var": 0.42660720921590484,
+      "tpd_n": 208,
+      "ntd": 0.020322193942047064,
+      "ntd_mean": 0.020322193942047064,
+      "ntd_std": 0.046738746077645804,
+      "ntd_var": 0.0021845103849106513,
+      "ntd_n": 208,
+      "u_match": 208,
+      "pred_json": "C:\\Users\\Admin\\Documents\\Code\\Para\\eval\\superbench\\out\\nvv_pred\\qwen3.8-omni-flash\\run3\\cosyvoice_base\\cosyvoice_base.json"
     }
-  ]
+  ],
+  "aggregate": {
+    "coverage": {
+      "n": 3,
+      "mean": 0.1771851851851852,
+      "var": 2.633744855967046e-07,
+      "std": 0.0005132002392796642
+    },
+    "precision_paired": {
+      "n": 3,
+      "mean": 0.5700013185074496,
+      "var": 8.327600599633017e-06,
+      "std": 0.0028857582365182668
+    },
+    "recall_paired": {
+      "n": 3,
+      "mean": 0.5363191987557471,
+      "var": 7.961148737096002e-05,
+      "std": 0.00892252696106658
+    },
+    "f1_paired": {
+      "n": 3,
+      "mean": 0.5526338603335387,
+      "var": 3.6012768224032924e-05,
+      "std": 0.006001063924341493
+    },
+    "ca_f1": {
+      "n": 3,
+      "mean": 0.26833195366421086,
+      "var": 6.926830752593493e-07,
+      "std": 0.0008322758408480623
+    },
+    "tpd_mean": {
+      "n": 3,
+      "mean": 0.29933900383659046,
+      "var": 0.00018323939395147393,
+      "std": 0.013536594621671802
+    },
+    "ntd_mean": {
+      "n": 3,
+      "mean": 0.01895037291561415,
+      "var": 1.9033223863049553e-06,
+      "std": 0.0013796095050067447
+    }
+  }
 }

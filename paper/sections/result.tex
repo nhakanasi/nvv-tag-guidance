@@ -13,18 +13,18 @@
     OmniVoice   & none       & 0.918 & \textbf{5.6} & \textbf{0.81} & \textbf{4.34} & \textbf{0.15} \\
                 & presence   & \underline{0.981} & 5.7 & \textbf{0.81} & \underline{4.29} & \textbf{0.15} \\
                 & excitation & 0.972 & \textbf{5.6} & \textbf{0.81} & 4.26 & \textbf{0.15} \\
-                & pres.\,+\,exc. & \textbf{0.985} & 6.6 & 0.80 & 4.13 & 0.16 \\
+                & pres.\,+\,exc.$^\dagger$ & \textbf{0.985} & 6.6 & 0.80 & 4.13 & 0.16 \\
     \midrule
     CosyVoice 2 & none       & 0.560 & \underline{4.4} & \textbf{0.75} & \textbf{4.37} & \textbf{0.87} \\
                 & presence   & 0.601 & 5.2 & 0.74 & 4.30 & 1.02 \\
                 & excitation & \underline{0.607} & \textbf{4.3} & \textbf{0.75} & \underline{4.31} & \underline{0.88} \\
-                & pres.\,+\,exc. & \textbf{0.666} & 7.4 & 0.73 & 4.11 & 1.19 \\
+                & pres.\,+\,exc.$^\dagger$ & \textbf{0.666} & 7.4 & 0.73 & 4.11 & 1.19 \\
     % VoxCPM2 rows removed for now (unguided references, 100 / 300 items, one judge run):
     % VoxCPM2     & none       & 0.604 & 1.8 & 0.79 & 4.28 & 1.15 \\
     % VoxCPM2-NVV & none       & 0.532 & 2.2 & 0.69 & 4.23 & 1.10 \\
     \bottomrule
   \end{tabular}
-  \caption{English tag-based NVV-SuperBench, seed 0. Each model is scored on the types its tags cover, so rows compare only within a model. F1: mean over three judge runs (s.d.\ at most 0.015), or one run for presence + excitation; the presence + excitation run also includes a contrast against a similar tag (Appendix~\ref{app:results}). Bold: best; underlined: second.}
+  \caption{English tag-based NVV-SuperBench, seed 0. Each model is scored on the types its tags cover, so rows compare only within a model. F1: mean over three judge runs (s.d.\ at most 0.015), or one run for pres.\,+\,exc. $^\dagger$With an extra contrast against a similar tag (Section~\ref{sec:hparams}). Bold: best; underlined: second.}
   \label{tab:main}
 \end{table*}
 Both methods voice more tags on both models (Table~\ref{tab:main}). On OmniVoice, F1 rises from 0.918 to 0.981 with presence guidance and 0.972 with excitation; on CosyVoice~2, from 0.560 to 0.601 and 0.607. Every gain exceeds the spread between judge runs and has a bootstrap interval above zero, although by item only excitation is significant on CosyVoice~2 ($p = .021$, against $p = .19$ for presence guidance). The gains do not come from a judge biased towards guided clips: an independent sound-event detector, FlexSED \citep{hai2025flexsed}, rejects fewer of the clips the judge accepts once guidance is applied (Appendix~\ref{app:judge}).

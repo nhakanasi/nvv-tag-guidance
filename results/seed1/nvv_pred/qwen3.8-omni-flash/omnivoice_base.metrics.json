@@ -1,0 +1,36 @@
+{
+  "gt_json": "C:\\Users\\Admin\\Documents\\Code\\Para\\third_party\\NVV-SuperBench\\dataset\\nvbench_data_en.json",
+  "audio_dir": "",
+  "reference_size_R": 2250,
+  "runs": [
+    {
+      "reference_size_R": 2250,
+      "predicted_size_P": 150,
+      "paired_size_I": 150,
+      "coverage": 0.06666666666666667,
+      "tp": 141,
+      "fp": 7,
+      "fn": 9,
+      "precision_paired": 0.9527027027027027,
+      "recall_paired": 0.94,
+      "f1_paired": 0.9463087248322148,
+      "ca_f1": 0.1245583038869258,
+      "alpha": 0.5,
+      "delta": 2,
+      "pos_unit": "word",
+      "count_hallu_as_fp": true,
+      "tpd": 0.09219858156028368,
+      "tpd_mean": 0.09219858156028368,
+      "tpd_std": 0.3946193323020871,
+      "tpd_var": 0.15572441742654508,
+      "tpd_n": 141,
+      "ntd": 0.0031092282722037304,
+      "ntd_mean": 0.0031092282722037304,
+      "ntd_std": 0.013283562181217736,
+      "ntd_var": 0.0001764530242222781,
+      "ntd_n": 141,
+      "u_match": 141,
+      "pred_json": "eval\\superbench\\out_s1\\nvv_pred\\qwen3.8-omni-flash\\run1\\omnivoice_base\\omnivoice_base.json"
+    }
+  ]
+}
