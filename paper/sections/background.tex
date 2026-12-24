@@ -23,7 +23,7 @@ In masked generative models such as OmniVoice \citep{zhu2026omnivoice}, the outp
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_frame.pdf}
-  \caption{(a)--(c) One frame in the window of the missed laugh of Example~1 (``\ldots{} from across the room? \tg{laughter} You're going to take someone's eye out.''), first codebook, first step: OmniVoice's distribution over audio tokens (a) without the tag, (b) with it and (c) with presence guidance. Orange: the default token; blue: tokens the tag raised. (d) Top-token probability in the window at step 1 over 79 items, and outside the window; bars: medians.}
+  \caption{(a)--(c) One frame in the window of the missed laugh of Example~1 (``\ldots{} from across the room? \tg{laughter} You're going to take someone's eye out.''), first codebook, first step: OmniVoice's distribution over audio tokens (a) without the tag, (b) with it and (c) with presence guidance (Section~\ref{sec:presence}). Orange: the default token; blue: tokens the tag raised. (d) Top-token probability in the window at step 1 over 79 items without the tag, with it and with presence guidance, and outside the window; bars: medians. Presence guidance raises it above the tagged value on 77 items and above the value outside the window on 55 (Wilcoxon signed-rank test, $p = 2\cdot10^{-14}$ and $p = 3\cdot10^{-6}$).}
   \label{fig:frame}
 \end{figure*}
 

@@ -26,14 +26,14 @@ where \(\bar{x}_{<j}\) denotes the prefix \(x_{<j}\) with the tag removed, so th
 \end{equation}
 with the margin \(\delta\) in output frames. Motivated by the attention dynamics observed in Section~\ref{sec:attn-dynamics}, and since committed tokens are never revised in subsequent steps, we restrict interventions to the first \(K\) decoding steps. The resulting intervention mask is
 \begin{equation}
-h_i^{(t)} = \mathbb{1}[\, i \in \mathcal{W} \,]\; \mathbb{1}[\, t \leq K \,],
+h_i^{(t)} = \ind[\, i \in \mathcal{W} \,]\; \ind[\, t \leq K \,],
 \label{eq:mask-masked}
 \end{equation}
 where \(K\) controls the duration of the intervention.
 
 \paragraph{Autoregressive decoding.} Since speech tokens are generated sequentially and the output length is unknown in advance, we determine the intervention window dynamically using the estimated read position \(r_t\) introduced in Section~\ref{sec:attn-dynamics}. At decoding step \(t\), we use the read position from the preceding step to determine whether the current output position falls within the target region:
 \begin{equation}
-h_t^{(t)} = \mathbb{1}\big[\, j_s - \delta \leq r_{t-1} < j_e + \delta \,\big],
+h_t^{(t)} = \ind\big[\, j_s - \delta \leq r_{t-1} < j_e + \delta \,\big],
 \label{eq:window-cosy}
 \end{equation}
 where \(\delta\) is expressed in text tokens. Using \(r_{t-1}\) allows the intervention to be determined before the current forward pass; at the first step, which has no preceding read position, the mask is zero. Under this formulation, localization directly determines the intervention schedule, eliminating the need for a separate temporal gate.
@@ -42,12 +42,25 @@ The hyperparameters \(K\) and \(\delta\) are specified in Section~\ref{sec:model
 
 \subsection{Presence guidance}
 \label{sec:presence}
-At each decoding step the model gives, for every output position $i$ still open, log-probabilities $c_i$ over the speech tokens, and decodes from scores $\ell_{0,i}$: $c_i$ itself, or the model's own classifier-free guided form of it. Let $c_{\nt,i}$ be the log-probabilities for the same text with the tag removed, $\bar x$, computed on the same output so far. Inside the window we add the difference between the two:
+The observation that removing an NVV tag induces substantially larger changes in local token predictions than substituting it with another tag (Section~\ref{sec:tag-influence}) motivates using the untagged input as a contrastive reference. Drawing on context-aware decoding \citep{shi2024cad}, we amplify the contribution of the target tag by contrasting the model's predictions under \(x\) and \(\bar{x}\), conditioned on the same partially generated speech sequence.
+
+Specifically, we modify the native decoding scores at each undecided position \(i \in \mathcal{O}_t\) as follows:
 \begin{equation}
-\ell_i = \ell_{0,i} + \lambda\, h_i^{(t)}\, (c_i - c_{\nt,i}),
+\ell_i^{(t)} = \ell_{0,i}^{(t)} + \lambda\, h_i^{(t)} \big(c_i^{(t)} - c_{\nt,i}^{(t)}\big),
 \label{eq:presence}
 \end{equation}
-followed by a log-softmax, with $\lambda = 2$. As in CFG the model is contrasted with itself, but the two inputs differ only by the tag, so the difference is what the tag asks for: tokens the tag made more likely are raised, tokens it made less likely are lowered, and tokens it does not affect are left alone (Figure~\ref{fig:frame}). Computing $c_{\nt}$ takes one more forward pass, on $\bar x$.
+where \(\lambda \geq 0\) controls the guidance strength. For models employing classifier-free guidance (CFG), the native decoding scores may already incorporate a contrast of the form \(\ell_0 = c + \gamma(c - c_{\emptyset})\), where \(c_{\emptyset}\) denotes the unconditional log-probabilities. Whereas increasing the CFG scale \(\gamma\) strengthens the influence of the entire conditioning input, presence guidance selectively amplifies the contrast induced by removing the target tag.
+
+Following the likelihood-ratio interpretation of context-aware decoding, the resulting distribution satisfies
+\begin{equation}
+p_{\mathrm{PG},i}^{(t)}(v) \propto p_{0,i}^{(t)}(v) \left( \frac{p_\theta(v \mid x, y^{(t)})}{p_\theta(v \mid \bar{x}, y^{(t)})} \right)^{\lambda h_i^{(t)}},
+\label{eq:presence-ratio}
+\end{equation}
+where \(p_\theta(v \mid \cdot)\) abbreviates \(p_\theta(y_i = v \mid \cdot)\) and \(p_{0,i}^{(t)} = \operatorname{softmax}(\ell_{0,i}^{(t)})\). This formulation preferentially amplifies tokens whose predicted probabilities increase under tag conditioning, while keeping the model's native decoding distribution, including CFG, as its base.
+
+In confidence-based masked decoding, this also counteracts the reduced confidence observed in Section~\ref{sec:tag-influence}. On OmniVoice, guidance raises the median confidence in the window at the first step from 0.059 to 0.098 (higher on 77 of 79 items), above the 0.086 outside the window, which may facilitate earlier commitment of the tokens associated with the vocalization (Figure~\ref{fig:frame}c,d). This is not mere sharpening: guidance changes the top token in a median 63\% of window entries, whereas temperature scaling preserves the ranking.
+
+Presence guidance requires one additional evaluation of the model on \(\bar{x}\) at active decoding steps, while its correction applies only within the window. Because both evaluations condition on the same partial speech, the \(\bar{x}\) branch can be implemented alongside the original one: as an additional batch element in masked generative decoding, or as a second cached stream fed the same speech tokens in autoregressive decoding (Appendix~\ref{app:results}).
 
 \subsection{Attention excitation}
 \label{sec:excite}
