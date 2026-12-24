@@ -5,7 +5,7 @@ Building on the empirical observations in Section~\ref{sec:background}, we intro
 
 \subsection{Intervention localization and scheduling}
 \label{sec:window}
-A tag concerns only a short stretch of the utterance: the sound itself and its joins to the words on either side. We therefore apply both methods only to the output positions from the start of the word before the tag to the end of the word after it, widened by a small margin, and leave every other position to the model. Limiting the change to this window keeps what the tag does not concern, the voice, the words and their timing, as the model would produce them. We write $m_i = 1$ for an output position $i$ in the window and $m_i = 0$ outside it.
+An NVV typically occupies a short temporal region of an utterance, encompassing the vocalization itself and its transitions to neighboring words, consistent with the locality of the tag's influence observed in Section~\ref{sec:tag-influence}. To concentrate the intervention on this region while limiting unintended changes to the surrounding speech, we define a localization window extending from the beginning of the word preceding the target tag to the end of the following word, expanded by a margin \(\delta\) to accommodate alignment uncertainty. Let \(j_s\) and \(j_e\) denote the text positions in \(x\) at which these two words begin and end, respectively. We represent the applicability of either intervention at output position \(i\) and decoding step \(t\) through a binary mask \(h_i^{(t)} \in \{0,1\}\), whose construction depends on the underlying decoding paradigm.
 
 \begin{figure}[t]
   \centering
@@ -14,13 +14,37 @@ A tag concerns only a short stretch of the utterance: the sound itself and its j
   \label{fig:overview}
 \end{figure}
 
-The model does not say where a word is spoken, so we take the window from its own alignment. When the output length is fixed before decoding, the model's duration estimator places each word at the share of the predicted duration that the text before it takes. When the length is open, the model's attention shows which text token it is reading at each step, and the window is on while that token lies within the tag's words (Appendix~\ref{app:window}).
+\paragraph{Masked generative decoding.} Since the output length \(N\) is determined before decoding, we estimate the correspondence between text and speech positions using the model's duration estimator \(D\). Specifically, we approximate the output position corresponding to a text boundary \(j\) as
+\begin{equation}
+A(j) = N\,\frac{D(\bar{x}_{<j})}{D(\bar{x})},
+\label{eq:align}
+\end{equation}
+where \(\bar{x}_{<j}\) denotes the prefix \(x_{<j}\) with the tag removed, so that the duration estimate skips the tag. The window then comprises the output positions
+\begin{equation}
+\mathcal{W} = \big\{\, i : A(j_s) - \delta \leq i < A(j_e) + \delta \,\big\},
+\label{eq:window}
+\end{equation}
+with the margin \(\delta\) in output frames. Motivated by the attention dynamics observed in Section~\ref{sec:attn-dynamics}, and since committed tokens are never revised in subsequent steps, we restrict interventions to the first \(K\) decoding steps. The resulting intervention mask is
+\begin{equation}
+h_i^{(t)} = \mathbb{1}[\, i \in \mathcal{W} \,]\; \mathbb{1}[\, t \leq K \,],
+\label{eq:mask-masked}
+\end{equation}
+where \(K\) controls the duration of the intervention.
+
+\paragraph{Autoregressive decoding.} Since speech tokens are generated sequentially and the output length is unknown in advance, we determine the intervention window dynamically using the estimated read position \(r_t\) introduced in Section~\ref{sec:attn-dynamics}. At decoding step \(t\), we use the read position from the preceding step to determine whether the current output position falls within the target region:
+\begin{equation}
+h_t^{(t)} = \mathbb{1}\big[\, j_s - \delta \leq r_{t-1} < j_e + \delta \,\big],
+\label{eq:window-cosy}
+\end{equation}
+where \(\delta\) is expressed in text tokens. Using \(r_{t-1}\) allows the intervention to be determined before the current forward pass; at the first step, which has no preceding read position, the mask is zero. Under this formulation, localization directly determines the intervention schedule, eliminating the need for a separate temporal gate.
+
+The hyperparameters \(K\) and \(\delta\) are specified in Section~\ref{sec:models}, with additional implementation details provided in Appendix~\ref{app:window}.
 
 \subsection{Presence guidance}
 \label{sec:presence}
 At each decoding step the model gives, for every output position $i$ still open, log-probabilities $c_i$ over the speech tokens, and decodes from scores $\ell_{0,i}$: $c_i$ itself, or the model's own classifier-free guided form of it. Let $c_{\nt,i}$ be the log-probabilities for the same text with the tag removed, $\bar x$, computed on the same output so far. Inside the window we add the difference between the two:
 \begin{equation}
-\ell_i = \ell_{0,i} + \lambda\, m_i\, (c_i - c_{\nt,i}),
+\ell_i = \ell_{0,i} + \lambda\, h_i^{(t)}\, (c_i - c_{\nt,i}),
 \label{eq:presence}
 \end{equation}
 followed by a log-softmax, with $\lambda = 2$. As in CFG the model is contrasted with itself, but the two inputs differ only by the tag, so the difference is what the tag asks for: tokens the tag made more likely are raised, tokens it made less likely are lowered, and tokens it does not affect are left alone (Figure~\ref{fig:frame}). Computing $c_{\nt}$ takes one more forward pass, on $\bar x$.
@@ -43,30 +67,30 @@ This is a CFG-like contrast with the tag as the condition, in every head at ever
 
 \subsection{Combined decoding rule}
 \label{sec:combined}
-Both methods are switched on by a gate $g_t \in \{0, 1\}$ that is on only in the early steps $t$ of decoding, while the model still reads the tag (Appendix~\ref{app:when}). With both methods, at step $t$ the model attends with the scores
+Both methods are switched on by the intervention mask $h^{(t)}_i$ of Section~\ref{sec:window} (Appendix~\ref{app:when}). With both methods, at step $t$ the model attends with the scores
 \begin{equation}
-\tilde s^{(t)}_{ij} = s^{(t)}_{ij} + b\, g_t\, m_i\, [\, j \in \Ttag \,]
+\tilde s^{(t)}_{ij} = s^{(t)}_{ij} + b\, h^{(t)}_i\, [\, j \in \Ttag \,]
 \label{eq:combined-attn}
 \end{equation}
 and decodes, at every open position $i$, from
 \begin{equation}
-\ell^{(t)}_i = \tilde\ell^{(t)}_{0,i} + \lambda\, g_t\, m_i\, \big(\tilde c^{(t)}_i - c^{(t)}_{\nt,i}\big),
+\ell^{(t)}_i = \tilde\ell^{(t)}_{0,i} + \lambda\, h^{(t)}_i\, \big(\tilde c^{(t)}_i - c^{(t)}_{\nt,i}\big),
 \label{eq:combined}
 \end{equation}
-followed by a log-softmax and the model's own commit rule. Here $s_{ij}$ are the model's attention scores, $[\cdot]$ is 1 if the condition holds and 0 otherwise, and a tilde marks a quantity computed with the excited scores; the pass on $\bar x$ has no tag to excite. With $b = 0$ this is presence guidance, with $\lambda = 0$ excitation, and with the gate off the model decodes as it would without either. Algorithm~\ref{alg:decode} summarizes the procedure.
+followed by a log-softmax and the model's own commit rule. Here $s_{ij}$ are the model's attention scores, $[\cdot]$ is 1 if the condition holds and 0 otherwise, and a tilde marks a quantity computed with the excited scores; the pass on $\bar x$ has no tag to excite. With $b = 0$ this is presence guidance, with $\lambda = 0$ excitation, and where $h^{(t)}_i = 0$ the model decodes as it would without either. Algorithm~\ref{alg:decode} summarizes the procedure.
 
 \begin{algorithm}[t]
 \caption{Decoding with presence guidance and attention excitation}
 \label{alg:decode}
 \small
 \begin{algorithmic}[1]
-\Require text $x$ with the tag and $\bar x$ without it; tag tokens $\Ttag$; window $m_i$ (Section~\ref{sec:window}); gate $g_t$; weights $\lambda$, $b$; number of steps $S$
+\Require text $x$ with the tag and $\bar x$ without it; tag tokens $\Ttag$; intervention mask $h^{(t)}_i$ (Section~\ref{sec:window}); weights $\lambda$, $b$; number of steps $S$
 \For{$t = 1, \dots, S$}
-  \If{$g_t = 1$}
-    \State $\tilde s^{(t)}_{ij} \gets s^{(t)}_{ij} + b\, m_i\, [\, j \in \Ttag \,]$ \Comment{Eq.~\eqref{eq:combined-attn}}
+  \If{$h^{(t)}_i = 1$ for some $i$}
+    \State $\tilde s^{(t)}_{ij} \gets s^{(t)}_{ij} + b\, h^{(t)}_i\, [\, j \in \Ttag \,]$ \Comment{Eq.~\eqref{eq:combined-attn}}
     \State $\tilde c^{(t)}_i,\ \tilde\ell^{(t)}_{0,i} \gets$ model on $x$ with scores $\tilde s^{(t)}_{ij}$
     \State $c^{(t)}_{\nt,i} \gets$ model on $\bar x$
-    \State $\ell^{(t)}_i \gets \tilde\ell^{(t)}_{0,i} + \lambda\, m_i\, (\tilde c^{(t)}_i - c^{(t)}_{\nt,i})$ \Comment{Eq.~\eqref{eq:combined}}
+    \State $\ell^{(t)}_i \gets \tilde\ell^{(t)}_{0,i} + \lambda\, h^{(t)}_i\, (\tilde c^{(t)}_i - c^{(t)}_{\nt,i})$ \Comment{Eq.~\eqref{eq:combined}}
   \Else
     \State $c^{(t)}_i,\ \ell^{(t)}_{0,i} \gets$ model on $x$; \ $\ell^{(t)}_i \gets \ell^{(t)}_{0,i}$
   \EndIf

@@ -60,7 +60,7 @@ The predicted naturalness drops slightly. UTMOS falls by 0.05 to 0.08 with eithe
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig_neglect.pdf}
-  \caption{The 12 tags OmniVoice misses without guidance (first judge run): how much the audio frames attend to the tag over the 32 decoding steps (mean over heads and layers; share of each frame's attention on the target text). Frames are placed relative to the tag's window (dashed lines) and averaged over the items. (a) No guidance. (b) Excitation in steps 1--8, the attention actually used (with the bias; the colour scale saturates in steps 1--8). (c) The window's share of text attention on the tag, $\beta^{(t)}$ of Eq.~\eqref{eq:share}, with the bias taken out, median over the items.}
+  \caption{The 12 tags OmniVoice misses without guidance (first judge run): how much the audio frames attend to the tag over the 32 decoding steps (mean over heads and layers; share of each frame's attention on the target text). Frames are placed relative to the tag's window (dashed lines) and averaged over the items. (a) No guidance. (b) Excitation in steps 1--8, the attention actually used (with the bias; the colour scale saturates in steps 1--8). (c) The window's share of text attention on the tag, $\beta^{(t)}$ of Eq.~\eqref{eq:tag-share}, with the bias taken out, median over the items.}
   \label{fig:neglect}
 \end{figure*}
 
