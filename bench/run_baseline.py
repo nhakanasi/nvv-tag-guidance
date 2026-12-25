@@ -10,11 +10,12 @@ so bench.score, bench.majority and bench.quality take the folders as they are.
   dia               Dia-1.6B (the nari-labs/dia package, or a checkout at DIA_REPO), in-process: one [S1] turn of the
                     reference transcript followed by the item, the reference clip as audio prompt; Dia's generate
                     returns only the audio after the prompt. Its default sampling (cfg 3, temperature 1.2, top-p 0.95,
-                    top-k 45).
+                    top-k 45). --guidance_scale overrides the 3 (the stronger-CFG rows).
   drama             Fish Audio Drama 3 through a running fish-speech API server (tools/api_server.py; --server),
                     the reference voice sent inline with each request.
 
     python -m bench.run_baseline --model voxcpm --out out [--per_type 2] [--seed 0]
+    python -m bench.run_baseline --model dia --out out --reported --guidance_scale 6 --suffix _cfg6
     python -m bench.run_baseline --model drama --out out --server http://127.0.0.1:8080
 """
 import argparse
@@ -57,7 +58,7 @@ class VoxCPM:
 
 
 class Dia:
-    def __init__(self, checkpoint):
+    def __init__(self, checkpoint, guidance_scale=None):
         import os
         import sys
 
@@ -67,11 +68,13 @@ class Dia:
 
         self.model = Model.from_pretrained(checkpoint, compute_dtype="bfloat16")
         self.sample_rate = DEFAULT_SAMPLE_RATE
+        self.options = {} if guidance_scale is None else {"cfg_scale": guidance_scale}
 
     def __call__(self, it, seed):
         ref_wav, ref_text = sb.ref_for(it["id"])
         seed_all(seed)
-        audio = self.model.generate(f"[S1] {ref_text} {it['text']}", audio_prompt=str(ref_wav))
+        audio = self.model.generate(f"[S1] {ref_text} {it['text']}", audio_prompt=str(ref_wav),
+                                    **self.options)
         return audio, self.sample_rate
 
 
@@ -105,17 +108,25 @@ def main():
     ap.add_argument("--seed", type=int, default=sb.CONFIG["seed"])
     ap.add_argument("--checkpoint", default=None, help="default: the model's checkpoint in the config")
     ap.add_argument("--server", default="http://127.0.0.1:8080", help="fish-speech API server (drama)")
+    ap.add_argument("--suffix", default="", help="appended to the system name, e.g. _cfg6")
+    ap.add_argument("--reported", action="store_true", help="skip the types left out of the reported results")
+    ap.add_argument("--guidance_scale", type=float, default=None,
+                    help="Dia's own CFG scale (default: the model's, 3); give --suffix with it, e.g. _cfg6")
     args = ap.parse_args()
+    if args.guidance_scale is not None and (args.model != "dia" or not args.suffix):
+        ap.error("--guidance_scale is for dia and needs --suffix, or the clips would pass for the default scale's")
 
     import soundfile as sf
 
     items = sb.items(args.model, per_type=args.per_type)
-    system = f"{args.model}_base"
+    if args.reported:
+        items = [it for it in items if it["id"] not in sb.excluded_ids(args.model)]
+    system = f"{args.model}_base{args.suffix}"
     args.out.mkdir(parents=True, exist_ok=True)
     (args.out / system).mkdir(exist_ok=True)
     done = sb.done_rows(args.out)
     checkpoint = args.checkpoint or sb.CONFIG[args.model]["checkpoint"]
-    synth = Drama(args.server) if args.model == "drama" else Dia(checkpoint) if args.model == "dia" else \
+    synth = Drama(args.server) if args.model == "drama" else Dia(checkpoint, args.guidance_scale) if args.model == "dia" else \
         VoxCPM(checkpoint)
     synth(items[0], args.seed)  # untimed warm-up
     for k, it in enumerate(items):

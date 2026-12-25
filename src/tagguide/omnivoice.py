@@ -50,6 +50,9 @@ class Guide:
         # Steps [start, end) the contrasts act in (all streams run); None: the first K. Other ranges are for
         # analysis (bench/guidance/control_omnivoice.py).
         self.contrast_steps = None
+        # The presence contrast's text, from the tagged one; None: the tag removed. Others are for analysis
+        # (bench/ablate_omnivoice.py), e.g. an empty text.
+        self.counterfactual = None
         self.orig = model._generate_iterative
         model._generate_iterative = self
 
@@ -111,8 +114,9 @@ class Guide:
     def run(self, task, gen_config):
         m, bias = self.model, self.setting[2]
         text, t_len = task.texts[0], task.target_lens[0]
+        notag = (self.counterfactual or self.tags.remove)(text)
         conds = [self.inputs(task, t, gen_config)
-                 for t in contrast.texts(self.setting, text, self.tags.remove(text), self.tags.swap(text))]
+                 for t in contrast.texts(self.setting, text, notag, self.tags.swap(text))]
         win = self.window(task, text)
 
         # One batch: the cond streams, then the unconditional row (target frames only), padded to one length.

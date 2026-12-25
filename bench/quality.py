@@ -137,13 +137,15 @@ def main():
     model = {s.split("_")[0] for s in args.systems}
     assert len(model) == 1, "one model per call (the items differ)"
     items = sb.items(model.pop(), lang=args.lang, per_type=args.per_type)
-    scorer = None
+    scorer, excluded = None, sb.excluded_ids(args.systems[0].split("_")[0])
     for s in args.systems:
         for k, it in enumerate(items):
             if (s, it["id"]) in done:
                 continue
             scorer = scorer or Scorer(sb.speech_lang(args.lang))
             ref_wav, _ = sb.ref_for(it["id"])
+            if it["id"] in excluded and not (args.out / s / f"{it['id']}.wav").exists():
+                continue  # a run of the reported types only
             row = scorer(args.out / s / f"{it['id']}.wav", str(ref_wav), it["notag"])
             sb.append_jsonl(log, {"id": it["id"], "system": s, **row})
             if (k + 1) % 25 == 0:

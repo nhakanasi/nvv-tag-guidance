@@ -7,10 +7,14 @@ settings:
   t3: [0, 3, 0]
   e2: [0, 0, 2]
   p2t3e2: [2, 3, 2]
+  p2e2: [2, 0, 2]     # presence + excitation, the unified rule with no similar-tag term
   p1: [1, 0, 0]       # p1, p4, e1, e4: sensitivity to lambda and b, chosen on the dev set (bench/make_dev.py)
   p4: [4, 0, 0]
   e1: [0, 0, 1]
   e4: [0, 0, 4]
+  p2_sim: [0, 2, 0]   # ablation: the similar tag (confuser) as the counterfactual text, at presence's weight
+  pn2: [-2, 0, 0]     # ablation: presence guidance with its sign flipped
+  en2: [0, 0, -2]     # ablation: excitation with its sign flipped
 
 seed: 0
 
@@ -79,6 +83,8 @@ voxcpmnv:
 # Dia-1.6B (nari-labs/Dia-1.6B-0626): the tags of its README list that match a benchmark type.
 dia:
   checkpoint: nari-labs/Dia-1.6B-0626
+  # The dev set (bench/make_dev.py) is built from these types, so they stay out of the reported results.
+  report_exclude: [clears_throat, gasp, groan, inhale, exhale, chuckle]
   tags:
     laugh: "(laughs)"
     clears_throat: "(clears throat)"
