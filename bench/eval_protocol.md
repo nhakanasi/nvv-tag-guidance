@@ -24,7 +24,7 @@ Contents:
 - **CosyVoice 2's presence gain is not significant by item** (p = .19). Only excitation's is (p = .021).
 - **The combined row is p2t3e2** (λ=2, plus a similar-tag contrast with λ′=3, plus b=2). That is not the unified rule
   of Section 3.5, and no clean λ=2, b=2 run exists.
-- **Baselines are thin.** The only baselines are native decoding and resampling: no higher CFG, no trained NVV
+- **Baselines are thin.** The only baselines are native decoding and resampling: no trained NVV
   system.
 - **One evaluator, weakly validated.** F1 comes from a single LALM judge. On the 30-clip listening test it agrees
   with the listeners' majority on only 20 clips (κ 0.31). That test had 10 utterances, and its listener count is
@@ -115,10 +115,8 @@ Contents:
 ### 2.4 Baselines that do not use our methods
 
 **Training-free, on the same model** (inside each model's block of the objective table):
-- **higher native CFG:** γ=3 and γ=4 (OmniVoice, Dia, VoxCPM2; CosyVoice 2's CFG sees no text, so not applicable);
 - **best-of-N:** N=2 and N=4 over native seeds 0–3, selected either by FlexSED (practical; cannot see sighs) or by
   the judge (an oracle upper bound). Reported with the cost, N× synthesis plus the detector;
-- **tag written twice:** e.g. `[laughter] [laughter]`, a prompt-only trick;
 - **P-LCG's localized contrast:** already run on OmniVoice (window table); optional for the others.
 
 **Trained NVV systems, run as released, without our methods** (bottom block of the objective table, or a small
@@ -181,7 +179,7 @@ outputs are not in `results/`; **N** = new.
 
 ### Table 1: objective results (one table, full width)
 In the paper: one block per model (rows below). Columns: SuperBench F1, WER, SIM-o, UTMOS | Track-2 F1, WER, SIM-o,
-UTMOS | RTF. P, R, NTD, DNSMOS, CFG ×2, best-of-4 and the per-utterance outcomes go in the appendix tables
+UTMOS | RTF. P, R, NTD, DNSMOS, best-of-4 and the per-utterance outcomes go in the appendix tables
 (`tab:full-sb`, `tab:full-t2`). The shared laugh and sigh comparison goes in `tab:shared`.
 
 **SuperBench, per model.**
@@ -193,9 +191,7 @@ UTMOS | RTF. P, R, NTD, DNSMOS, CFG ×2, best-of-4 and the per-utterance outcome
 | presence s0–s2 | E s0 / N | E s0 / N | N | N |
 | excitation s0–s2 | E s0 / N | E s0 / N | N | N |
 | presence + excitation s0–s2 (clean) | N | N | N | N |
-| CFG γ=3, γ=4 | N | n/a | N | N |
 | best-of-2 / best-of-4 (needs native s3) | N (s3) | N (s3) | N (s3) | N (s3) |
-| tag written twice | N | N | N | N |
 
 **Track-2 English, seed 0, per model:** native, presence, excitation, presence + excitation: all **N**.
 
@@ -393,7 +389,6 @@ Listener agreement: Fleiss' κ on Q1 (three categories; "not sure" left out), pe
 
 1. **Clean presence + excitation:** add a `p2e2: [2, 0, 2]` setting to `configs/superbench.yaml` (config only).
 2. **Baselines on our models:**
-   - CFG scale override for OmniVoice (`gen_config.guidance_scale`), Dia and VoxCPM2;
    - the tag-twice text variant;
    - a best-of-N selector over existing seeds (FlexSED or judge), as a script.
 3. **Dia hooks** (`src/tagguide/dia.py`):
@@ -435,8 +430,9 @@ Listener agreement: Fleiss' κ on Q1 (three categories; "not sure" left out), pe
 ## 7. Decisions to agree on
 1. Track-2: single-tag subset only, or implement multi-tag windows.
 2. Second evaluator: dropped (decided).
-3. Baselines: which of CFG↑, best-of-N, tag twice, P-LCG; which reference systems (Drama 3, CosyVoice 3).
-   Recommended minimum: CFG↑, best-of-N, Drama 3.
+3. Baselines (decided): best-of-N, plus the reference systems Drama 3 and CosyVoice 3. Stronger CFG and tag
+   repetition were dropped; the "no text" row of the guidance ablation (a CFG boost inside the window) answers the
+   "is it just more CFG?" question.
 4. Dia: leave dev-set types out of its items, or remake the dev set.
 5. K and δ for Dia and VoxCPM2.
 6. Listening test: students or a paid panel; 20 items per model; plain or tagged text in Part B; Track-2 items in
@@ -448,7 +444,7 @@ Listener agreement: Fleiss' κ on Q1 (three categories; "not sure" left out), pe
    all gated. Find the missing outputs (judge runs 2–3, seeds 1–2, window-table runs) and put them in `results/`.
 2. OmniVoice and CosyVoice 2: clean p2e2 (seeds 0–2), seeds 1–2 for native/presence/excitation, native seed 3, all
    judged 3 times.
-3. The baselines on OmniVoice and CosyVoice 2 (CFG↑, tag twice, best-of-N).
+3. Best-of-N on OmniVoice and CosyVoice 2 (needs native seed 3).
 4. Dia hooks, then its runs; then VoxCPM2 hooks and runs. Native runs first.
 5. Track-2 runs on all models; the reference systems.
 6. Ablation rows (Tables 3–4).
