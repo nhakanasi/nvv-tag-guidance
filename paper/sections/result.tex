@@ -1,5 +1,210 @@
 \section{Results}
 \label{sec:results}
+\textcolor{blue}{TODO: every number in this section is pending the runs listed in \texttt{bench/eval\_protocol.md}; the tables are placeholders (\ph), and each paragraph below states what it will report. The previous draft of this section is kept, commented out, at the end of \texttt{sections/result.tex}.}
+
+\subsection{Main results}
+\label{sec:main-res}
+\begin{table*}[tp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{3.6pt}
+  \begin{tabular}{ll cccc cccc c}
+    \toprule
+    & & \multicolumn{4}{c}{NVV-SuperBench} & \multicolumn{4}{c}{NVVSpeech Track~2} & \\
+    \cmidrule(lr){3-6} \cmidrule(lr){7-10}
+    Model & Setting & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & UTMOS $\uparrow$ & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & UTMOS $\uparrow$ & RTF $\downarrow$ \\
+    \midrule
+    OmniVoice   & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad tag twice & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \midrule
+    CosyVoice~2 & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad tag twice & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \midrule
+    Dia         & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad tag twice & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \midrule
+    VoxCPM2     & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad tag twice & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \midrule
+    \multicolumn{11}{l}{\emph{Trained NVV systems, native decoding (laugh and sigh utterances only)}} \\
+    Drama~3     & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & n/a \\
+    CosyVoice~3 & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \bottomrule
+  \end{tabular}
+  \caption{Objective results on the two English test sets. Each model is scored on the categories its tags cover, so rows compare only within a model; the trained NVV systems are scored on the laugh and sigh utterances only (compared with our models on the same utterances in Appendix~\ref{app:shared}). Native decoding and the three intervention configurations: mean over three seeds on NVV-SuperBench (seed~0 on Track~2) and three judge runs; other rows: seed~0, three judge runs. Indented rows are training-free baselines: CFG $\times 1.5$ raises the model's default CFG scale 1.5 times (the CFG of CosyVoice~2 does not see the text); best-of-2 costs two syntheses plus the selector, FlexSED or the verifier as an ideal selector. Precision, recall, NTD, DNSMOS, CFG $\times 2$, best-of-4 and per-utterance outcomes are in Appendix~\ref{app:full}. WER in \%. Bold: best; underlined: second.}
+  \label{tab:main}
+\end{table*}
+
+\textcolor{blue}{TODO: (1) Both methods against native decoding on every model and both test sets: F1 gains, their 95\% intervals and paired tests, and whether they hold across the three paradigms. (2) Against the training-free baselines: stronger CFG, tag repetition, and best-of-$N$ at its cost. (3) Cost and side effects: WER, SIM-o, UTMOS and DNSMOS, RTF; what the combination adds. (4) Robustness: the gain on every seed; the FlexSED check of the verifier (Appendix~\ref{app:judge}). (5) The trained NVV systems on the shared laugh and sigh utterances (Appendix~\ref{app:shared}).}
+
+\subsection{Subjective evaluation}
+\label{sec:listen-res}
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lcccc}
+    \toprule
+    Setting & Acc.\ $\uparrow$ & Pres.\ $\uparrow$ & Unreq.\ $\downarrow$ & CMOS $\uparrow$ \\
+    \midrule
+    \multicolumn{5}{l}{\emph{OmniVoice}} \\
+    \quad native & \ph & \ph & \ph & ref. \\
+    \quad presence & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
+    \quad excitation & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
+    \quad pres.\,+\,exc. & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
+    \addlinespace
+    \multicolumn{5}{l}{\emph{CosyVoice~2}} \\
+    \quad native & \ph & \ph & \ph & ref. \\
+    \quad presence & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
+    \quad excitation & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
+    \quad pres.\,+\,exc. & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
+    \addlinespace
+    \multicolumn{5}{l}{\emph{Dia}} \\
+    \quad native & \ph & \ph & \ph & ref. \\
+    \quad presence & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
+    \quad excitation & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
+    \quad pres.\,+\,exc. & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
+    \addlinespace
+    \multicolumn{5}{l}{\emph{VoxCPM2}} \\
+    \quad native & \ph & \ph & \ph & ref. \\
+    \quad presence & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
+    \quad excitation & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
+    \quad pres.\,+\,exc. & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Listening tests on 20 NVV-SuperBench utterances per model (seed~0). Acc.: share of clips (\%) whose listener majority hears the requested sound at its position; pres.: at its position or elsewhere; unreq.: the majority hears an NVV that was not requested. CMOS: naturalness against native decoding of the same utterance, from $-3$ to $+3$, with its 95\% confidence interval. \textcolor{blue}{TODO: listeners; ratings per clip (5 for accuracy, at least 6 for CMOS); Fleiss' $\kappa$; verifier--listener Cohen's $\kappa$.}}
+  \label{tab:listen}
+\end{table}
+
+\textcolor{blue}{TODO: (1) Human tag accuracy against F1: whether listeners hear the gains the verifier reports. (2) CMOS: whether the methods change naturalness, and whether the drop in UTMOS is audible. (3) The verifier against listeners: Cohen's $\kappa$, and whether it accepts guided clips that listeners reject more often than native ones (Appendix~\ref{app:listen}).}
+
+\subsection{Ablation studies}
+\label{sec:ablations}
+\label{sec:window-res}
+\label{sec:controls}
+\begin{table*}[tp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{l cccc cccc}
+    \toprule
+    & \multicolumn{4}{c}{OmniVoice} & \multicolumn{4}{c}{CosyVoice~2} \\
+    \cmidrule(lr){2-5} \cmidrule(lr){6-9}
+    Variant & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & Out $\downarrow$ & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & Out $\downarrow$ \\
+    \midrule
+    \multicolumn{9}{l}{\emph{Counterfactual text $\bar x$ ($\lambda = 2$)}} \\
+    \quad tag removed (ours) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \quad similar tag & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \quad random other tag & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \quad no text (CFG inside the window) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \addlinespace
+    \multicolumn{9}{l}{\emph{Strength}} \\
+    \quad $\lambda = 1$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \quad $\lambda = 2$ (ours) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \quad $\lambda = 4$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \addlinespace
+    \multicolumn{9}{l}{\emph{Window}} \\
+    \quad $\delta = 0$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \quad $\delta$ = 0.3\,s\,/\,1 token (ours) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \quad $\delta$ = 0.6\,s\,/\,2 tokens & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \quad global (every output position) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \quad other source (attention mask\,/\,duration rule) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \addlinespace
+    \multicolumn{9}{l}{\emph{Schedule}} \\
+    \quad first $K = 8$ steps (ours) & \ph & \ph & \ph & \ph & n/a & n/a & n/a & n/a \\
+    \quad all steps & \ph & \ph & \ph & \ph & n/a & n/a & n/a & n/a \\
+    \bottomrule
+  \end{tabular}
+  \caption{Presence guidance ablations on NVV-SuperBench (seed~0, one judge run); ours is the configuration of Table~\ref{tab:main}. Similar tag: $\bar x$ with the tag replaced by a fixed, acoustically similar tag of the same inventory; random: by another of the model's tags at random; no text: $\bar x$ empty, which turns the term into a CFG boost restricted to the window. Other source: the attention-derived mask of \citet{lee2026plcg} on OmniVoice, OmniVoice's duration rule on CosyVoice~2. The schedule does not apply to CosyVoice~2, whose window is set by the read position. WER in \%. Out: change outside the window (0: none; 1: a new sample).}
+  \label{tab:abl-guid}
+\end{table*}
+
+\begin{table*}[tp]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{l cccc cccc}
+    \toprule
+    & \multicolumn{4}{c}{OmniVoice} & \multicolumn{4}{c}{CosyVoice~2} \\
+    \cmidrule(lr){2-5} \cmidrule(lr){6-9}
+    Variant & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & Out $\downarrow$ & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & Out $\downarrow$ \\
+    \midrule
+    \multicolumn{9}{l}{\emph{Strength}} \\
+    \quad $b = 1$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \quad $b = 2$ (ours) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \quad $b = 4$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \addlinespace
+    \multicolumn{9}{l}{\emph{Target tokens}} \\
+    \quad the tag (ours) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \quad the word before the tag & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \quad the sentence's first word & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \addlinespace
+    \multicolumn{9}{l}{\emph{Steps with the bias}} \\
+    \quad 1--8 (ours) & \ph & \ph & \ph & \ph & n/a & n/a & n/a & n/a \\
+    \quad 9--32 & \ph & \ph & \ph & \ph & n/a & n/a & n/a & n/a \\
+    \quad 1--32 & \ph & \ph & \ph & \ph & n/a & n/a & n/a & n/a \\
+    \quad 25--32 & \ph & \ph & \ph & \ph & n/a & n/a & n/a & n/a \\
+    \quad 29--32 & \ph & \ph & \ph & \ph & n/a & n/a & n/a & n/a \\
+    \addlinespace
+    \multicolumn{9}{l}{\emph{Window}} \\
+    \quad $\delta = 0$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \quad $\delta$ = 0.3\,s\,/\,1 token (ours) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \quad $\delta$ = 0.6\,s\,/\,2 tokens & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \quad global (every output position) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \quad other source (attention mask\,/\,duration rule) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \bottomrule
+  \end{tabular}
+  \caption{Attention excitation ablations on NVV-SuperBench (seed~0, one judge run); ours is the configuration of Table~\ref{tab:main}. Target tokens: the text tokens that receive the bias. Steps: the decoding steps in which the bias is applied (OmniVoice only, as the window of CosyVoice~2 is set by the read position). Other source and Out as in Table~\ref{tab:abl-guid}.}
+  \label{tab:abl-exc}
+\end{table*}
+
+\paragraph{Presence guidance.} \textcolor{blue}{TODO: Table~\ref{tab:abl-guid}: which counterfactual works (the tag removed against a similar tag, a random tag, or no text, i.e.\ whether a CFG boost inside the window suffices); sensitivity to $\lambda$; the window's margin, extent and source; whether acting after step $K$ adds anything.}
+
+\paragraph{Attention excitation.} \textcolor{blue}{TODO: Table~\ref{tab:abl-exc}: sensitivity to $b$; that the bias must target the tag (other words fix about as many utterances as they break); that it must start early; the window's margin, extent and source.}
+
+\subsection{Where the gains come from}
+\label{sec:gains}
+\label{sec:why}
+\label{sec:neglect}
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig_neglect.pdf}
+  \caption{The 12 tags OmniVoice misses without guidance (first judge run): how much the audio frames attend to the tag over the 32 decoding steps (mean over heads and layers; share of each frame's attention on the target text). Frames are placed relative to the tag's window (dashed lines) and averaged over the items. (a) No guidance. (b) Excitation in steps 1--8, the attention actually used (with the bias; the colour scale saturates in steps 1--8). (c) The window's share of text attention on the tag, $\beta^{(t)}$ of Eq.~\eqref{eq:tag-share}, with the bias taken out, median over the items.}
+  \label{fig:neglect}
+\end{figure*}
+
+\textcolor{blue}{TODO: From the per-utterance outcomes (Appendix~\ref{app:full}): which misses each method turns into hits (sound misplaced or absent), and the unrequested sounds it adds. Where the read position never reaches the tag, the methods have nothing to strengthen (CosyVoice~2: 98 of 400 utterances; to be computed for Dia and VoxCPM2). On OmniVoice, excitation keeps the window's attention to the tag above its unguided level after the bias stops (Figure~\ref{fig:neglect}; examples in Figures~\ref{fig:example} and~\ref{fig:attention}).}
+
+% =====================================================================================
+% Previous draft of this section (old protocol: two models, seed 0, first judge run for
+% most numbers). Kept for its wording; not compiled.
+% =====================================================================================
+\iffalse
+\section{Results}
+\label{sec:results}
 \subsection{Main results}
 
 \begin{table*}[t]
@@ -106,3 +311,5 @@ On OmniVoice, the tag mainly marks that a sound goes at its place, not which one
 The window needs only a small margin and must follow the model's alignment (Appendix~\ref{app:window-res}). On OmniVoice every margin, including none, gives nearly all hits, and a wider window only changes more of the clip. Acting on every output position instead lowers SIM-o on both models, and for excitation also F1 on OmniVoice: a bias spread over every frame no longer says where the sound goes. On OmniVoice the duration window matches the attention-derived mask of \citet{lee2026plcg} at lower cost, while on CosyVoice~2 a duration window fails, because an autoregressive model's speaking rate drifts from the prompt's. The window also limits the change: the windowed settings change 0.41--0.67 of what a new sample changes outside the window on OmniVoice, against 0.78--0.79 when acting globally.
 
 The bias must target the tag: on another word's tokens it fixes about as many items as it breaks. It must also start early: started at step 9 it keeps the gain, at step 25 or 29 it loses most of it, and running either method beyond step 8 adds nothing (Appendix~\ref{app:results}).
+
+\fi
