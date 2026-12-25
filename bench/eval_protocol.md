@@ -225,10 +225,24 @@ take minutes.
 | attention excitation | ours (b=2, tag, steps 1–8) · bias on the previous word · bias on the first word · steps 9–32 · steps 25–32 |
 | window (presence + excitation together) | ours (δ=0.3 s) · global · attention mask (P-LCG) |
 
-**Run but not tabulated** (a sentence each in Section 5.3):
-- λ ∈ {1, 4}, b ∈ {1, 4}, δ ∈ {0, 0.6 s} on OmniVoice;
-- **one CosyVoice 2 run**: presence + excitation with the duration window instead of the read position. This keeps
-  the evidence that the window must follow the model's alignment, which only an AR model shows.
+**Sensitivity, not tabulated:** λ ∈ {1, 4}, b ∈ {1, 4}, δ ∈ {0, 0.6 s} on OmniVoice (one sentence in Section 5.3 and
+in Appendix "Hyperparameters and sensitivity").
+
+**Appendix ablation table on CosyVoice 2** (seed 0, 1 judge run; F1, WER, SIM-o), about 11 runs:
+- native (exists);
+- window, both methods together: ours (layers 11 and 16, δ = 1) · read position from all layers · duration window ·
+  δ = 0 · δ = 2 · global;
+- presence: ours (λ = 2) · x̄ = similar tag · **λ = −2** (sign flip);
+- excitation: ours (b = 2) · bias on the previous word · **b = −2** (sign flip).
+The sign flips should push F1 below native, which is direct evidence for the mechanism.
+
+**Appendix per-category table:** F1 per category on SuperBench for native, presence, excitation and presence +
+excitation (no new runs).
+
+Appendix layout (2026-12-25): A Implementation details (per-model paragraphs moved from Section 4) · B Evaluation
+details (subsets, verifier and scoring, best-of-N, RTF, licenses, compute) · C Hyperparameters and sensitivity ·
+D Additional results (per-category, CosyVoice 2 ablations, the speed-up paragraph) · E Subjective evaluation. The
+examples figure is gone; examples go on the project page.
 
 Existing OmniVoice seed-0 runs (E): p2, p2_all, e2, e2_prev, e2_first, e2_late (9–32), e2_from24 (25–32). New: the
 counterfactual rows, the window rows on the combined method, the sweeps, and seeds 1–2 of everything.

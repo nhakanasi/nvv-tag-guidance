@@ -121,7 +121,7 @@
 
 \paragraph{Attention excitation.} \textcolor{blue}{TODO: Table~\ref{tab:ablation}: that the bias must target the tag (other words fix about as many utterances as they break); that it must start early (steps 9--32 keep the gain, 25--32 lose it).}
 
-\paragraph{Window and sensitivity.} \textcolor{blue}{TODO: Table~\ref{tab:ablation}: acting on every frame costs speaker similarity and changes more of the clip; the attention mask matches the duration window at extra cost. In one sentence each, from runs not tabulated: F1 stays within \ph{} of ours for $\lambda \in \{1, 4\}$, $b \in \{1, 4\}$ and $\delta \in \{0, 0.6\,\mathrm{s}\}$; on CosyVoice~2, a duration window in place of the read position gives F1 \ph{} against \ph, so the window must follow the model's own alignment.}
+\paragraph{Window and sensitivity.} \textcolor{blue}{TODO: Table~\ref{tab:ablation}: acting on every frame costs speaker similarity and changes more of the clip; the attention mask matches the duration window at extra cost. In one sentence each, from runs not tabulated: F1 stays within \ph{} of ours for $\lambda \in \{1, 4\}$, $b \in \{1, 4\}$ and $\delta \in \{0, 0.6\,\mathrm{s}\}$; on CosyVoice~2, a duration window in place of the read position gives F1 \ph{} against \ph, so the window must follow the model's own alignment, and reversing either method's sign lowers F1 below native decoding (Appendix~\ref{app:results}).}
 
 \subsection{Where the gains come from}
 \label{sec:gains}
@@ -134,7 +134,7 @@
   \label{fig:neglect}
 \end{figure*}
 
-\textcolor{blue}{TODO: From the per-utterance outcomes (hit, off, other, none; in the text): which misses each method turns into hits (sound misplaced or absent), and the unrequested sounds it adds. Where the read position never reaches the tag, the methods have nothing to strengthen (CosyVoice~2: 98 of 400 utterances; to be computed for Dia and VoxCPM2). On OmniVoice, excitation keeps the window's attention to the tag above its unguided level after the bias stops (Figure~\ref{fig:neglect}; an example in Figure~\ref{fig:attention}).}
+\textcolor{blue}{TODO: From the per-utterance outcomes (hit, off, other, none; in the text): which misses each method turns into hits (sound misplaced or absent), and the unrequested sounds it adds. Where the read position never reaches the tag, the methods have nothing to strengthen (CosyVoice~2: 98 of 400 utterances; to be computed for Dia and VoxCPM2). On OmniVoice, excitation keeps the window's attention to the tag above its unguided level after the bias stops (Figure~\ref{fig:neglect}; examples on the project page).}
 
 % =====================================================================================
 % Previous draft of this section (old protocol: two models, seed 0, first judge run for
