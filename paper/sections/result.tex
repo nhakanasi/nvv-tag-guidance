@@ -46,11 +46,11 @@
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
     \bottomrule
   \end{tabular}
-  \caption{Objective results on the two English test sets. Each model is scored on the categories its tags cover, so rows compare only within a model; the trained NVV systems are scored on the laugh and sigh utterances only (compared with our models on the same utterances in Appendix~\ref{app:shared}). Native decoding and the three intervention configurations: mean over three seeds on NVV-SuperBench (seed~0 on Track~2) and three judge runs; other rows: seed~0, three judge runs. Indented rows are training-free baselines: CFG $\times 2$ doubles the model's default CFG scale (the CFG of CosyVoice~2 does not see the text); best-of-2 keeps, per utterance, whichever of native seeds 0 and 1 one verifier run judges a hit (seed 0 if both or neither), scored by two further runs, at twice the synthesis cost plus the selection. Precision, recall, NTD, DNSMOS, CFG $\times 1.5$, best-of-$N$ for $N \in \{4, 8\}$, and per-utterance outcomes are in Appendix~\ref{app:full}. WER in \%. Bold: best; underlined: second.}
+  \caption{Objective results on the two English test sets. Each model is scored on the categories its tags cover, so rows compare only within a model; the trained NVV systems are scored on the laugh and sigh utterances only (compared with our models on the same utterances in Section~\ref{sec:main-res}). Native decoding and the three intervention configurations: mean over three seeds on NVV-SuperBench (seed~0 on Track~2) and three judge runs; other rows: seed~0, three judge runs. Indented rows are training-free baselines: CFG $\times 2$ doubles the model's default CFG scale (the CFG of CosyVoice~2 does not see the text); best-of-2 keeps, per utterance, whichever of native seeds 0 and 1 one verifier run judges a hit (seed 0 if both or neither), scored by two further runs, at twice the synthesis cost plus the selection. WER in \%. Bold: best; underlined: second.}
   \label{tab:main}
 \end{table*}
 
-\textcolor{blue}{TODO: (1) Both methods against native decoding on every model and both test sets: F1 gains, their 95\% intervals and paired tests, and whether they hold across the three paradigms. (2) Against the training-free baselines: whether a stronger CFG does the same, and best-of-$N$ at its cost (Appendix~\ref{app:full} for larger $N$). (3) Cost and side effects: WER, SIM-o, UTMOS and DNSMOS, RTF; what the combination adds. (4) Robustness: the gain on every seed. (5) The trained NVV systems on the shared laugh and sigh utterances (Appendix~\ref{app:shared}).}
+\textcolor{blue}{TODO: (1) Both methods against native decoding on every model and both test sets: F1 gains, their 95\% intervals and paired tests, and whether they hold across the three paradigms. (2) Against the training-free baselines: whether a stronger CFG does the same, and best-of-$N$ at its cost, with $N \in \{4, 8\}$ in the text. (3) Cost and side effects: WER, SIM-o, UTMOS and DNSMOS, RTF; what the combination adds. (4) Robustness: the gain on every seed. (5) The trained NVV systems against our models' F1 on the same laugh and sigh utterances, given in the text.}
 
 \subsection{Subjective evaluation}
 \label{sec:listen-res}
@@ -188,7 +188,7 @@
   \label{fig:neglect}
 \end{figure*}
 
-\textcolor{blue}{TODO: From the per-utterance outcomes (Appendix~\ref{app:full}): which misses each method turns into hits (sound misplaced or absent), and the unrequested sounds it adds. Where the read position never reaches the tag, the methods have nothing to strengthen (CosyVoice~2: 98 of 400 utterances; to be computed for Dia and VoxCPM2). On OmniVoice, excitation keeps the window's attention to the tag above its unguided level after the bias stops (Figure~\ref{fig:neglect}; an example in Figure~\ref{fig:attention}).}
+\textcolor{blue}{TODO: From the per-utterance outcomes (hit, off, other, none; in the text): which misses each method turns into hits (sound misplaced or absent), and the unrequested sounds it adds. Where the read position never reaches the tag, the methods have nothing to strengthen (CosyVoice~2: 98 of 400 utterances; to be computed for Dia and VoxCPM2). On OmniVoice, excitation keeps the window's attention to the tag above its unguided level after the bias stops (Figure~\ref{fig:neglect}; an example in Figure~\ref{fig:attention}).}
 
 % =====================================================================================
 % Previous draft of this section (old protocol: two models, seed 0, first judge run for

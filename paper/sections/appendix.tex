@@ -29,148 +29,6 @@ A committed token is never revised, so at step $t$ either method can change only
   \label{tab:subsets}
 \end{table*}
 
-\section{Full objective results}
-\label{app:full}
-Tables~\ref{tab:full-sb} and~\ref{tab:full-t2} complete Table~\ref{tab:main} with precision, recall, NTD and DNSMOS, both CFG scales, best-of-$N$ for $N \in \{2, 4, 8\}$ (on NVV-SuperBench; native seeds 0 to $N-1$), and the outcome of each utterance.
-
-\begin{table*}[h]
-  \centering
-  \small
-  \setlength{\tabcolsep}{5pt}
-  \begin{tabular}{ll ccccc cccc}
-    \toprule
-    & & & & & & & \multicolumn{4}{c}{Outcomes (utterances)} \\
-    \cmidrule(lr){8-11}
-    Model & Setting & P $\uparrow$ & R $\uparrow$ & F1 $\uparrow$ & NTD $\downarrow$ & DNSMOS $\uparrow$ & Hit $\uparrow$ & Off $\downarrow$ & Other $\downarrow$ & None $\downarrow$ \\
-    \midrule
-    OmniVoice   & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-8 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \midrule
-    CosyVoice~2 & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-8 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \midrule
-    Dia         & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-8 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \midrule
-    VoxCPM2     & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-8 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \bottomrule
-  \end{tabular}
-  \caption{Full objective results on NVV-SuperBench. Native decoding and the three intervention configurations: mean over three seeds and three judge runs; other rows: seed~0, three judge runs. Best-of-$N$ selects with one verifier run and is scored by two further runs. Outcomes, per utterance (majority of the three judge runs): hit, the requested NVV within two words of the tag; off, heard more than two words away; other, another NVV instead; none, no NVV heard.}
-  \label{tab:full-sb}
-\end{table*}
-
-\begin{table*}[h]
-  \centering
-  \small
-  \setlength{\tabcolsep}{5pt}
-  \begin{tabular}{ll ccccc cccc}
-    \toprule
-    & & & & & & & \multicolumn{4}{c}{Outcomes (utterances)} \\
-    \cmidrule(lr){8-11}
-    Model & Setting & P $\uparrow$ & R $\uparrow$ & F1 $\uparrow$ & NTD $\downarrow$ & DNSMOS $\uparrow$ & Hit $\uparrow$ & Off $\downarrow$ & Other $\downarrow$ & None $\downarrow$ \\
-    \midrule
-    OmniVoice   & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \midrule
-    CosyVoice~2 & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \midrule
-    Dia         & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \midrule
-    VoxCPM2     & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \bottomrule
-  \end{tabular}
-  \caption{Full objective results on the NVVSpeech Track~2 English test set. Seed~0, three judge runs. Best-of-$N$ selects with one verifier run and is scored by two further runs. Outcomes, per utterance (majority of the three judge runs): hit, the requested NVV within two words of the tag; off, heard more than two words away; other, another NVV instead; none, no NVV heard.}
-  \label{tab:full-t2}
-\end{table*}
-
-\section{Comparison on shared categories}
-\label{app:shared}
-\begin{table*}[h]
-  \centering
-  \small
-  \setlength{\tabcolsep}{5pt}
-  \begin{tabular}{ll cccc cccc}
-    \toprule
-    & & \multicolumn{4}{c}{NVV-SuperBench} & \multicolumn{4}{c}{NVVSpeech Track~2} \\
-    \cmidrule(lr){3-6} \cmidrule(lr){7-10}
-    Model & Setting & F1 $\uparrow$ & WER (\%) $\downarrow$ & SIM-o $\uparrow$ & UTMOS $\uparrow$ & F1 $\uparrow$ & WER (\%) $\downarrow$ & SIM-o $\uparrow$ & UTMOS $\uparrow$ \\
-    \midrule
-    Drama~3     & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    CosyVoice~3 & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \midrule
-    OmniVoice   & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \midrule
-    CosyVoice~2 & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \midrule
-    Dia         & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \midrule
-    VoxCPM2     & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \bottomrule
-  \end{tabular}
-  \caption{All systems on the laugh and sigh utterances, the categories every system covers, so that rows compare across models. Seed~0, three judge runs. \textcolor{blue}{TODO: confirm that CosyVoice~3 has both tags.}}
-  \label{tab:shared}
-\end{table*}
-
 \section{Subjective evaluation}
 \label{app:listen}
 \paragraph{Stimuli.} For each model, we draw 20 NVV-SuperBench utterances at random within the categories listeners can judge reliably, with a fixed seed and regardless of outcome, spread as evenly as possible over the categories. Each is synthesized with the four configurations of Table~\ref{tab:listen}; these are the seed-0 clips scored in Table~\ref{tab:main}. We exclude the categories on which listeners in a pilot (3 listeners, not in the main test) did not agree, i.e.\ Fleiss' $\kappa < 0.4$ or more than 30\% of answers ``not sure'': hissing and clucking, \textcolor{blue}{TODO: and the outcome of the pilot (candidates: lip smack, breath against quick breath)}. Clips are loudness-matched (RMS $-23$\,dBFS, peak below 0.99), resampled to 24\,kHz, otherwise unedited, and given random names; the key to them is kept from the listeners.
@@ -187,7 +45,7 @@ Tables~\ref{tab:full-sb} and~\ref{tab:full-t2} complete Table~\ref{tab:main} wit
 
 \section{Further results}
 \label{app:results}
-\textcolor{blue}{TODO: the tables and numbers in this section come from the previous protocol (two models, seed~0, mostly the first judge run) and are superseded by Section~\ref{sec:ablations} and Appendix~\ref{app:full}; update or remove them once the new runs are in.}
+\textcolor{blue}{TODO: the tables and numbers in this section come from the previous protocol (two models, seed~0, mostly the first judge run) and are superseded by Section~\ref{sec:ablations}; update or remove them once the new runs are in.}
 
 
 \label{app:dev}We fixed $\lambda = 2$, $b = 2$, $K = 8$ and $\delta = 0.3$\,s before synthesizing any benchmark item, in an earlier Vietnamese pilot with fine-tuned OmniVoice checkpoints, and ran no other $\lambda$ or $b$ on the test items. To check these values we use a dev set that shares no item with the test: benchmark sentences for nearby sounds that no model has a tag for (such as chuckle or exhale), marked with the closest covered tag (250 items on OmniVoice, 175 on CosyVoice~2). It is scored without the verifier, by a sound-event detector \citep{hai2025flexsed} inside the window, WER and SIM-o. Presence guidance barely changes across $\lambda \in \{1, 2, 4\}$. Excitation finds more sounds as $b$ grows, but $b = 4$ costs speaker similarity on both models. Detection stops improving beyond $K = 8$, and $\delta$ matches the median gap (0.28\,s) between the duration rule's word boundaries and forced-aligned ones. In every case the dev set picks the value we had already used.
@@ -223,7 +81,7 @@ Running CosyVoice~2's pass on $\bar x$ (its second language-model stream) only a
 
 \section{Window size and source}
 \label{app:window-res}
-\textcolor{blue}{TODO: the tables and numbers in this section come from the previous protocol (two models, seed~0, mostly the first judge run) and are superseded by Section~\ref{sec:ablations} and Appendix~\ref{app:full}; update or remove them once the new runs are in.}
+\textcolor{blue}{TODO: the tables and numbers in this section come from the previous protocol (two models, seed~0, mostly the first judge run) and are superseded by Section~\ref{sec:ablations}; update or remove them once the new runs are in.}
 
 
 \begin{table*}[h]

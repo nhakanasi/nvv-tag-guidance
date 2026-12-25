@@ -187,8 +187,9 @@ outputs are not in `results/`; **N** = new.
 
 ### Table 1: objective results (one table, full width)
 In the paper: one block per model (rows below). Columns: SuperBench F1, WER, SIM-o, UTMOS | Track-2 F1, WER, SIM-o,
-UTMOS | RTF. P, R, NTD, DNSMOS, CFG ×1.5, best-of-N (N = 2, 4, 8; verifier selector) and the per-utterance outcomes go in the appendix tables
-(`tab:full-sb`, `tab:full-t2`). The shared laugh and sigh comparison goes in `tab:shared`.
+UTMOS | RTF. No appendix result tables (supervisor's decision, 2026-12-25): P, R, NTD, DNSMOS, CFG ×1.5 and the
+shared laugh/sigh comparison are not tabulated. Best-of-N for N ∈ {4, 8}, the trained systems against our models on
+laugh and sigh, and the per-utterance outcomes are given in the text where needed. Still compute them all.
 
 **SuperBench, per model.**
 
