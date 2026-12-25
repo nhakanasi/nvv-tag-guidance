@@ -118,10 +118,11 @@ Contents:
 - **stronger CFG:** 2× each model's default scale in Table 1, 1.5× in the appendix (OmniVoice, Dia, VoxCPM2;
   CosyVoice 2's CFG sees no text, so not applicable);
 - **best-of-N:** per utterance, the best of native seeds 0…N−1.
-  - Table 1 shows **N=2 selected by FlexSED** (practical; it cannot see sighs). It is the smallest N, and it already
-    doubles the cost, more than either method adds.
-  - The appendix shows N ∈ {2, 4, 8}, each selected by FlexSED and by the judge (an ideal upper bound, but circular:
-    it selects with the scorer). This answers "why 2, not 4 or 8".
+  - **Selector: the verifier.** One judge run picks a seed it judges a hit (seed 0 if both or neither); two further
+    runs score the pick, so selection and scoring never share a run. It is stronger than any selector usable at
+    synthesis time, which keeps the comparison conservative.
+  - Table 1 shows **N=2**. It is the smallest N, and it already doubles the cost, more than either method adds.
+  - The appendix shows N ∈ {2, 4, 8}. This answers "why 2, not 4 or 8".
   - SuperBench only for N > 2; Track-2 gets N=2 (needs native seed 1 there);
 - **P-LCG's localized contrast:** already run on OmniVoice (window table); optional for the others.
 
@@ -145,9 +146,10 @@ separate table):
    - It is run 3 times. An item is realized if at least 2 runs agree.
 2. **No second evaluator** (supervisor's decision). The challenge's Track-1 recognizer was considered and dropped to
    keep the setup simple. The judge is validated by the listening test (judge–human κ and the priming check by
-   configuration, Section 4.6) and by FlexSED.
-3. **Check only: FlexSED** (sound-event detector), used as now for the "judge is not primed by guided clips" check.
-   It cannot detect sighs.
+   configuration, Section 4.6).
+3. **FlexSED is dropped** (supervisor's decision): not a selector, not a judge check. The Chinese appendix (scored
+   only by FlexSED) and the examples figure (which plots FlexSED) are gone. One mention stays in the dev-set
+   paragraph, because that is how λ and b were checked.
 
 **Metrics reported:**
 - **P, R, F1** (the 2-word collar F1 is the headline metric), plus the **hit / off / other / none** split per item
@@ -185,7 +187,7 @@ outputs are not in `results/`; **N** = new.
 
 ### Table 1: objective results (one table, full width)
 In the paper: one block per model (rows below). Columns: SuperBench F1, WER, SIM-o, UTMOS | Track-2 F1, WER, SIM-o,
-UTMOS | RTF. P, R, NTD, DNSMOS, CFG ×1.5, best-of-N (N = 2, 4, 8; FlexSED and ideal) and the per-utterance outcomes go in the appendix tables
+UTMOS | RTF. P, R, NTD, DNSMOS, CFG ×1.5, best-of-N (N = 2, 4, 8; verifier selector) and the per-utterance outcomes go in the appendix tables
 (`tab:full-sb`, `tab:full-t2`). The shared laugh and sigh comparison goes in `tab:shared`.
 
 **SuperBench, per model.**
@@ -378,7 +380,7 @@ Listener agreement: Fleiss' κ on Q1 (three categories; "not sure" left out), pe
 - Judge verdict = hit in ≥ 2 of 3 runs (already in `key.csv`); human verdict = as above.
 - Report Cohen's κ, raw agreement and the 2 × 2 confusion matrix, per model and overall.
 - **Priming check:** the rate of judge-hit / human-miss clips per configuration. A judge lenient on guided clips
-  would show a higher rate for them than for native. This is the human version of the FlexSED check.
+  would show a higher rate for them than for native.
 
 ### 4.7 Reporting
 - **Table 2** as in Section 3.
@@ -397,7 +399,7 @@ Listener agreement: Fleiss' κ on Q1 (three categories; "not sure" left out), pe
 1. **Clean presence + excitation:** add a `p2e2: [2, 0, 2]` setting to `configs/superbench.yaml` (config only).
 2. **Baselines on our models:**
    - CFG scale override (OmniVoice `gen_config.guidance_scale`, Dia, VoxCPM2);
-   - a best-of-N selector over existing seeds (FlexSED or judge), as a script.
+   - a best-of-N selector over existing seeds (judge run 1 selects, runs 2–3 score), as a script.
 3. **Dia hooks** (`src/tagguide/dia.py`):
    - a second encoder pass and decoder stream for x̄;
    - an attention bias on the tag's encoder positions in cross-attention;
@@ -437,7 +439,7 @@ Listener agreement: Fleiss' κ on Q1 (three categories; "not sure" left out), pe
 ## 7. Decisions to agree on
 1. Track-2: single-tag subset only, or implement multi-tag windows.
 2. Second evaluator: dropped (decided).
-3. Baselines (decided): one stronger-CFG row (×2) and one best-of-N row (N=2, FlexSED) in Table 1, with the
+3. Baselines (decided): one stronger-CFG row (×2) and one best-of-N row (N=2, verifier selector) in Table 1, with the
    others in the appendix; plus the reference systems Drama 3 and CosyVoice 3. Tag repetition was dropped.
 4. Dia: leave dev-set types out of its items, or remake the dev set.
 5. K and δ for Dia and VoxCPM2.

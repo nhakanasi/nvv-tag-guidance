@@ -31,7 +31,7 @@ A committed token is never revised, so at step $t$ either method can change only
 
 \section{Full objective results}
 \label{app:full}
-Tables~\ref{tab:full-sb} and~\ref{tab:full-t2} complete Table~\ref{tab:main} with precision, recall, NTD and DNSMOS, both CFG scales, best-of-$N$ for $N \in \{2, 4, 8\}$ (on NVV-SuperBench; native seeds 0 to $N-1$) with FlexSED and with the verifier as an ideal selector, and the outcome of each utterance.
+Tables~\ref{tab:full-sb} and~\ref{tab:full-t2} complete Table~\ref{tab:main} with precision, recall, NTD and DNSMOS, both CFG scales, best-of-$N$ for $N \in \{2, 4, 8\}$ (on NVV-SuperBench; native seeds 0 to $N-1$), and the outcome of each utterance.
 
 \begin{table*}[h]
   \centering
@@ -46,23 +46,17 @@ Tables~\ref{tab:full-sb} and~\ref{tab:full-t2} complete Table~\ref{tab:main} wit
     OmniVoice   & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-8 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-8 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-4 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-8 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
     \midrule
     CosyVoice~2 & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-8 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-8 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-4 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-8 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
@@ -70,12 +64,9 @@ Tables~\ref{tab:full-sb} and~\ref{tab:full-t2} complete Table~\ref{tab:main} wit
     Dia         & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-8 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-8 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-4 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-8 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
@@ -83,18 +74,15 @@ Tables~\ref{tab:full-sb} and~\ref{tab:full-t2} complete Table~\ref{tab:main} wit
     VoxCPM2     & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-8 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-8 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-4 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-8 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
     \bottomrule
   \end{tabular}
-  \caption{Full objective results on NVV-SuperBench. Native decoding and the three intervention configurations: mean over three seeds and three judge runs; other rows: seed~0, three judge runs. The ideal selector keeps a clip the verifier judges a hit, if any; it bounds what selection could achieve, but it selects with the same verifier that scores the result. Outcomes, per utterance (majority of the three judge runs): hit, the requested NVV within two words of the tag; off, heard more than two words away; other, another NVV instead; none, no NVV heard.}
+  \caption{Full objective results on NVV-SuperBench. Native decoding and the three intervention configurations: mean over three seeds and three judge runs; other rows: seed~0, three judge runs. Best-of-$N$ selects with one verifier run and is scored by two further runs. Outcomes, per utterance (majority of the three judge runs): hit, the requested NVV within two words of the tag; off, heard more than two words away; other, another NVV instead; none, no NVV heard.}
   \label{tab:full-sb}
 \end{table*}
 
@@ -111,15 +99,13 @@ Tables~\ref{tab:full-sb} and~\ref{tab:full-t2} complete Table~\ref{tab:main} wit
     OmniVoice   & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
     \midrule
     CosyVoice~2 & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
@@ -127,8 +113,7 @@ Tables~\ref{tab:full-sb} and~\ref{tab:full-t2} complete Table~\ref{tab:main} wit
     Dia         & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
@@ -136,14 +121,13 @@ Tables~\ref{tab:full-sb} and~\ref{tab:full-t2} complete Table~\ref{tab:main} wit
     VoxCPM2     & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
     \bottomrule
   \end{tabular}
-  \caption{Full objective results on the NVVSpeech Track~2 English test set. Seed~0, three judge runs. The ideal selector keeps a clip the verifier judges a hit, if any; it bounds what selection could achieve, but it selects with the same verifier that scores the result. Outcomes, per utterance (majority of the three judge runs): hit, the requested NVV within two words of the tag; off, heard more than two words away; other, another NVV instead; none, no NVV heard.}
+  \caption{Full objective results on the NVVSpeech Track~2 English test set. Seed~0, three judge runs. Best-of-$N$ selects with one verifier run and is scored by two further runs. Outcomes, per utterance (majority of the three judge runs): hit, the requested NVV within two words of the tag; off, heard more than two words away; other, another NVV instead; none, no NVV heard.}
   \label{tab:full-t2}
 \end{table*}
 
@@ -206,7 +190,7 @@ Tables~\ref{tab:full-sb} and~\ref{tab:full-t2} complete Table~\ref{tab:main} wit
 \textcolor{blue}{TODO: the tables and numbers in this section come from the previous protocol (two models, seed~0, mostly the first judge run) and are superseded by Section~\ref{sec:ablations} and Appendix~\ref{app:full}; update or remove them once the new runs are in.}
 
 
-\label{app:dev}We fixed $\lambda = 2$, $b = 2$, $K = 8$ and $\delta = 0.3$\,s before synthesizing any benchmark item, in an earlier Vietnamese pilot with fine-tuned OmniVoice checkpoints, and ran no other $\lambda$ or $b$ on the test items. To check these values we use a dev set that shares no item with the test: benchmark sentences for nearby sounds that no model has a tag for (such as chuckle or exhale), marked with the closest covered tag (250 items on OmniVoice, 175 on CosyVoice~2). It is scored without the judge, by FlexSED inside the window, WER and SIM-o. Presence guidance barely changes across $\lambda \in \{1, 2, 4\}$. Excitation finds more sounds as $b$ grows, but $b = 4$ costs speaker similarity on both models. Detection stops improving beyond $K = 8$, and $\delta$ matches the median gap (0.28\,s) between the duration rule's word boundaries and forced-aligned ones. In every case the dev set picks the value we had already used.
+\label{app:dev}We fixed $\lambda = 2$, $b = 2$, $K = 8$ and $\delta = 0.3$\,s before synthesizing any benchmark item, in an earlier Vietnamese pilot with fine-tuned OmniVoice checkpoints, and ran no other $\lambda$ or $b$ on the test items. To check these values we use a dev set that shares no item with the test: benchmark sentences for nearby sounds that no model has a tag for (such as chuckle or exhale), marked with the closest covered tag (250 items on OmniVoice, 175 on CosyVoice~2). It is scored without the verifier, by a sound-event detector \citep{hai2025flexsed} inside the window, WER and SIM-o. Presence guidance barely changes across $\lambda \in \{1, 2, 4\}$. Excitation finds more sounds as $b$ grows, but $b = 4$ costs speaker similarity on both models. Detection stops improving beyond $K = 8$, and $\delta$ matches the median gap (0.28\,s) between the duration rule's word boundaries and forced-aligned ones. In every case the dev set picks the value we had already used.
 
 
 \begin{table}[h]
@@ -233,7 +217,6 @@ Tables~\ref{tab:full-sb} and~\ref{tab:full-t2} complete Table~\ref{tab:main} wit
 
 \label{sec:steps-res}Excitation started at step 9, while the gap between voiced and missed tags is still opening, keeps the gain; started at step 25 or 29, after the gap has settled (mean AUC 0.79 from step 20), it loses most or all of it (Table~\ref{tab:steps}, Appendix~\ref{app:results}). The 9--32 setting also excites for 24 steps instead of 8, so the table shows when the bias must start, not how long it must last. Running either method beyond step 8 adds nothing: presence guidance in all 32 steps gives 130 hits against 128 on the 131 items judged for both ($p = .5$), and excitation in all 32 the same F1 as in 1--8.
 
-\label{app:judge}For the types FlexSED has a class for, we compare the judge's verdict that the target sound is present anywhere (majority of three runs) with FlexSED's clip-level detection (peak posterior at its event threshold). If guided clips primed the judge, it would accept more of them without FlexSED's support. It accepts fewer: the clips the judge accepts and FlexSED rejects number 7, 1 and 0 on OmniVoice (laughter; no guidance, presence, excitation) and 38, 13 and 13 on CosyVoice~2 (laughter, breath, quick breath and cough). FlexSED does not detect sighs (at most 5 of 50 in any setting, against 50 for the judge), so sighs are not checked.
 
 Running CosyVoice~2's pass on $\bar x$ (its second language-model stream) only at steps with $h^{(t)}_t = 1$, fed the tokens emitted since its last run as one chunk, gives the same clips up to float error (at most $4\cdot10^{-4}$ per sample on 48 items) and lowers the RTF on 64 items from 1.36 to 1.02 for presence guidance and from 1.91 to 1.19 for presence + excitation, against 0.82 and 0.87 without guidance in the same two sessions. Table~\ref{tab:main} reports this faster version.
 
@@ -283,46 +266,12 @@ The window also limits the change. On OmniVoice the windowed settings change 0.4
 
 
 
-\section{Other languages}
-\label{app:lang}
-We also run both models on the Chinese tag-based part of NVV-SuperBench, with the same settings and no tuning. These clips are scored only by FlexSED, as the share of clips in which it detects the target sound anywhere, so the check covers presence, not placement (Table~\ref{tab:lang}). On CosyVoice~2 both methods find the sound in more clips, with excitation significant on laughter and quick breath. OmniVoice already voices nearly every Chinese laugh and sigh without guidance, so there is nothing to recover. As in English, the methods leave cough unchanged.
-
-\begin{table}[h]
-  \centering
-  \small
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{llccc}
-    \toprule
-    Model & Type & none & presence & excitation \\
-    \midrule
-    OmniVoice   & laugh        & 49 & 50 & 50 \\
-                & sigh         & 50 & 50 & 49 \\
-    \midrule
-    CosyVoice~2 & breath       & 43 & 45 & 47 \\
-                & cough        & 7  & 4  & 5 \\
-                & laugh        & 39 & 47$^{*}$ & 48$^{*}$ \\
-                & quick breath & 42 & 46 & 50$^{*}$ \\
-                & sigh         & 0  & 6$^{*}$ & 0 \\
-                & all          & 131 & 148$^{*}$ & 150$^{*}$ \\
-    \bottomrule
-  \end{tabular}
-  \caption{Chinese: clips in which FlexSED detects the target sound $\uparrow$, out of 50 per type. $^{*}$: differs from no guidance at $p < .05$, exact sign test over items.}
-  \label{tab:lang}
-\end{table}
-
 \section{Examples}
 \label{app:examples}
-
-\begin{figure*}[h]
-  \centering
-  \includegraphics[width=0.85\textwidth]{figures/fig_example.pdf}
-  \caption{Two laughs OmniVoice misses without guidance, same seed and voice: (a) Example~1 (no sound) and (b) Example~2 (a faint sound; ``\ldots{} charges straight at the glass door. \tg{laughter} He didn't even slow down.''). Top two rows: mel spectrograms without and with presence guidance; dashed lines: the window. Bottom: FlexSED's laughter probability.}
-  \label{fig:example}
-\end{figure*}
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.72\textwidth]{figures/fig_attention.pdf}
-  \caption{Where each audio frame around the missed laugh of Example~1 reads in the text, OmniVoice. Rows: audio frames (time upward); columns: the text tokens around the tag (tag in bold blue); each row is the frame's attention on the target text (mean over heads and layers), normalized to 100\%; dashed lines: the window. (a) No guidance, step 1; (b) no guidance, step 16; (c) excitation in steps 1--8, the model's own attention at step 16 (no bias at that step). The window's share of text attention on the tag, $\beta^{(t)}$ of Eq.~\eqref{eq:tag-share}, is 13\%, 8\% and 11\%.}
+  \caption{Where each audio frame around a laugh that OmniVoice misses without guidance reads in the text. Rows: audio frames (time upward); columns: the text tokens around the tag (tag in bold blue); each row is the frame's attention on the target text (mean over heads and layers), normalized to 100\%; dashed lines: the window. (a) No guidance, step 1; (b) no guidance, step 16; (c) excitation in steps 1--8, the model's own attention at step 16 (no bias at that step). The window's share of text attention on the tag, $\beta^{(t)}$ of Eq.~\eqref{eq:tag-share}, is 13\%, 8\% and 11\%.}
   \label{fig:attention}
 \end{figure*}
