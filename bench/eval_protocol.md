@@ -261,7 +261,7 @@ The test measures two things:
   (2.49 when heard, 1.65 when not), so it mixed naturalness with accuracy. CMOS separates the two.
 
 ### 4.1 What goes into the set
-- **Models:** every model in Table 1 (planned: OmniVoice, CosyVoice 2, Dia, VoxCPM2-NVV).
+- **Models:** OmniVoice and CosyVoice 2 only (supervisor's decision, 2026-12-25).
 - **Configurations:** native, presence, excitation, presence + excitation, all **seed 0**, the same clips as Table 1.
 - **Test set:** SuperBench English items only. **[decide]** whether to add Track-2 items.
 - **Sampling:** 20 items per model, spread as evenly as possible over the types listeners can judge.
@@ -274,8 +274,8 @@ The test measures two things:
   - candidates after the pilot: `lipsmack`, and `breath` vs `quick_breath`;
   - rule: drop a type if pilot agreement on Q1 is poor (Fleiss' κ < 0.4) or more than 30% of answers are "not sure".
 - **Size:**
-  - Part A: 4 models × 20 items × 4 configurations = **320 clips**;
-  - Part B: 4 × 20 × 3 comparisons (each method vs native) = **240 pairs**.
+  - Part A: 2 models × 20 items × 4 configurations = **160 clips**;
+  - Part B: 2 × 20 × 3 comparisons (each method vs native) = **120 pairs**.
 - **Audio** (prepared by the builder, never by hand):
   - loudness matched to RMS −23 dBFS, peak < 0.99 (as `bench/make_listening.py` does now);
   - resampled to 24 kHz 16-bit mono (Dia and VoxCPM2 do not output 24 kHz);
@@ -285,19 +285,19 @@ The test measures two things:
 ### 4.2 Design: who hears what
 - **Part A, Latin square.** Each listener hears each sentence once, so they judge clips rather than compare them.
   - 4 versions; in version v, item k gets configuration (k + v) mod 4.
-  - Each version: 80 clips, 20 per configuration.
+  - Each version: 40 clips, 10 per configuration.
   - **5 listeners per version** (odd, so no ties) → 20 listeners.
   - Random order per listener.
 - **Part B, balanced the same way.**
   - 3 versions; in version v, item k gets comparison (k + v) mod 3: native vs presence, vs excitation, or vs
     presence + excitation.
-  - Each version: 80 pairs.
+  - Each version: 40 pairs.
   - Native is A in half the pairs, B in the other half, at random. The sign is flipped at analysis so that
     positive means the method is more natural.
   - At least 6 listeners per version (with 20 listeners: 7, 7, 6).
 - **Session:**
-  - Part A: about 3 min practice + 80 × ~20 s ≈ 30 min.
-  - Part B: 80 × ~25–30 s ≈ 35–40 min, with a break halfway.
+  - Part A: about 3 min practice + 40 × ~20 s ≈ 15 min.
+  - Part B: 40 × ~25–30 s ≈ 20 min.
   - A first, then B, with a break between, so that A's "look for the sound" doesn't prime B.
 
 ### 4.3 Practice, attention checks, pilot
