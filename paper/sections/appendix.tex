@@ -31,7 +31,7 @@ A committed token is never revised, so at step $t$ either method can change only
 
 \section{Full objective results}
 \label{app:full}
-Tables~\ref{tab:full-sb} and~\ref{tab:full-t2} complete Table~\ref{tab:main} with precision, recall, NTD and DNSMOS, best-of-4, and the outcome of each utterance.
+Tables~\ref{tab:full-sb} and~\ref{tab:full-t2} complete Table~\ref{tab:main} with precision, recall, NTD and DNSMOS, both CFG scales, best-of-$N$ for $N \in \{2, 4, 8\}$ (on NVV-SuperBench; native seeds 0 to $N-1$) with FlexSED and with the verifier as an ideal selector, and the outcome of each utterance.
 
 \begin{table*}[h]
   \centering
@@ -44,43 +44,57 @@ Tables~\ref{tab:full-sb} and~\ref{tab:full-t2} complete Table~\ref{tab:main} wit
     Model & Setting & P $\uparrow$ & R $\uparrow$ & F1 $\uparrow$ & NTD $\downarrow$ & DNSMOS $\uparrow$ & Hit $\uparrow$ & Off $\downarrow$ & Other $\downarrow$ & None $\downarrow$ \\
     \midrule
     OmniVoice   & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-4 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-8 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-4 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-8 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
     \midrule
     CosyVoice~2 & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-4 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-8 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-4 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-8 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
     \midrule
     Dia         & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-4 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-8 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-4 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-8 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
     \midrule
     VoxCPM2     & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-4 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-8 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-4 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-8 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
     \bottomrule
   \end{tabular}
-  \caption{Full objective results on NVV-SuperBench. Native decoding and the three intervention configurations: mean over three seeds and three judge runs; other rows: seed~0, three judge runs. Outcomes, per utterance (majority of the three judge runs): hit, the requested NVV within two words of the tag; off, heard more than two words away; other, another NVV instead; none, no NVV heard.}
+  \caption{Full objective results on NVV-SuperBench. Native decoding and the three intervention configurations: mean over three seeds and three judge runs; other rows: seed~0, three judge runs. The ideal selector keeps a clip the verifier judges a hit, if any; it bounds what selection could achieve, but it selects with the same verifier that scores the result. Outcomes, per utterance (majority of the three judge runs): hit, the requested NVV within two words of the tag; off, heard more than two words away; other, another NVV instead; none, no NVV heard.}
   \label{tab:full-sb}
 \end{table*}
 
@@ -95,43 +109,41 @@ Tables~\ref{tab:full-sb} and~\ref{tab:full-t2} complete Table~\ref{tab:main} wit
     Model & Setting & P $\uparrow$ & R $\uparrow$ & F1 $\uparrow$ & NTD $\downarrow$ & DNSMOS $\uparrow$ & Hit $\uparrow$ & Off $\downarrow$ & Other $\downarrow$ & None $\downarrow$ \\
     \midrule
     OmniVoice   & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
     \midrule
     CosyVoice~2 & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
     \midrule
     Dia         & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
     \midrule
     VoxCPM2     & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-4, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad CFG $\times 1.5$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 (ideal) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
     \bottomrule
   \end{tabular}
-  \caption{Full objective results on the NVVSpeech Track~2 English test set. Seed~0, three judge runs. Outcomes, per utterance (majority of the three judge runs): hit, the requested NVV within two words of the tag; off, heard more than two words away; other, another NVV instead; none, no NVV heard.}
+  \caption{Full objective results on the NVVSpeech Track~2 English test set. Seed~0, three judge runs. The ideal selector keeps a clip the verifier judges a hit, if any; it bounds what selection could achieve, but it selects with the same verifier that scores the result. Outcomes, per utterance (majority of the three judge runs): hit, the requested NVV within two words of the tag; off, heard more than two words away; other, another NVV instead; none, no NVV heard.}
   \label{tab:full-t2}
 \end{table*}
 

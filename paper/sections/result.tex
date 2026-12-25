@@ -15,29 +15,28 @@
     Model & Setting & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & UTMOS $\uparrow$ & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & UTMOS $\uparrow$ & RTF $\downarrow$ \\
     \midrule
     OmniVoice   & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
     \midrule
     CosyVoice~2 & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
     \midrule
     Dia         & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
     \midrule
     VoxCPM2     & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, FlexSED & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2, ideal & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & \quad best-of-2 (FlexSED) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
                 & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
@@ -47,11 +46,11 @@
     CosyVoice~3 & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
     \bottomrule
   \end{tabular}
-  \caption{Objective results on the two English test sets. Each model is scored on the categories its tags cover, so rows compare only within a model; the trained NVV systems are scored on the laugh and sigh utterances only (compared with our models on the same utterances in Appendix~\ref{app:shared}). Native decoding and the three intervention configurations: mean over three seeds on NVV-SuperBench (seed~0 on Track~2) and three judge runs; other rows: seed~0, three judge runs. Indented rows: best-of-2 sampling, which costs two syntheses plus the selector, FlexSED or the verifier as an ideal selector. Precision, recall, NTD, DNSMOS, best-of-4 and per-utterance outcomes are in Appendix~\ref{app:full}. WER in \%. Bold: best; underlined: second.}
+  \caption{Objective results on the two English test sets. Each model is scored on the categories its tags cover, so rows compare only within a model; the trained NVV systems are scored on the laugh and sigh utterances only (compared with our models on the same utterances in Appendix~\ref{app:shared}). Native decoding and the three intervention configurations: mean over three seeds on NVV-SuperBench (seed~0 on Track~2) and three judge runs; other rows: seed~0, three judge runs. Indented rows are training-free baselines: CFG $\times 2$ doubles the model's default CFG scale (the CFG of CosyVoice~2 does not see the text); best-of-2 keeps, per utterance, whichever of native seeds 0 and 1 FlexSED scores higher, at twice the synthesis cost plus the selector. Precision, recall, NTD, DNSMOS, CFG $\times 1.5$, best-of-$N$ for $N \in \{4, 8\}$ and with the verifier as an ideal selector, and per-utterance outcomes are in Appendix~\ref{app:full}. WER in \%. Bold: best; underlined: second.}
   \label{tab:main}
 \end{table*}
 
-\textcolor{blue}{TODO: (1) Both methods against native decoding on every model and both test sets: F1 gains, their 95\% intervals and paired tests, and whether they hold across the three paradigms. (2) Against best-of-$N$ sampling, at its cost. (3) Cost and side effects: WER, SIM-o, UTMOS and DNSMOS, RTF; what the combination adds. (4) Robustness: the gain on every seed; the FlexSED check of the verifier (Appendix~\ref{app:judge}). (5) The trained NVV systems on the shared laugh and sigh utterances (Appendix~\ref{app:shared}).}
+\textcolor{blue}{TODO: (1) Both methods against native decoding on every model and both test sets: F1 gains, their 95\% intervals and paired tests, and whether they hold across the three paradigms. (2) Against the training-free baselines: whether a stronger CFG does the same, and best-of-$N$ at its cost (Appendix~\ref{app:full} for larger $N$). (3) Cost and side effects: WER, SIM-o, UTMOS and DNSMOS, RTF; what the combination adds. (4) Robustness: the gain on every seed; the FlexSED check of the verifier (Appendix~\ref{app:judge}). (5) The trained NVV systems on the shared laugh and sigh utterances (Appendix~\ref{app:shared}).}
 
 \subsection{Subjective evaluation}
 \label{sec:listen-res}
