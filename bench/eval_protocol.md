@@ -214,24 +214,24 @@ Judge: 3 runs on every row.
 Rows: model × {native, presence, excitation, presence + excitation}. Columns: human tag accuracy, present, unrequested,
 CMOS vs native (± CI). Footnote: listeners, ratings per clip, Fleiss' κ, judge–human κ. Protocol: Section 4.
 
-### Table 3: guidance ablation (OmniVoice and CosyVoice 2; SuperBench; seed 0; 1 judge run)
+### Table 3: ablations (one table, OmniVoice only; SuperBench; seeds 0–2; 1 judge run each)
+Supervisor's decision (2026-12-25): one single-column table, OmniVoice only. Columns: F1, WER, SIM-o, Out. Three
+seeds, because OmniVoice is at its ceiling (12 misses of 132), so one seed cannot separate the variants. Its runs
+take minutes.
 
-| factor | rows | status |
-|---|---|---|
-| counterfactual x̄ (λ=2) | no tag (ours) · similar tag · random other tag · empty text (= CFG boosted inside the window) | E (p2) · N · N · N |
-| strength | λ = 1 · 2 · 4 | N · E · N |
-| window | δ sweep · global · source (P-LCG mask / duration window) | P (window table) |
-| steps | K = 8 · all 32 | E · E (OmniVoice p2_all) / N (CosyVoice) |
-| extra similar-tag term | p2 vs p2t3e2's t3 term | E (t3, p2t3e2 on both) |
+| group | rows (first row = ours) |
+|---|---|
+| presence guidance | ours (λ=2, x̄ = no tag) · x̄ = similar tag · x̄ = random tag · x̄ = empty text (local CFG) · all 32 steps |
+| attention excitation | ours (b=2, tag, steps 1–8) · bias on the previous word · bias on the first word · steps 9–32 · steps 25–32 |
+| window (presence + excitation together) | ours (δ=0.3 s) · global · attention mask (P-LCG) |
 
-### Table 4: excitation ablation (OmniVoice and CosyVoice 2; SuperBench; seed 0; 1 judge run)
+**Run but not tabulated** (a sentence each in Section 5.3):
+- λ ∈ {1, 4}, b ∈ {1, 4}, δ ∈ {0, 0.6 s} on OmniVoice;
+- **one CosyVoice 2 run**: presence + excitation with the duration window instead of the read position. This keeps
+  the evidence that the window must follow the model's alignment, which only an AR model shows.
 
-| factor | rows | status |
-|---|---|---|
-| strength | b = 1 · 2 · 4 | N · E · N |
-| target | tag · previous word · first word | E (OmniVoice: e2, e2_prev, e2_first) / N (CosyVoice) |
-| start step | 1–8 · 9–32 · 1–32 · 25–32 · 29–32 | E (OmniVoice) |
-| window | δ sweep · global (PASTA-like, every query) · source | P (window table) |
+Existing OmniVoice seed-0 runs (E): p2, p2_all, e2, e2_prev, e2_first, e2_late (9–32), e2_from24 (25–32). New: the
+counterfactual rows, the window rows on the combined method, the sweeps, and seeds 1–2 of everything.
 
 **[check]** The window-table runs (δ sweep, global, sources, both models) and the 3-seed / 3-run outputs are reported
 in the paper but are not in `results/`. Find them, or rerun.
@@ -241,7 +241,7 @@ Excluding the window-table reruns:
 - Table 1 SuperBench: about 13 OmniVoice, 12 CosyVoice 2, 17 Dia and 17 VoxCPM2 runs;
 - Track-2: about 20;
 - reference systems: about 6;
-- ablations: about 17.
+- ablations: about 13 OmniVoice rows × 3 seeds, 6 sweep runs, and 1 CosyVoice 2 run.
 
 OmniVoice runs take minutes (RTF 0.15); a CosyVoice 2 run is roughly 45–60 min (RTF ~1). Dia's and VoxCPM2's RTF on
 the 5070 Ti are not measured yet; VoxCPM2 unguided was 1.15.
@@ -456,7 +456,7 @@ Listener agreement: Fleiss' κ on Q1 (three categories; "not sure" left out), pe
 3. CFG ×1.5/×2 on OmniVoice; best-of-N selection on OmniVoice and CosyVoice 2 (a script over the native seeds).
 4. Dia hooks, then its runs; then VoxCPM2 hooks and runs. Native runs first.
 5. Track-2 runs on all models; the reference systems.
-6. Ablation rows (Tables 3–4).
+6. Ablation rows (Table 3, OmniVoice) and the one CosyVoice 2 duration-window run.
 7. DNSMOS scoring over everything.
 8. Listening test: tooling → pilot → freeze this doc → main run → report.
 

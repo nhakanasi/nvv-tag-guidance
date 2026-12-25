@@ -85,85 +85,43 @@
 \label{sec:ablations}
 \label{sec:window-res}
 \label{sec:controls}
-\begin{table*}[tp]
+\begin{table}[t]
   \centering
   \small
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{l cccc cccc}
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{lcccc}
     \toprule
-    & \multicolumn{4}{c}{OmniVoice} & \multicolumn{4}{c}{CosyVoice~2} \\
-    \cmidrule(lr){2-5} \cmidrule(lr){6-9}
-    Variant & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & Out $\downarrow$ & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & Out $\downarrow$ \\
+    Variant & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & Out $\downarrow$ \\
     \midrule
-    \multicolumn{9}{l}{\emph{Counterfactual text $\bar x$ ($\lambda = 2$)}} \\
-    \quad tag removed (ours) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \quad similar tag & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \quad random other tag & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \quad no text (CFG inside the window) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \multicolumn{5}{l}{\emph{Presence guidance}} \\
+    \quad ours ($\bar x$: no tag) & \ph & \ph & \ph & \ph \\
+    \quad $\bar x$: similar tag & \ph & \ph & \ph & \ph \\
+    \quad $\bar x$: random tag & \ph & \ph & \ph & \ph \\
+    \quad $\bar x$: empty text & \ph & \ph & \ph & \ph \\
+    \quad all 32 steps & \ph & \ph & \ph & \ph \\
     \addlinespace
-    \multicolumn{9}{l}{\emph{Strength}} \\
-    \quad $\lambda = 1$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \quad $\lambda = 2$ (ours) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \quad $\lambda = 4$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \multicolumn{5}{l}{\emph{Attention excitation}} \\
+    \quad ours (tag, steps 1--8) & \ph & \ph & \ph & \ph \\
+    \quad previous word & \ph & \ph & \ph & \ph \\
+    \quad first word & \ph & \ph & \ph & \ph \\
+    \quad steps 9--32 & \ph & \ph & \ph & \ph \\
+    \quad steps 25--32 & \ph & \ph & \ph & \ph \\
     \addlinespace
-    \multicolumn{9}{l}{\emph{Window}} \\
-    \quad $\delta = 0$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \quad $\delta$ = 0.3\,s\,/\,1 token (ours) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \quad $\delta$ = 0.6\,s\,/\,2 tokens & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \quad global (every output position) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \quad other source (attention mask\,/\,duration rule) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \addlinespace
-    \multicolumn{9}{l}{\emph{Schedule}} \\
-    \quad first $K = 8$ steps (ours) & \ph & \ph & \ph & \ph & n/a & n/a & n/a & n/a \\
-    \quad all steps & \ph & \ph & \ph & \ph & n/a & n/a & n/a & n/a \\
+    \multicolumn{5}{l}{\emph{Window (both methods)}} \\
+    \quad ours ($\delta = 0.3$\,s) & \ph & \ph & \ph & \ph \\
+    \quad global & \ph & \ph & \ph & \ph \\
+    \quad attention mask & \ph & \ph & \ph & \ph \\
     \bottomrule
   \end{tabular}
-  \caption{Presence guidance ablations on NVV-SuperBench (seed~0, one judge run); ours is the configuration of Table~\ref{tab:main}. Similar tag: $\bar x$ with the tag replaced by a fixed, acoustically similar tag of the same inventory; random: by another of the model's tags at random; no text: $\bar x$ empty, which turns the term into a CFG boost restricted to the window. Other source: the attention-derived mask of \citet{lee2026plcg} on OmniVoice, OmniVoice's duration rule on CosyVoice~2. The schedule does not apply to CosyVoice~2, whose window is set by the read position. WER in \%. Out: change outside the window (0: none; 1: a new sample).}
-  \label{tab:abl-guid}
-\end{table*}
+  \caption{Ablations on OmniVoice (NVV-SuperBench; mean over three seeds, one judge run each). Each group compares its variants with our setting in its first row ($\lambda = 2$, $b = 2$, $K = 8$). $\bar x$: the text contrasted in presence guidance, with the tag removed (ours), replaced by a fixed, acoustically similar tag of the same inventory, or by another of the model's tags, or empty, which turns the term into a CFG boost restricted to the window. Previous and first word: the bias goes to the tokens of the word before the tag, or of the sentence's first word, instead of the tag's. Steps: the decoding steps in which the term or the bias is applied; global: every frame. The window rows apply both methods together; attention mask: the attention-derived mask of \citet{lee2026plcg}. WER in \%. Out: change outside the window (0: none; 1: a new sample).}
+  \label{tab:ablation}
+\end{table}
 
-\begin{table*}[tp]
-  \centering
-  \small
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{l cccc cccc}
-    \toprule
-    & \multicolumn{4}{c}{OmniVoice} & \multicolumn{4}{c}{CosyVoice~2} \\
-    \cmidrule(lr){2-5} \cmidrule(lr){6-9}
-    Variant & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & Out $\downarrow$ & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & Out $\downarrow$ \\
-    \midrule
-    \multicolumn{9}{l}{\emph{Strength}} \\
-    \quad $b = 1$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \quad $b = 2$ (ours) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \quad $b = 4$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \addlinespace
-    \multicolumn{9}{l}{\emph{Target tokens}} \\
-    \quad the tag (ours) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \quad the word before the tag & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \quad the sentence's first word & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \addlinespace
-    \multicolumn{9}{l}{\emph{Steps with the bias}} \\
-    \quad 1--8 (ours) & \ph & \ph & \ph & \ph & n/a & n/a & n/a & n/a \\
-    \quad 9--32 & \ph & \ph & \ph & \ph & n/a & n/a & n/a & n/a \\
-    \quad 1--32 & \ph & \ph & \ph & \ph & n/a & n/a & n/a & n/a \\
-    \quad 25--32 & \ph & \ph & \ph & \ph & n/a & n/a & n/a & n/a \\
-    \quad 29--32 & \ph & \ph & \ph & \ph & n/a & n/a & n/a & n/a \\
-    \addlinespace
-    \multicolumn{9}{l}{\emph{Window}} \\
-    \quad $\delta = 0$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \quad $\delta$ = 0.3\,s\,/\,1 token (ours) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \quad $\delta$ = 0.6\,s\,/\,2 tokens & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \quad global (every output position) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \quad other source (attention mask\,/\,duration rule) & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \bottomrule
-  \end{tabular}
-  \caption{Attention excitation ablations on NVV-SuperBench (seed~0, one judge run); ours is the configuration of Table~\ref{tab:main}. Target tokens: the text tokens that receive the bias. Steps: the decoding steps in which the bias is applied (OmniVoice only, as the window of CosyVoice~2 is set by the read position). Other source and Out as in Table~\ref{tab:abl-guid}.}
-  \label{tab:abl-exc}
-\end{table*}
+\paragraph{Presence guidance.} \textcolor{blue}{TODO: Table~\ref{tab:ablation}: which counterfactual works (the tag removed against a similar tag, a random tag, or no text, i.e.\ whether a CFG boost inside the window suffices); whether acting after step $K$ adds anything.}
 
-\paragraph{Presence guidance.} \textcolor{blue}{TODO: Table~\ref{tab:abl-guid}: which counterfactual works (the tag removed against a similar tag, a random tag, or no text, i.e.\ whether a CFG boost inside the window suffices); sensitivity to $\lambda$; the window's margin, extent and source; whether acting after step $K$ adds anything.}
+\paragraph{Attention excitation.} \textcolor{blue}{TODO: Table~\ref{tab:ablation}: that the bias must target the tag (other words fix about as many utterances as they break); that it must start early (steps 9--32 keep the gain, 25--32 lose it).}
 
-\paragraph{Attention excitation.} \textcolor{blue}{TODO: Table~\ref{tab:abl-exc}: sensitivity to $b$; that the bias must target the tag (other words fix about as many utterances as they break); that it must start early; the window's margin, extent and source.}
+\paragraph{Window and sensitivity.} \textcolor{blue}{TODO: Table~\ref{tab:ablation}: acting on every frame costs speaker similarity and changes more of the clip; the attention mask matches the duration window at extra cost. In one sentence each, from runs not tabulated: F1 stays within \ph{} of ours for $\lambda \in \{1, 4\}$, $b \in \{1, 4\}$ and $\delta \in \{0, 0.6\,\mathrm{s}\}$; on CosyVoice~2, a duration window in place of the read position gives F1 \ph{} against \ph, so the window must follow the model's own alignment.}
 
 \subsection{Where the gains come from}
 \label{sec:gains}
