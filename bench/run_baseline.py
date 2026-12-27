@@ -13,6 +13,8 @@ so bench.score, bench.majority and bench.quality take the folders as they are.
                     top-k 45). --guidance_scale overrides the 3 (the stronger-CFG rows).
   drama             Fish Audio Drama 3 through a running fish-speech API server (tools/api_server.py; --server),
                     the reference voice sent inline with each request.
+  cosyvoice3        CosyVoice 3, and any model behind an OpenAI-style speech endpoint with --backend speech_api:
+                    see bench/backends/.
 
     python -m bench.run_baseline --model voxcpm --out out [--per_type 2] [--seed 0]
     python -m bench.run_baseline --model dia --out out --reported --guidance_scale 6 --suffix _cfg6
@@ -23,9 +25,10 @@ import random
 import time
 from pathlib import Path
 
+from bench import backends
 from bench import superbench as sb
 
-MODELS = ("voxcpm", "voxcpmnv", "dia", "drama")
+MODELS = ("voxcpm", "voxcpmnv", "dia", "drama", "cosyvoice3")
 
 
 def seed_all(seed):
@@ -66,7 +69,15 @@ class Dia:
             sys.path.insert(0, os.environ["DIA_REPO"])
         from dia.model import DEFAULT_SAMPLE_RATE, Dia as Model
 
-        self.model = Model.from_pretrained(checkpoint, compute_dtype="bfloat16")
+        if os.environ.get("DIA_DAC_CKPT"):  # a local copy of the codec Dia would fetch from GitHub
+            import dac
+
+            dac.utils.download = lambda *a, **k: os.environ["DIA_DAC_CKPT"]
+        local = Path(checkpoint) / "dia-v1.pth"
+        if local.exists():  # a downloaded copy of the repo: from_pretrained wants a single model.safetensors
+            self.model = Model.from_local(str(Path(checkpoint) / "config.json"), str(local), compute_dtype="bfloat16")
+        else:
+            self.model = Model.from_pretrained(checkpoint, compute_dtype="bfloat16")
         self.sample_rate = DEFAULT_SAMPLE_RATE
         self.options = {} if guidance_scale is None else {"cfg_scale": guidance_scale}
 
@@ -107,7 +118,11 @@ def main():
     ap.add_argument("--per_type", type=int, default=0, help="first N items of each type (0: all)")
     ap.add_argument("--seed", type=int, default=sb.CONFIG["seed"])
     ap.add_argument("--checkpoint", default=None, help="default: the model's checkpoint in the config")
-    ap.add_argument("--server", default="http://127.0.0.1:8080", help="fish-speech API server (drama)")
+    ap.add_argument("--server", default="http://127.0.0.1:8080", help="API server (drama, --backend speech_api)")
+    ap.add_argument("--backend", default=None, choices=list(backends.BACKENDS),
+                    help="run the model through this file of bench/backends (default: cosyvoice3 for cosyvoice3)")
+    ap.add_argument("--served_model", default=None, help="speech_api: the model name the server uses")
+    ap.add_argument("--extra", default="{}", help="speech_api: more request fields, as JSON")
     ap.add_argument("--suffix", default="", help="appended to the system name, e.g. _cfg6")
     ap.add_argument("--reported", action="store_true", help="skip the types left out of the reported results")
     ap.add_argument("--guidance_scale", type=float, default=None,
@@ -126,7 +141,9 @@ def main():
     (args.out / system).mkdir(exist_ok=True)
     done = sb.done_rows(args.out)
     checkpoint = args.checkpoint or sb.CONFIG[args.model]["checkpoint"]
-    synth = Drama(args.server) if args.model == "drama" else Dia(checkpoint, args.guidance_scale) if args.model == "dia" else \
+    backend = args.backend or ("cosyvoice3" if args.model == "cosyvoice3" else None)
+    synth = backends.load(backend, args, checkpoint) if backend else \
+        Drama(args.server) if args.model == "drama" else Dia(checkpoint, args.guidance_scale) if args.model == "dia" else \
         VoxCPM(checkpoint)
     synth(items[0], args.seed)  # untimed warm-up
     for k, it in enumerate(items):

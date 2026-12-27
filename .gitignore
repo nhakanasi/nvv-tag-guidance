@@ -3,6 +3,7 @@
 
 # Synthesized audio and traces (regenerate with bench/*.py)
 out/
+out_*/
 *.wav
 !refs/*.wav
 *.pt
@@ -17,3 +18,9 @@ __pycache__/
 !results/attn/*.pt
 
 colab/*.zip
+
+# Gated challenge data (bench/make_track2.py)
+data/nvbench_data_en_t2.json
+
+# Local judge server (bench/serve_judge.sh)
+judge_server/

@@ -14,6 +14,7 @@ mean per system and paired comparisons against the first system.
     python -m bench.quality --out out --systems omnivoice_base omnivoice_p2 omnivoice_p2_global [--lang zh]
 """
 import argparse
+import os
 import re
 import statistics
 import string
@@ -52,10 +53,11 @@ class Scorer:
 
             self.asr = AutoModel(model="paraformer-zh", disable_update=True)
         else:
-            self.proc = WhisperProcessor.from_pretrained("openai/whisper-large-v3")
-            self.asr = WhisperForConditionalGeneration.from_pretrained("openai/whisper-large-v3",
+            whisper = os.environ.get("WHISPER_CKPT", "openai/whisper-large-v3")  # or a local copy
+            self.proc = WhisperProcessor.from_pretrained(whisper)
+            self.asr = WhisperForConditionalGeneration.from_pretrained(whisper,
                                                                        torch_dtype=torch.float16).to(self.dev).eval()
-        root = Path(snapshot_download("k2-fsa/TTS_eval_models", allow_patterns=[
+        root = Path(os.environ.get("TTS_EVAL_MODELS") or snapshot_download("k2-fsa/TTS_eval_models", allow_patterns=[
             "speaker_similarity/wavlm_large/*", "speaker_similarity/wavlm_large_finetune.pth"])) / "speaker_similarity"
         self.sv = ECAPA_TDNN_WAVLM(feat_dim=1024, channels=512, emb_dim=256, sr=16000,
                                    ssl_model_path=str(root / "wavlm_large") + "/")
@@ -130,13 +132,14 @@ def main():
     ap.add_argument("--systems", nargs="+", required=True, help="the first is the reference for the comparisons")
     ap.add_argument("--lang", default="en", choices=sb.LANGS)
     ap.add_argument("--per_type", type=int, default=0, help="items per tag type, as given to the synthesis run")
+    ap.add_argument("--types", nargs="+", default=None, help="only these types, as given to the synthesis run")
     args = ap.parse_args()
 
     log = args.out / "quality.jsonl"
     done = {(r["system"], r["id"]) for r in sb.read_jsonl(log)} if log.exists() else set()
     model = {s.split("_")[0] for s in args.systems}
     assert len(model) == 1, "one model per call (the items differ)"
-    items = sb.items(model.pop(), lang=args.lang, per_type=args.per_type)
+    items = sb.items(model.pop(), lang=args.lang, types=args.types, per_type=args.per_type)
     scorer, excluded = None, sb.excluded_ids(args.systems[0].split("_")[0])
     for s in args.systems:
         for k, it in enumerate(items):

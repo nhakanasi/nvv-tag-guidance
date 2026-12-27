@@ -32,11 +32,12 @@ def main():
     ap.add_argument("--outs", nargs="+", type=Path, required=True, help="folders of native seeds 0, 1, 2, ...")
     ap.add_argument("--ns", nargs="+", type=int, default=[2, 4, 8])
     ap.add_argument("--judge", default=sb.CONFIG["judge"]["model"])
+    ap.add_argument("--lang", default="en", choices=["en", "en_t2"], help="en_t2: Track 2")
     args = ap.parse_args()
 
     delta, system = DELTA["en"], f"{args.model}_base"
     gt = {r["id"]: ref_index(r["text_with_mark"], UNIT["en"])
-          for r in json.loads(sb.dataset("en").read_text("utf-8"))}
+          for r in json.loads(sb.dataset(args.lang).read_text("utf-8"))}
     judged = [runs(out, args.judge, system) for out in args.outs]  # [seed][run] -> {id: prediction}
     for out, rs in zip(args.outs, judged):
         if len(rs) != 3:

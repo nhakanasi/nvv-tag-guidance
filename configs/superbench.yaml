@@ -66,6 +66,10 @@ cosyvoice:
 # VoxCPM2 (openbmb/VoxCPM2): the tags its cookbook recommends that match a benchmark type.
 voxcpm:
   checkpoint: openbmb/VoxCPM2
+  # Attention heads of the text-semantic LM (layer.head) whose peak follows the reading of the text: the five with the
+  # best worst-case rank correlation with time on 10 en_dev clips; averaged, 0.977 (0.937 at worst).
+  heads: ["15.12", "23.3", "18.4", "18.10", "18.1"]
+  dilate: 1           # text tokens added on each side of the tag's window
   tags:
     laugh: "[laughing]"
     sigh: "[sigh]"
@@ -83,6 +87,10 @@ voxcpmnv:
 # Dia-1.6B (nari-labs/Dia-1.6B-0626): the tags of its README list that match a benchmark type.
 dia:
   checkpoint: nari-labs/Dia-1.6B-0626
+  # Cross-attention heads (layer.head) whose peak follows the reading of the text: rank correlation with time 0.996 on
+  # average, 0.988 at worst, on 9 en_dev clips; averaged over heads, no layer follows it.
+  heads: ["5.3", "6.11"]
+  dilate: 1           # text bytes added on each side of the tag's window
   # The dev set (bench/make_dev.py) is built from these types, so they stay out of the reported results.
   report_exclude: [clears_throat, gasp, groan, inhale, exhale, chuckle]
   tags:
@@ -99,6 +107,18 @@ dia:
     humming: "(humming)"
     sneeze: "(sneezes)"
     chuckle: "(chuckle)"
+# CosyVoice 3 (FunAudioLLM/Fun-CosyVoice3-0.5B-2512), native only: the event tags of its tokenizer, as CosyVoice 2.
+cosyvoice3:
+  checkpoint: FunAudioLLM/Fun-CosyVoice3-0.5B-2512
+  tags:
+    breath: "[breath]"
+    laugh: "[laughter]"
+    cough: "[cough]"
+    clucking: "[clucking]"
+    quick_breath: "[quick_breath]"
+    hiss: "[hissing]"
+    sigh: "[sigh]"
+    lipsmack: "[lipsmack]"
 # Fish Audio Drama 3 (fishaudio/drama-3): free-form bracketed directions, so every type, in plain words.
 drama:
   checkpoint: fishaudio/drama-3
