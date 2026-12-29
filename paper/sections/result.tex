@@ -1,6 +1,6 @@
 \section{Results}
 \label{sec:results}
-\textcolor{blue}{TODO: every number in this section is pending the runs listed in \texttt{bench/eval\_protocol.md}; the tables are placeholders (\ph), and each paragraph below states what it will report. The previous draft of this section is kept, commented out, at the end of \texttt{sections/result.tex}.}
+\textcolor{blue}{TODO: Table~\ref{tab:main} holds the finished runs; its empty cells (\ph) are Drama~3 on Track~2, the best-of-2 row of VoxCPM2-NVV, and the RTF of Chatterbox, Ming and best-of-2. All other tables are pending the runs listed in \texttt{bench/eval\_protocol.md}, and each paragraph below states what it will report. Before using Table~\ref{tab:main}: repeat the RTF of both VoxCPM2 models (some clips stalled), and update the GPU named in Section~\ref{sec:metrics}, which is not the one these RTFs were measured on. The previous draft of this section is kept, commented out, at the end of \texttt{sections/result.tex}.}
 
 \subsection{Main results}
 \label{sec:main-res}
@@ -14,39 +14,53 @@
     \cmidrule(lr){3-6} \cmidrule(lr){7-10}
     Model & Setting & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & UTMOS $\uparrow$ & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & UTMOS $\uparrow$ & RTF $\downarrow$ \\
     \midrule
+    % F1: verifier Qwen3-Omni-30B-A3B-Instruct, audio sent before the prompt (not Qwen3.8-Omni-Flash).
     \multicolumn{11}{l}{\emph{Trained NVV systems, native decoding (laugh and sigh utterances only)}} \\
-    Drama~3     & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & n/a \\
-    CosyVoice~3 & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    Drama~3     & native & 0.776 & 1.5 & 0.71 & 4.39 & \ph & \ph & \ph & \ph & n/a \\
     \midrule
-    OmniVoice   & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    OmniVoice   & native & 0.691 & 5.6 & \underline{0.81} & \textbf{4.33} & 0.631 & 5.0 & \textbf{0.80} & \textbf{4.30} & 0.08 \\
+                & \quad CFG $\times 2$ & 0.670 & \textbf{5.4} & 0.80 & 4.24 & 0.574 & \textbf{4.9} & 0.78 & 4.22 & 0.09 \\
+                & \quad best-of-2 & \textbf{0.759} & \textbf{5.4} & \textbf{0.82} & \textbf{4.33} & 0.699 & 5.0 & \textbf{0.80} & \textbf{4.30} & \ph \\
+                & presence & 0.722 & 5.7 & \underline{0.81} & 4.27 & \underline{0.709} & 5.0 & \textbf{0.80} & 4.21 & 0.08 \\
+                & excitation & 0.727 & 5.7 & \underline{0.81} & 4.24 & 0.701 & \textbf{4.9} & \textbf{0.80} & 4.15 & \textbf{0.07} \\
+                & pres.\,+\,exc. & \underline{0.731} & 5.9 & \underline{0.81} & 4.15 & \textbf{0.710} & 5.0 & 0.79 & 4.04 & \textbf{0.07} \\
     \midrule
-    CosyVoice~2 & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    CosyVoice~2 & native & 0.382 & \textbf{3.7} & \textbf{0.75} & \textbf{4.38} & 0.400 & 4.0 & \textbf{0.74} & \textbf{4.37} & \textbf{0.44} \\
+                & \quad best-of-2 & \underline{0.444} & 4.3 & \textbf{0.75} & \underline{4.36} & 0.464 & \underline{3.9} & \textbf{0.74} & \underline{4.35} & \ph \\
+                & presence & 0.424 & 5.5 & 0.74 & 4.31 & 0.435 & 5.0 & \textbf{0.74} & 4.31 & 0.69 \\
+                & excitation & 0.441 & \underline{3.9} & 0.74 & 4.31 & \underline{0.478} & \textbf{3.4} & \textbf{0.74} & 4.26 & \underline{0.45} \\
+                & pres.\,+\,exc. & \textbf{0.478} & 5.9 & 0.73 & 4.18 & \textbf{0.508} & 6.2 & 0.73 & 4.13 & 0.70 \\
     \midrule
-    Dia         & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    Chatterbox  & native & 0.697 & \underline{2.5} & \textbf{0.71} & \textbf{4.04} & 0.707 & 2.6 & \textbf{0.70} & \textbf{4.06} & \ph \\
+                & \quad best-of-2 & 0.786 & 2.7 & \underline{0.70} & \underline{4.01} & 0.792 & \underline{2.4} & \textbf{0.70} & \underline{4.04} & \ph \\
+                & presence & \underline{0.801} & \textbf{2.4} & \underline{0.70} & 3.75 & \underline{0.817} & \textbf{2.1} & \textbf{0.70} & 3.74 & \ph \\
+                & excitation & 0.750 & 2.6 & \underline{0.70} & 3.92 & 0.743 & 2.5 & \textbf{0.70} & 3.89 & \ph \\
+                & pres.\,+\,exc. & \textbf{0.809} & 2.9 & 0.69 & 3.47 & \textbf{0.823} & 2.6 & 0.69 & 3.45 & \ph \\
     \midrule
-    VoxCPM2     & native & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & \quad CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    % RTF of Chatterbox and Ming: not measured yet; the timing run of 29 December failed.
+    Ming        & native & 0.717 & \underline{3.3} & \textbf{0.72} & \textbf{4.10} & 0.746 & \textbf{2.2} & \textbf{0.71} & \textbf{4.01} & \ph \\
+                & \quad CFG $\times 2$ & 0.691 & 3.7 & 0.70 & 3.80 & 0.713 & 2.8 & 0.69 & 3.71 & \ph \\
+                & \quad best-of-2 & \textbf{0.749} & \textbf{3.1} & \textbf{0.72} & \textbf{4.10} & \underline{0.787} & \textbf{2.2} & \textbf{0.71} & \textbf{4.01} & \ph \\
+                & presence & 0.705 & 3.4 & \textbf{0.72} & 4.06 & 0.753 & 2.6 & \textbf{0.71} & 3.94 & \ph \\
+                & excitation & \underline{0.743} & 3.5 & \textbf{0.72} & 4.05 & \textbf{0.799} & 2.7 & \textbf{0.71} & 3.89 & \ph \\
+                & pres.\,+\,exc. & 0.742 & 3.5 & \textbf{0.72} & 4.00 & 0.777 & 2.8 & \textbf{0.71} & 3.84 & \ph \\
+    \midrule
+    % RTF of both VoxCPM2 models: measured, but a few clips stalled during the timing run; repeat before use.
+    VoxCPM2     & native & 0.310 & 2.2 & \textbf{0.78} & \underline{4.33} & 0.355 & \textbf{1.8} & \textbf{0.77} & \underline{4.26} & 0.66 \\
+                & \quad CFG $\times 2$ & 0.304 & \textbf{1.6} & 0.76 & \textbf{4.39} & 0.278 & 2.2 & 0.75 & \textbf{4.35} & 0.98 \\
+                & \quad best-of-2 & 0.380 & \underline{1.7} & \textbf{0.78} & 4.28 & 0.387 & \underline{1.9} & \textbf{0.77} & 4.24 & \ph \\
+                & presence & 0.364 & 2.7 & 0.77 & 4.22 & 0.415 & 2.7 & 0.76 & 4.17 & 0.61 \\
+                & excitation & \underline{0.471} & 3.0 & \textbf{0.78} & 4.22 & \underline{0.486} & 2.6 & \textbf{0.77} & 4.16 & 0.51 \\
+                & pres.\,+\,exc. & \textbf{0.574} & 3.5 & 0.76 & 3.98 & \textbf{0.568} & 5.3 & 0.75 & 4.01 & 0.66 \\
+    \midrule
+    VoxCPM2-NVV & native & 0.620 & \textbf{2.8} & \textbf{0.68} & \textbf{4.08} & 0.585 & 2.8 & \textbf{0.67} & \textbf{4.09} & 0.42 \\
                 & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & presence & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & excitation & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-                & pres.\,+\,exc. & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+                & presence & \underline{0.709} & 3.0 & \textbf{0.68} & 3.98 & \textbf{0.661} & \textbf{2.4} & \underline{0.66} & 3.99 & 0.51 \\
+                & excitation & 0.673 & 3.0 & \textbf{0.68} & \underline{4.04} & 0.650 & \underline{2.5} & \underline{0.66} & \underline{4.05} & 0.42 \\
+                & pres.\,+\,exc. & \textbf{0.737} & \underline{2.9} & 0.67 & 3.93 & \underline{0.659} & 2.9 & \underline{0.66} & 3.94 & 0.51 \\
     \bottomrule
   \end{tabular}
-  \caption{Objective results on the two English test sets. Each model is scored on the categories its tags cover, so rows compare only within a model; the trained NVV systems are scored on the laugh and sigh utterances only (compared with our models on the same utterances in Section~\ref{sec:main-res}). Native decoding and the three intervention configurations: mean over three seeds on NVV-SuperBench (seed~0 on Track~2) and three judge runs; other rows: seed~0, three judge runs. Indented rows are training-free baselines: CFG $\times 2$ doubles the model's default CFG scale (the CFG of CosyVoice~2 does not see the text); best-of-2 keeps, per utterance, whichever of native seeds 0 and 1 one verifier run judges a hit (seed 0 if both or neither), scored by two further runs, at twice the synthesis cost plus the selection. WER in \%. Bold: best; underlined: second.}
+  \caption{Objective results on the two English test sets. VoxCPM2-NVV: VoxCPM2 fine-tuned on NVV-tagged speech. Each model is scored on the categories its tags cover, so rows compare only within a model; the trained NVV systems are scored on the laugh and sigh utterances only (compared with our models on the same utterances in Section~\ref{sec:main-res}). Chatterbox: Chatterbox Turbo; Ming: Ming-3.0-tts-0.5B. Native decoding and the three intervention configurations: mean over three seeds on NVV-SuperBench (seed~0 on Track~2) and three judge runs; other rows: seed~0, three judge runs. OmniVoice instead uses six seeds on both sets, with F1 from two judge runs and best-of-2 averaged over three disjoint pairs of seeds (its CFG row: seed~0, three judge runs). Indented rows are training-free baselines: CFG $\times 2$ doubles the model's default CFG scale (the CFG of CosyVoice~2 does not see the text; Chatterbox has no such row); best-of-2 keeps, per utterance, whichever of two native seeds (0 and 1) one verifier run judges a hit (the first if both or neither), scored by two further runs, at twice the synthesis cost plus the selection. WER in \%. Bold: best; underlined: second.}
   \label{tab:main}
 \end{table*}
 
@@ -134,7 +148,7 @@
   \label{fig:neglect}
 \end{figure*}
 
-\textcolor{blue}{TODO: From the per-utterance outcomes (hit, off, other, none; in the text): which misses each method turns into hits (sound misplaced or absent), and the unrequested sounds it adds. Where the read position never reaches the tag, the methods have nothing to strengthen (CosyVoice~2: 98 of 400 utterances; to be computed for Dia and VoxCPM2). On OmniVoice, excitation keeps the window's attention to the tag above its unguided level after the bias stops (Figure~\ref{fig:neglect}; examples on the project page).}
+\textcolor{blue}{TODO: From the per-utterance outcomes (hit, off, other, none; in the text): which misses each method turns into hits (sound misplaced or absent), and the unrequested sounds it adds. Where the read position never reaches the tag, the methods have nothing to strengthen (CosyVoice~2: 98 of 400 utterances; to be computed for the two VoxCPM2 models). On OmniVoice, excitation keeps the window's attention to the tag above its unguided level after the bias stops (Figure~\ref{fig:neglect}; examples on the project page).}
 
 % =====================================================================================
 % Previous draft of this section (old protocol: two models, seed 0, first judge run for
