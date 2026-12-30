@@ -5,7 +5,7 @@ Building on the empirical observations in Section~\ref{sec:background}, we intro
 
 \subsection{Intervention localization and scheduling}
 \label{sec:window}
-An NVV typically occupies a short temporal region of an utterance, encompassing the vocalization itself and its transitions to neighboring words. Applying guidance throughout generation may therefore introduce unnecessary perturbations to unrelated speech segments. To localize both interventions, we exploit the approximately monotonic alignment between text and speech in autoregressive TTS \citep{tachibana2018guided,ghosh2026magpielf}, dynamically estimating the current text position as generation progresses.
+An NVV typically occupies a short temporal region of an utterance, encompassing the vocalization itself and its transitions to neighboring words. To concentrate the influence of guidance around the target vocalization while limiting changes to the surrounding speech, we dynamically localize both interventions, exploiting the approximately monotonic alignment between text and speech in autoregressive TTS \citep{tachibana2018guided,ghosh2026magpielf} to estimate the current text position as generation progresses.
 
 \begin{figure}[t]
   \centering
@@ -14,14 +14,14 @@ An NVV typically occupies a short temporal region of an utterance, encompassing 
   \label{fig:overview}
 \end{figure}
 
-\paragraph{Attention-based alignment.} Let \(\mathcal{J}\) denote the set of target text positions and \(\mathcal{H}\) a subset of attention heads exhibiting strong monotonic alignment with speech progression. At autoregressive step \(t\), we estimate the model's current read position as
+\paragraph{Attention-based alignment.} Let \(\mathcal{J}\) denote the set of target text positions and \(\mathcal{H}\) a set of layer--head pairs selected according to the monotonicity of their attention trajectories. At autoregressive step \(t\), we estimate the model's current read position as
 \begin{equation}
 r_t = \operatorname*{arg\,max}_{j \in \mathcal{J}}\, \big(\kappa * \hat{a}_t\big)_j,
 \label{eq:read-pos}
 \end{equation}
 where \(\hat{a}_t\) denotes the attention distribution averaged over \(\mathcal{H}\), with each head normalized over \(\mathcal{J}\), and \(\kappa\) is a three-token box filter that smooths local fluctuations in attention. We obtain these distributions from the attention scores prior to applying the excitation bias within each selected head. The head selection procedure is detailed in Appendix~\ref{app:window}.
 
-\paragraph{Intervention window.} We define a localization window spanning the words immediately preceding and following the target tag, expanded by a margin of \(\delta\) text tokens to accommodate alignment uncertainty. Let \(j_s\) denote the beginning of the preceding word and \(j_e\) the exclusive end of the following word in \(x\). We define the window membership function as
+\paragraph{Intervention window.} As observed on CosyVoice~2 in Section~\ref{sec:attn-dynamics}, the estimated read position can bypass the target tag entirely, potentially preventing the activation of interventions restricted to its exact token positions. We therefore define a localization window spanning the words immediately preceding and following the target tag, expanded by a margin of \(\delta\) text tokens to accommodate alignment uncertainty. Let \(j_s\) denote the beginning of the preceding word and \(j_e\) the exclusive end of the following word in \(x\). We define the window membership function as
 \begin{equation}
 g(r) = \ind\big[\, j_s - \delta \leq r < j_e + \delta \,\big].
 \label{eq:window}
@@ -31,7 +31,7 @@ For an intervention \(m \in \{\mathrm{PG}, \mathrm{AE}\}\), presence guidance or
 h_t^{m} = g\big(r_{t-\Delta_m}\big),
 \label{eq:mask}
 \end{equation}
-where \(\Delta_m \in \{0,1\}\) denotes the alignment delay associated with the intervention. Attention excitation requires the preceding read position (\(\Delta_{\mathrm{AE}} = 1\)), as it modifies attention during the forward pass itself. Presence guidance operates on the resulting predictions and can accommodate either the current or preceding alignment estimate. When the required read position is unavailable, as at the first step, the intervention remains inactive.
+where \(\Delta_m \in \{0,1\}\) denotes the alignment delay associated with the intervention. Attention excitation requires the preceding read position (\(\Delta_{\mathrm{AE}} = 1\)), as it modifies attention during the forward pass itself. Presence guidance operates on the resulting predictions and permits either the current or preceding alignment estimate, with the choice of \(\Delta_{\mathrm{PG}}\) determined by the implementation. When the required read position is unavailable, as at the first step, the intervention remains inactive.
 
 This formulation accommodates both discrete speech tokens and continuous latent patches, allowing intervention timing to follow the progression of speech generation without requiring explicit duration prediction or external alignment models. Model-specific alignment delays and window margins are provided in Section~\ref{sec:models}.
 
