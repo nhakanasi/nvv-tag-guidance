@@ -24,3 +24,7 @@ data/nvbench_data_en_t2.json
 
 # Local judge server (bench/serve_judge.sh)
 judge_server/
+
+# Model code fetched by bench/setup_tagged.sh
+third_party/chatterbox/
+third_party/Ming-3.0-tts/

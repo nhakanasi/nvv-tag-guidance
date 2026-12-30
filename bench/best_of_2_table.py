@@ -9,13 +9,13 @@ from bench.best_of_n import pick
 from bench.local_judge import AUDIO_FIRST, DELTA, JUDGE, load, references
 from bench.majority import f1, hit
 
-ap = argparse.ArgumentParser(); ap.add_argument("--quality", type=Path, required=True); ap.add_argument("--write", required=True)
+ap = argparse.ArgumentParser(); ap.add_argument("--quality", type=Path, required=True); ap.add_argument("--write", required=True); ap.add_argument("--models", nargs="+", default=["omnivoice", "cosyvoice", "voxcpm", "voxcpmnv"])
 a = ap.parse_args(); J = JUDGE + AUDIO_FIRST
 def rows(folder, name, system): return {r["id"]: r for r in sb.read_jsonl(a.quality / folder / name) if r["system"] == system}
 lines = ["| Set | Model | Row | Clips | F1 % (runs 2, 3) | WER % | SIM-o | UTMOS | Picks from seed 1 |", "|---" * 9 + "|"]; cells = []
 for title, lang, outs, qs in (("SuperBench", "en", ("out", "out_s1"), ("seed0", "seed1")), ("Track 2", "en_t2", ("out_t2", "out_t2_s1"), ("track2_seed0", "track2_seed1"))):
     gt = references(lang)
-    for m in ("omnivoice", "cosyvoice", "voxcpm", "voxcpmnv"):
+    for m in a.models:
         s = f"{m}_base"; P = [[load(o, J, f"run{k}", s) for k in (1, 2, 3)] for o in outs]
         ids = sorted(set.intersection(*(set(r) for x in P for r in x)))
         q = [rows(f, "quality.jsonl", s) for f in qs]; u = [{i: r for i, r in rows(f, "mos.jsonl", s).items() if r["metric"] == "utmos"} for f in qs]

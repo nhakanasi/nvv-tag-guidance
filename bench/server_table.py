@@ -19,6 +19,7 @@ LONG_S, RATIO = 22.0, 2.0
 SETTINGS = [("base", "original"), ("p2", "presence"), ("e2", "excitation"), ("p2e2", "both")]
 ROWS = [("omnivoice", "OmniVoice", "_cfg4", "CFG 4", 3), ("cosyvoice", "CosyVoice 2", None, None, 3),
         ("voxcpm", "VoxCPM2", "_cfg4", "CFG 4", 3), ("voxcpmnv", "VoxCPM2 fine-tuned", "_cfg4", "CFG 4", 3),
+        ("chatterbox", "Chatterbox Turbo", None, None, 3), ("ming", "Ming-3.0-tts-0.5B", "_cfg4", "CFG 4", 3),
         ("dia", "Dia", "_cfg6", "CFG 6", 3)]
 
 

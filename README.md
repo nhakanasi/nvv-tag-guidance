@@ -18,6 +18,10 @@ the model family:
 - **CosyVoice 2** (autoregressive LM + flow matching): the output length is open, so the window is read from the
   model. The current speech token's attention over the text in LM layers 11 and 16 peaks at a text token, and the
   terms act while that token is within the tag's word span (±1 token). The LM has no text CFG, so g = 0.
+- **Chatterbox Turbo** (autoregressive LM, no CFG): as CosyVoice 2, with the attention of five heads (`heads` in the
+  config) instead of whole layers.
+- **Ming-3.0-tts-0.5B** (autoregressive LM, each latent drawn by a flow-matching head): the window is found the same
+  way; the presence contrast acts on the head's velocity, on top of its own CFG.
 
 ## Layout
 
@@ -29,12 +33,15 @@ src/tagguide/
   excite.py            attention excitation: the additive bias on the scores to the tag's tokens
   omnivoice.py         Guide: OmniVoice's decoding loop with both methods; patch_tokenization()
   cosyvoice.py         Reader (read position, excitation hook), guided_inference for the CosyVoice 2 LM
+  chatterbox.py        Guide for Chatterbox Turbo
+  ming.py              Guide for Ming-3.0-tts-0.5B
   tags.py              tag finding, removal and confuser swap
 configs/superbench.yaml  settings, per-model window/steps, tag maps and confusers, judge
 bench/                 NVV-SuperBench, shared by both methods
   superbench.py        benchmark items, reference voices, config and .env loading
   run_omnivoice.py     synthesis in every setting
   run_cosyvoice.py
+  run_tagged.py        Chatterbox Turbo and Ming; run_tagged.sh has every run behind their rows
   score.py             the benchmark's verifier and metrics (with qwen_judge.py)
   qwen_judge.py        Qwen-Omni judge standing in for Gemini behind the benchmark's unchanged prompt
   outcomes.py          hit / off / other / none split of each judged item
@@ -62,6 +69,11 @@ cp .env.example .env                     # paths, judge key
   tokenizes tags apart from the surrounding text, unlike training; every setting, base included, runs patched.
 - **CosyVoice 2**: a [CosyVoice](https://github.com/FunAudioLLM/CosyVoice) environment (commit `074ca6d`) with the
   CosyVoice2-0.5B model; set `COSYVOICE_REPO` and `COSYVOICE_MODEL_DIR`, then `pip install -e .` here.
+- **Chatterbox Turbo, Ming**: `PYTHON=python3.12 bash bench/setup_tagged.sh <folder>` makes one environment for each and
+  fetches [chatterbox](https://github.com/resemble-ai/chatterbox) (`cc812d3`) and
+  [Ming-3.0-tts](https://github.com/inclusionAI/Ming-3.0-tts) (`c88c023`) into `third_party/`. Download the checkpoints
+  named in the config. Then `PY=<python> CKPT=<checkpoint> bash bench/run_tagged.sh ming check`, which must print
+  `PARITY OK` (unguided audio identical to the model's own), and `test` or `full` instead of `check`.
 - **Scoring**: `python -m venv .venv-score`, then
   `.venv-score/bin/pip install -e . google-generativeai tqdm requests` (the benchmark's `predict_nvc.py` imports
   the Gemini SDK even when `qwen_judge.py` replaces it).
