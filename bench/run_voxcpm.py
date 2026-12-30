@@ -2,7 +2,7 @@
 
 Writes <out>/<model>_<setting>/<id>.wav, <out>/timing.jsonl and <out>/windows.jsonl. Resumes a stopped run. The model is
 loaded without torch.compile (tagguide/voxcpm.py), for every setting alike. Checkpoint: VOXCPM_CKPT, or
-VOXCPMNV_CKPT for --model voxcpmnv (VoxCPM2 fine-tuned on NVV-tagged speech; its own tags and items).
+VOXCPMFT_CKPT for --model voxcpmft (VoxCPM2 fine-tuned on NVV-tagged speech; its own tags and items).
 
     python -m bench.run_voxcpm --out out [--settings base p2 e2 p2e2] [--lang en_dev]
     python -m bench.run_voxcpm --out out --settings base --cfg_value 4 --suffix _cfg4
@@ -19,7 +19,7 @@ from bench import superbench as sb
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path)
-    ap.add_argument("--model", default="voxcpm", choices=["voxcpm", "voxcpmnv"])
+    ap.add_argument("--model", default="voxcpm", choices=["voxcpm", "voxcpmft"])
     ap.add_argument("--types", nargs="+", default=None, help="only these benchmark types")
     ap.add_argument("--settings", nargs="+", default=["base", "p2", "e2", "p2e2"], choices=list(sb.SETTINGS))
     ap.add_argument("--heads", nargs="+", default=sb.CONFIG["voxcpm"]["heads"], help="alignment heads as layer.head (chosen on en_dev)")

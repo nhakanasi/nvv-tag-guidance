@@ -9,7 +9,7 @@ from bench.best_of_n import pick
 from bench.local_judge import AUDIO_FIRST, DELTA, JUDGE, load, references
 from bench.majority import f1, hit
 
-ap = argparse.ArgumentParser(); ap.add_argument("--quality", type=Path, required=True); ap.add_argument("--write", required=True); ap.add_argument("--models", nargs="+", default=["omnivoice", "cosyvoice", "voxcpm", "voxcpmnv"])
+ap = argparse.ArgumentParser(); ap.add_argument("--quality", type=Path, required=True); ap.add_argument("--write", required=True); ap.add_argument("--models", nargs="+", default=["omnivoice", "cosyvoice", "voxcpm"])
 a = ap.parse_args(); J = JUDGE + AUDIO_FIRST
 def rows(folder, name, system): return {r["id"]: r for r in sb.read_jsonl(a.quality / folder / name) if r["system"] == system}
 lines = ["| Set | Model | Row | Clips | F1 % (runs 2, 3) | WER % | SIM-o | UTMOS | Picks from seed 1 |", "|---" * 9 + "|"]; cells = []

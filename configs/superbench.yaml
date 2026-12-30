@@ -73,17 +73,18 @@ voxcpm:
   tags:
     laugh: "[laughing]"
     sigh: "[sigh]"
-# VoxCPM2 fine-tuned on NVV-tagged speech (the NVVSpeech Challenge 2026 Track-2 baseline); its tags as listed for
-# TCG-VoxCPM2, which is fine-tuned from it.
-voxcpmnv:
+# VoxCPM2-NVV: VoxCPM2 fine-tuned on NVV-tagged speech (the NVVSpeech Challenge 2026 Track-2 baseline), with the tag
+# tokens it was trained on. English names such as [laugh] are not in its vocabulary and give a wrong, much lower F1; clips
+# named voxcpmnv_* were made that way, so do not use them.
+voxcpmft:
   checkpoint: NVVSpeech-Challenge/NVVSpeech-Challenge-Track2-Baseline
   tags:
-    breath: "[breath]"
-    laugh: "[laugh]"
-    cough: "[cough]"
-    hiss: "[hiss]"
-    sigh: "[sigh]"
-    lipsmack: "[lipsmack]"
+    breath: "[呼吸]"
+    laugh: "[笑声]"
+    cough: "[咳嗽]"
+    hiss: "[嘶声]"
+    sigh: "[叹气]"
+    lipsmack: "[咂嘴]"
 # Dia-1.6B (nari-labs/Dia-1.6B-0626): the tags of its README list that match a benchmark type.
 dia:
   checkpoint: nari-labs/Dia-1.6B-0626

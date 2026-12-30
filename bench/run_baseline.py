@@ -1,11 +1,11 @@
 """Other TTS models, unguided, on NVV-SuperBench: rows for the results table, not our method.
 
-Each model synthesizes the items of the types it has a tag for (configs/superbench.yaml: voxcpm, voxcpmnv, drama),
+Each model synthesizes the items of the types it has a tag for (configs/superbench.yaml: voxcpm, voxcpmft, drama),
 cloning the same fixed reference voice per item as OmniVoice and CosyVoice 2 (sb.ref_for), with one seed per clip.
 Writes <out>/<model>_base/<id>.wav and <out>/timing.jsonl, and resumes a stopped run, like bench/run_cosyvoice.py,
 so bench.score, bench.majority and bench.quality take the folders as they are.
 
-  voxcpm, voxcpmnv  VoxCPM2 through the `voxcpm` package (in-process; prompt audio + transcript, and the same clip
+  voxcpm, voxcpmft  VoxCPM2 through the `voxcpm` package (in-process; prompt audio + transcript, and the same clip
                     as the timbre reference: the package's highest-fidelity cloning).
   dia               Dia-1.6B (the nari-labs/dia package, or a checkout at DIA_REPO), in-process: one [S1] turn of the
                     reference transcript followed by the item, the reference clip as audio prompt; Dia's generate
@@ -28,7 +28,7 @@ from pathlib import Path
 from bench import backends
 from bench import superbench as sb
 
-MODELS = ("voxcpm", "voxcpmnv", "dia", "drama", "cosyvoice3")
+MODELS = ("voxcpm", "voxcpmft", "dia", "drama", "cosyvoice3")
 
 
 def seed_all(seed):
