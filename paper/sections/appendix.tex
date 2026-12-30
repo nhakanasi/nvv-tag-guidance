@@ -20,6 +20,23 @@
 
 \paragraph{Scope of attention excitation.} The bias applies to every layer and head of the Qwen2 language model in CosyVoice~2, of the GPT-2 model in Chatterbox Turbo, and of the first language model (\texttt{base\_lm}) in VoxCPM2-NVV. The second language model of VoxCPM2-NVV (\texttt{residual\_lm}), which receives the text through the outputs of the first, and its flow-matching decoder are not biased directly. Localization restricts the direct application of the bias to the window, while its effects may propagate to subsequent generation steps through cached representations and the generated speech history.
 
+\paragraph{Bound on the head-level perturbation.}\phantomsection\label{app:bound} We characterize the largest change that attention excitation can induce in the attention mass of a single head, under the assumptions of Section~\ref{sec:relation}. From Eq.~\eqref{eq:excite-mass},
+\begin{equation}
+\tilde{\alpha}_t - \alpha_t = \frac{\alpha_t (1 - \alpha_t)(e^b - 1)}{1 + \alpha_t (e^b - 1)}.
+\label{eq:mass-change}
+\end{equation}
+For \(b > 0\), setting the derivative with respect to \(\alpha_t\) to zero gives \((e^b - 1)\,\alpha_t^2 + 2\alpha_t - 1 = 0\), whose only root in \((0, 1)\) is \(\alpha^* = 1/(1 + e^{b/2})\). As the change is positive on \((0, 1)\) and vanishes at both ends, \(\alpha^*\) is its maximizer. There, \(\tilde{\alpha}_t = 1 - \alpha^*\), so that
+\begin{equation}
+\tilde{\alpha}_t - \alpha_t \leq 1 - 2\alpha^* = \tanh\!\left(\frac{b}{4}\right),
+\label{eq:mass-bound}
+\end{equation}
+with equality if and only if \(\alpha_t = \alpha^*\). Combined with Eq.~\eqref{eq:perturbation}, this yields, for any norm,
+\begin{equation}
+\big\| \tilde{o}_t - o_t \big\| \leq \tanh\!\left(\frac{b}{4}\right) \big\| v_t^{\mathrm{tag}} - v_t^{\mathrm{rest}} \big\|.
+\label{eq:output-bound}
+\end{equation}
+The bound is tight over the admissible attention masses \(\alpha_t \in (0, 1)\). As an illustration, \(b = 2\) gives \(\alpha^* \approx 0.269\) and a maximum increase in attention mass of about 0.462. This is a theoretical maximum rather than an observed value: the change in a given head depends on its own \(\alpha_t\) and is smaller whenever \(\alpha_t \neq \alpha^*\), and the value difference varies across heads and generation steps.
+
 \paragraph{Effect of excitation on the read position.} Although alignment is estimated from pre-bias attention scores within each selected layer, excitation may indirectly influence subsequent alignment estimates through preceding layers and cached representations.
 
 \section{Evaluation details}
