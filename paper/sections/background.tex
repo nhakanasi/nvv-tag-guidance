@@ -67,7 +67,7 @@ These observations suggest that the persistence of tag conditioning throughout d
 Specifically, let \(\hat{a}_j^{(t)}\) denote the normalized attention weight assigned to text token \(j\) at decoding step \(t\), averaged over all heads of two selected layers. We estimate the read position as
 \begin{equation}
 r_t = \arg\max_{j \in \mathcal{J}}\, \big(\kappa * \hat{a}^{(t)}\big)_j,
-\label{eq:read-pos}
+\label{eq:read-pos-old}
 \end{equation}
 where \(\kappa\) denotes a three-token box filter that smooths local fluctuations in attention. Details of the layer selection procedure are provided in Appendix~\ref{app:window}.
 

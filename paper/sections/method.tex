@@ -1,11 +1,11 @@
 \section{Method}
 \label{sec:method}
 
-Building on the empirical observations in Section~\ref{sec:background}, we introduce a unified framework for reinforcing NVV conditioning during speech token generation without modifying the underlying model parameters. Both interventions in our framework share a common localization and scheduling mechanism that accommodates masked generative and autoregressive decoding (Section~\ref{sec:window}). On top of it, presence guidance amplifies the influence of NVV tags at the output distribution level (Section~\ref{sec:presence}), while attention excitation directly modulates the attention allocated to the target tag within each transformer layer (Section~\ref{sec:excite}). We further show that attention excitation admits a contrastive formulation analogous to presence guidance (Section~\ref{sec:relation}). Figure~\ref{fig:overview} illustrates the framework.
+Building on the empirical observations in Section~\ref{sec:background}, we introduce a unified framework for reinforcing NVV conditioning during speech token generation without modifying the underlying model parameters. Both interventions in our framework share a common localization and scheduling mechanism that follows the model's own alignment between text and speech (Section~\ref{sec:window}). On top of it, presence guidance amplifies the influence of NVV tags at the output distribution level (Section~\ref{sec:presence}), while attention excitation directly modulates the attention allocated to the target tag within each transformer layer (Section~\ref{sec:excite}). We further show that attention excitation admits a contrastive formulation analogous to presence guidance (Section~\ref{sec:relation}). Figure~\ref{fig:overview} illustrates the framework.
 
 \subsection{Intervention localization and scheduling}
 \label{sec:window}
-An NVV typically occupies a short temporal region of an utterance, encompassing the vocalization itself and its transitions to neighboring words, consistent with the locality of the tag's influence observed in Section~\ref{sec:tag-influence}. To concentrate the intervention on this region while limiting unintended changes to the surrounding speech, we define a localization window extending from the beginning of the word preceding the target tag to the end of the following word, expanded by a margin \(\delta\) to accommodate alignment uncertainty. Let \(j_s\) and \(j_e\) denote the text positions in \(x\) at which these two words begin and end, respectively. We represent the applicability of either intervention at output position \(i\) and decoding step \(t\) through a binary mask \(h_i^{(t)} \in \{0,1\}\), whose construction depends on the underlying decoding paradigm.
+An NVV typically occupies a short temporal region of an utterance, encompassing the vocalization itself and its transitions to neighboring words. Applying guidance throughout generation may therefore introduce unnecessary perturbations to unrelated speech segments. To localize both interventions, we exploit the approximately monotonic alignment between text and speech in autoregressive TTS \citep{tachibana2018guided,ghosh2026magpielf}, dynamically estimating the current text position as generation progresses.
 
 \begin{figure}[t]
   \centering
@@ -14,31 +14,26 @@ An NVV typically occupies a short temporal region of an utterance, encompassing 
   \label{fig:overview}
 \end{figure}
 
-\paragraph{Masked generative decoding.} Since the output length \(N\) is determined before decoding, we estimate the correspondence between text and speech positions using the model's duration estimator \(D\). Specifically, we approximate the output position corresponding to a text boundary \(j\) as
+\paragraph{Attention-based alignment.} Let \(\mathcal{J}\) denote the set of target text positions and \(\mathcal{H}\) a subset of attention heads exhibiting strong monotonic alignment with speech progression. At autoregressive step \(t\), we estimate the model's current read position as
 \begin{equation}
-A(j) = N\,\frac{D(\bar{x}_{<j})}{D(\bar{x})},
-\label{eq:align}
+r_t = \operatorname*{arg\,max}_{j \in \mathcal{J}}\, \big(\kappa * \hat{a}_t\big)_j,
+\label{eq:read-pos}
 \end{equation}
-where \(\bar{x}_{<j}\) denotes the prefix \(x_{<j}\) with the tag removed, so that the duration estimate skips the tag. The window then comprises the output positions
+where \(\hat{a}_t\) denotes the attention distribution averaged over \(\mathcal{H}\), with each head normalized over \(\mathcal{J}\), and \(\kappa\) is a three-token box filter that smooths local fluctuations in attention. We obtain these distributions from the attention scores prior to applying the excitation bias within each selected head. The head selection procedure is detailed in Appendix~\ref{app:window}.
+
+\paragraph{Intervention window.} We define a localization window spanning the words immediately preceding and following the target tag, expanded by a margin of \(\delta\) text tokens to accommodate alignment uncertainty. Let \(j_s\) denote the beginning of the preceding word and \(j_e\) the exclusive end of the following word in \(x\). We define the window membership function as
 \begin{equation}
-\mathcal{W} = \big\{\, i : A(j_s) - \delta \leq i < A(j_e) + \delta \,\big\},
+g(r) = \ind\big[\, j_s - \delta \leq r < j_e + \delta \,\big].
 \label{eq:window}
 \end{equation}
-with the margin \(\delta\) in output frames. Motivated by the attention dynamics observed in Section~\ref{sec:attn-dynamics}, and since committed tokens are never revised in subsequent steps, we restrict interventions to the first \(K\) decoding steps. The resulting intervention mask is
+For an intervention \(m \in \{\mathrm{PG}, \mathrm{AE}\}\), presence guidance or attention excitation, we determine its activation at generation step \(t\) through a binary mask
 \begin{equation}
-h_i^{(t)} = \ind[\, i \in \mathcal{W} \,]\; \ind[\, t \leq K \,],
-\label{eq:mask-masked}
+h_t^{m} = g\big(r_{t-\Delta_m}\big),
+\label{eq:mask}
 \end{equation}
-where \(K\) controls the duration of the intervention.
+where \(\Delta_m \in \{0,1\}\) denotes the alignment delay associated with the intervention. Attention excitation requires the preceding read position (\(\Delta_{\mathrm{AE}} = 1\)), as it modifies attention during the forward pass itself. Presence guidance operates on the resulting predictions and can accommodate either the current or preceding alignment estimate. When the required read position is unavailable, as at the first step, the intervention remains inactive.
 
-\paragraph{Autoregressive decoding.} Since speech tokens are generated sequentially and the output length is unknown in advance, we determine the intervention window dynamically using the estimated read position \(r_t\) introduced in Section~\ref{sec:attn-dynamics}. At decoding step \(t\), we use the read position from the preceding step to determine whether the current output position falls within the target region:
-\begin{equation}
-h_t^{(t)} = \ind\big[\, j_s - \delta \leq r_{t-1} < j_e + \delta \,\big],
-\label{eq:window-cosy}
-\end{equation}
-where \(\delta\) is expressed in text tokens. Using \(r_{t-1}\) allows the intervention to be determined before the current forward pass; at the first step, which has no preceding read position, the mask is zero. Under this formulation, localization directly determines the intervention schedule, eliminating the need for a separate temporal gate.
-
-The hyperparameters \(K\) and \(\delta\) are specified in Section~\ref{sec:models}, with additional implementation details provided in Appendix~\ref{app:window}.
+This formulation accommodates both discrete speech tokens and continuous latent patches, allowing intervention timing to follow the progression of speech generation without requiring explicit duration prediction or external alignment models. Model-specific alignment delays and window margins are provided in Section~\ref{sec:models}.
 
 \subsection{Presence guidance}
 \label{sec:presence}
@@ -136,10 +131,9 @@ Setting \(b = 0\) recovers presence guidance alone, while setting \(\lambda = 0\
 \small
 \begin{algorithmic}[1]
 \Require \(x\), \(\bar x\), \(\Ttag\); strengths \(\lambda\), \(b\); margin \(\delta\); \(K\) (masked)
-\State masked: \(\mathcal{W} \gets\) Eq.~\eqref{eq:window}
 \State \(t \gets 1\)
 \While{\(t \le S\) (masked) or no end of speech (AR)}
-  \State \(h^{(t)} \gets\) Eq.~\eqref{eq:mask-masked} or~\eqref{eq:window-cosy} \Comment{AR: \(h^{(1)} = 0\)}
+  \State \(h^{(t)} \gets\) Eq.~\eqref{eq:mask} \Comment{AR: \(h^{(1)} = 0\)}
   \State \(B_{ij} \gets b\, h^{(t)}_i\, \ind[\, j \in \Ttag \,]\) \Comment{Eq.~\eqref{eq:excite}}
   \State \(\tilde c \gets\) model\((x, y^{(t)})\) with additive bias \(B\)
   \State AR: \(r_t \gets\) read position from pre-bias attention
