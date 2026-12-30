@@ -128,37 +128,44 @@ Presence guidance, in contrast, adds a scaled difference between conditional pre
 
 The interpolation property holds locally within an individual attention head at the current generation step. Its effects may propagate through subsequent transformer layers and cached representations, and therefore do not imply an equivalent bound on the resulting speech predictions.
 
-\subsection{Unified decoding rule}
+\subsection{Combined decoding rule}
 \label{sec:combined}
-Both interventions can be applied independently or jointly within the same decoding procedure. When combined, attention excitation first modifies the internal attention scores of the tagged conditional branch according to Eq.~\eqref{eq:excite}. Presence guidance subsequently operates on the resulting token predictions. Let \(\tilde{c}_i^{(t)}\) and \(\tilde{\ell}_{0,i}^{(t)}\) denote the conditional log-probabilities and native decoding scores obtained under attention excitation, respectively. The unified decoding rule is given by
+Since presence guidance and attention excitation operate at different levels of the generation process, they can be applied jointly without modifying their respective formulations. Specifically, we first apply attention excitation to the forward pass conditioned on the tagged text \(x\), following Section~\ref{sec:excite}. We then use the resulting prediction in both the model's native decoding rule and the contrastive term of presence guidance.
+
+Let \(\tilde{f}_\theta(x, s_t)\) denote the conditional prediction obtained with attention excitation, including its effects carried over from earlier steps through cached representations, and \(\tilde{f}_{0,t}\) the corresponding native prediction, incorporating the model's existing guidance mechanism where applicable. The combined decoding rule is given by
 \begin{equation}
-\ell_i^{(t)} = \tilde{\ell}_{0,i}^{(t)} + \lambda\, h_i^{(t)} \big(\tilde{c}_i^{(t)} - c_{\nt,i}^{(t)}\big).
+\hat{f}_t = \tilde{f}_{0,t} + \lambda\, h_t^{\mathrm{PG}} \big( \tilde{f}_\theta(x, s_t) - f_\theta(\bar{x}, s_t) \big).
 \label{eq:combined}
 \end{equation}
-For models employing classifier-free guidance, excitation modifies only the tagged conditional prediction, leaving the unconditional reference unchanged. Consequently, the native guidance mechanism operates on the excited conditional distribution. The untagged branch used for presence guidance likewise remains unaffected by excitation.
+The reference prediction \(f_\theta(\bar{x}, s_t)\) is computed without excitation, as the target tag is absent from \(\bar{x}\). Consequently, presence guidance reinforces the contrast induced by both the presence of the tag and the additional attention allocated to it. The two interventions retain their respective masks \(h_t^{\mathrm{PG}}\) and \(h_t^{\mathrm{AE}}\), allowing their activation schedules to differ according to Section~\ref{sec:window}.
 
-Setting \(b = 0\) recovers presence guidance alone, while setting \(\lambda = 0\) recovers attention excitation alone. When both coefficients are zero, the procedure reduces to native decoding. The resulting scores are normalized and passed to the model's original token selection and commitment procedure. Algorithm~\ref{alg:decode} summarizes the unified decoding process.
+For discrete speech generation, the resulting scores are passed to the model's native sampling procedure. For continuous speech generation, the combined rule is applied whenever the solver evaluates the conditional velocity, with both predictions evaluated along the same latent trajectory. Setting \(b = 0\) recovers presence guidance alone, while setting \(\lambda = 0\) recovers attention excitation alone. Setting both to zero recovers the original decoding procedure. Algorithm~\ref{alg:decode} summarizes the overall framework.
 
 \begin{algorithm}[t]
-\caption{Unified decoding with localized NVV guidance. AR: autoregressive decoding only; CFG: models with classifier-free guidance only. Step superscripts are dropped inside the loop except on \(h\). The \(\bar x\) branch is evaluated on the same generation state; for caching in autoregressive decoding, see Appendix~\ref{sec:impl-cosy}.}
+\caption{Localized NVV guidance during autoregressive decoding. The inner loop runs once per step for discrete tokens and once per solver evaluation for continuous patches.}
 \label{alg:decode}
 \small
 \begin{algorithmic}[1]
-\Require \(x\), \(\bar x\), \(\Ttag\); strengths \(\lambda\), \(b\); margin \(\delta\); \(K\) (masked)
-\State \(t \gets 1\)
-\While{\(t \le S\) (masked) or no end of speech (AR)}
-  \State \(h^{(t)} \gets\) Eq.~\eqref{eq:mask} \Comment{AR: \(h^{(1)} = 0\)}
-  \State \(B_{ij} \gets b\, h^{(t)}_i\, \ind[\, j \in \Ttag \,]\) \Comment{Eq.~\eqref{eq:excite}}
-  \State \(\tilde c \gets\) model\((x, y^{(t)})\) with additive bias \(B\)
-  \State AR: \(r_t \gets\) read position from pre-bias attention
-  \State CFG: \(c_{\emptyset} \gets\) model\((\varnothing, y^{(t)})\), no bias
-  \State \(\ell \gets \tilde\ell_0\) \Comment{native scores}
-  \If{\(\lambda > 0\) and \(h^{(t)}_i = 1\) for some \(i \in \mathcal{O}_t\)}
-    \State \(c_{\nt} \gets\) model\((\bar x, y^{(t)})\), no bias
-    \State \(\ell \gets \ell + \lambda\, h^{(t)} \odot (\tilde c - c_{\nt})\) \Comment{Eq.~\eqref{eq:combined}}
+\Require Tagged text \(x\), untagged text \(\bar{x}\), tag positions \(\Ttag\), strengths \(\lambda\) and \(b\), window margin \(\delta\)
+\State Initialize the generation state and attention caches; \(t \gets 1\)
+\While{the native stopping criterion is not met}
+  \State Determine \(h_t^{\mathrm{AE}}\) from \(r_{t-1}\) \Comment{Eq.~\eqref{eq:mask}; \(h_1^{\mathrm{AE}} = 0\)}
+  \State \(B_{tj} \gets b\, h_t^{\mathrm{AE}}\, \ind[\, j \in \Ttag \,]\) \Comment{Eq.~\eqref{eq:excite}}
+  \State Run tagged branch with \(B_{tj}\); estimate \(r_t\) pre-bias
+  \State Determine \(h_t^{\mathrm{PG}}\) from \(r_{t-\Delta_{\mathrm{PG}}}\) \Comment{Eq.~\eqref{eq:mask}}
+  \If{\(\lambda > 0\)}
+    \State Keep untagged branch on the same speech
   \EndIf
-  \State commit tokens from \(\operatorname{softmax}(\ell)\) by the native rule
-  \State update \(y^{(t+1)}\); \(t \gets t + 1\)
+  \For{each native prediction evaluation} \Comment{Eq.~\eqref{eq:combined}}
+    \State Obtain \(\tilde{f}_\theta(x, s_t)\) and \(\tilde{f}_{0,t}\)
+    \State \(\hat{f}_t \gets \tilde{f}_{0,t}\)
+    \If{\(\lambda h_t^{\mathrm{PG}} > 0\)}
+      \State Obtain \(f_\theta(\bar{x}, s_t)\)
+      \State \(\hat{f}_t \gets \hat{f}_t + \lambda \big( \tilde{f}_\theta(x, s_t) - f_\theta(\bar{x}, s_t) \big)\)
+    \EndIf
+    \State Native sampling or solver update with \(\hat{f}_t\)
+  \EndFor
+  \State Append token or patch \(y_t\); \(t \gets t + 1\)
 \EndWhile
 \State \Return \(y\)
 \end{algorithmic}
