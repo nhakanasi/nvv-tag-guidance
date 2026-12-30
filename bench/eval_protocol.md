@@ -1,8 +1,33 @@
 # Evaluation protocol (draft for agreement)
 
-Status: **agreed** (2026-12-25). Section 4, the placeholder tables of Section 5 and the subjective protocol
-(Appendix "Subjective evaluation") follow this doc. Nothing has been run yet. Next: (1) the intern runs the matrix,
-(2) we write from the numbers. Items marked **[decide]** need a decision; items marked **[check]** are facts to verify before running.
+Status: **agreed** (2026-12-25), **revised 2026-12-30** (see the box below, which overrides the rest of this doc
+wherever they disagree). Items marked **[decide]** need a decision; items marked **[check]** are facts to verify before running.
+
+> **Revision 2026-12-30: experimental scope**
+>
+> - **Framing:** single-trajectory inference-time interventions. No external verifier is used during synthesis.
+> - **Primary models:** CosyVoice 2, Chatterbox Turbo, VoxCPM2-NVV. OmniVoice, Ming and the original VoxCPM2 are
+>   supplementary. Primary scope: localized inference-time control of NVV realization in autoregressive TTS, over
+>   discrete and continuous representations.
+> - **Table 1:** the three models × {native, presence, excitation, presence + excitation}, on both test sets. Columns:
+>   F1, WER, SIM-o, UTMOS, RTF. No baseline rows.
+> - **Table 2:** subjective evaluation on all three models: 240 tag-accuracy clips in 4 versions, 180 CMOS pairs in 3
+>   versions. Section 4 below stays the protocol, scaled from two models to three.
+> - **Table 3:** ablations; design and models under discussion. **Launch no new ablations.**
+> - **Appendix:**
+>   - CFG scaling, as a supplementary control where the model's CFG sees the text (of the primary models, only
+>     VoxCPM2-NVV);
+>   - additional checkpoints (OmniVoice, Ming, VoxCPM2);
+>   - sensitivity analyses, per-category results, detailed evaluation protocols.
+> - **Removed from the manuscript and the experimental scope, appendix included:**
+>   - best-of-N, every N, including best-of-2;
+>   - Fish Audio Drama 3 and CosyVoice 3.
+> - **Kept internally:** existing results and code for all of these are preserved (`bench/best_of_n.py`,
+>   `bench/best_of_2_table.py`, `bench/backends/cosyvoice3.py`, the Drama 3 path in `bench/run_baseline.py`, and their
+>   outputs). No further best-of-N runs.
+> - **Superseded below:** everything in §2.4 and §3 about best-of-N and the reference systems; native seeds 3–7
+>   (they existed only for best-of-N); the OmniVoice-only ablation table; the four-model list in §2.2.
+> - Status by item and the diagnostics plan: `bench/manuscript_audit.md`.
 
 Contents:
 0. Why the current experiments are weak

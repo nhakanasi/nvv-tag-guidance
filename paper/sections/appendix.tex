@@ -12,31 +12,11 @@
 
 \section{Evaluation details}
 \label{app:eval}
-\label{app:subsets}
-\begin{table*}[h]
-  \centering
-  \small
-  \begin{tabular}{l p{6.2cm} p{6.2cm}}
-    \toprule
-    Model & NVV-SuperBench categories (utterances) & NVVSpeech Track~2 categories (single-tag prompts) \\
-    \midrule
-    OmniVoice   & laughter, sigh, surprise-ah, surprise-oh (132) & laugh, sigh (99) \\
-    CosyVoice~2 & breath, laughter, cough, clucking, quick breath, hissing, sigh, lip smack (400) & breath, laugh, cough, sigh, hiss, lipsmack (295) \\
-    VoxCPM2     & laughter, sigh (100) & laugh, sigh (99) \\
-    VoxCPM2-NVV & breath, laughter, cough, hissing, sigh, lip smack (300) & breath, laugh, cough, sigh, hiss, lipsmack (295) \\
-    \bottomrule
-  \end{tabular}
-  \caption{Categories each model is evaluated on, by test set: those its tags cover. \textcolor{blue}{TODO: Track~2 counts exclude prompts with several tags, but not those that overlap NVV-SuperBench.}}
-  \label{tab:subsets}
-\end{table*}
-
 \paragraph{Verifier and scoring.} The verifier, Qwen3-Omni-30B-A3B-Instruct at temperature 0, receives each clip inline with a prompt close to the benchmark's; the format checks and re-asks are the benchmark's own (\texttt{predict\_nvc.py} of NVV-SuperBench). We send the audio before the prompt, whereas the benchmark sends it after: in the benchmark's order this verifier placed about half of the tags at the end of the sentence (52\% for native OmniVoice, against 2 of 132 in the reference). We changed the order after observing this on test clips. \textcolor{blue}{TODO: the prompt verbatim; the dates of the runs; F1 in the benchmark's order, where the gains on CosyVoice~2 almost vanish.} Positions are counted in whitespace-separated words: the reference position of a tag is the number of words before it in the text. An utterance is a hit when the verifier reports the requested NVV and places it within two words of the reference; a requested NVV placed further away, and every NVV heard but not requested, counts as a false positive, and every utterance that is not a hit as a false negative. F1 is computed per judge run and averaged over runs; an utterance counts as realized when at least two of the three runs make it a hit.
-
-\paragraph{Best-of-$N$.} For each utterance, the first verifier run picks the lowest of native seeds $0, \dots, N-1$ that it judges a hit, or seed 0 if it judges none a hit, and two further runs score the pick.
 
 \paragraph{Real-time factor.} RTF is the decoding time of each utterance, synthesized one at a time, divided by the duration of its audio, on one RTX~5070~Ti, with all configurations of a model in the same session. \textcolor{blue}{TODO: confirm whether the timer includes the vocoder or flow-matching model.}
 
-\paragraph{Licenses.} CosyVoice~2, CosyVoice~3, VoxCPM2 and its NVV fine-tuned version, and Whisper large-v3 are released under Apache~2.0; Drama~3 under its own license; the NVVSpeech Track~2 test set under CC~BY-NC~4.0. We use each only for non-commercial research, within its terms. \textcolor{blue}{TODO: licenses of OmniVoice and NVV-SuperBench.}
+\paragraph{Licenses.} CosyVoice~2, VoxCPM2 and its NVV fine-tuned version, and Whisper large-v3 are released under Apache~2.0; Chatterbox Turbo and Ming-3.0-tts-0.5B under the MIT license; the NVVSpeech Track~2 test set under CC~BY-NC~4.0. We use each only for non-commercial research, within its terms. \textcolor{blue}{TODO: licenses of OmniVoice and NVV-SuperBench.}
 
 \paragraph{Compute.} \textcolor{blue}{TODO: GPU hours for synthesis on the RTX~5070~Ti, and the number of verifier calls.}
 
@@ -47,46 +27,45 @@ On the test items, F1 stays within \ph{} of our setting for $\lambda \in \{1, 4\
 
 \section{Additional results}
 \label{app:results}
-\begin{table}[h]
+\begin{table*}[t]
   \centering
   \small
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{lcccc}
+  \setlength{\tabcolsep}{3.6pt}
+  \begin{tabular}{ll cccc cccc c}
     \toprule
-    Category & native & pres. & exc. & pres.\,+\,exc. \\
+    & & \multicolumn{4}{c}{NVV-SuperBench} & \multicolumn{4}{c}{NVVSpeech Track~2} & \\
+    \cmidrule(lr){3-6} \cmidrule(lr){7-10}
+    Model & Setting & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & UTMOS $\uparrow$ & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & UTMOS $\uparrow$ & RTF $\downarrow$ \\
     \midrule
-    \multicolumn{5}{l}{\emph{OmniVoice}} \\
-    \quad laughter & \ph & \ph & \ph & \ph \\
-    \quad sigh & \ph & \ph & \ph & \ph \\
-    \quad surprise-ah & \ph & \ph & \ph & \ph \\
-    \quad surprise-oh & \ph & \ph & \ph & \ph \\
-    \addlinespace
-    \multicolumn{5}{l}{\emph{CosyVoice~2}} \\
-    \quad breath & \ph & \ph & \ph & \ph \\
-    \quad laughter & \ph & \ph & \ph & \ph \\
-    \quad cough & \ph & \ph & \ph & \ph \\
-    \quad clucking & \ph & \ph & \ph & \ph \\
-    \quad quick breath & \ph & \ph & \ph & \ph \\
-    \quad hissing & \ph & \ph & \ph & \ph \\
-    \quad sigh & \ph & \ph & \ph & \ph \\
-    \quad lip smack & \ph & \ph & \ph & \ph \\
-    \addlinespace
-    \multicolumn{5}{l}{\emph{VoxCPM2}} \\
-    \quad laughter & \ph & \ph & \ph & \ph \\
-    \quad sigh & \ph & \ph & \ph & \ph \\
-    \addlinespace
-    \multicolumn{5}{l}{\emph{VoxCPM2-NVV}} \\
-    \quad breath & \ph & \ph & \ph & \ph \\
-    \quad laughter & \ph & \ph & \ph & \ph \\
-    \quad cough & \ph & \ph & \ph & \ph \\
-    \quad hissing & \ph & \ph & \ph & \ph \\
-    \quad sigh & \ph & \ph & \ph & \ph \\
-    \quad lip smack & \ph & \ph & \ph & \ph \\
+    \multicolumn{11}{l}{\emph{CFG scaling on the models of Table~\ref{tab:main}}} \\
+    VoxCPM2-NVV & native & 0.620 & 2.8 & 0.68 & 4.08 & 0.585 & 2.8 & 0.67 & 4.09 & 0.42 \\
+                & CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
+    \midrule
+    \multicolumn{11}{l}{\emph{Further checkpoints}} \\
+    OmniVoice   & native & 0.691 & \underline{5.6} & \textbf{0.81} & \textbf{4.33} & 0.631 & 5.0 & \textbf{0.80} & \textbf{4.30} & 0.08 \\
+                & CFG $\times 2$ & 0.670 & \textbf{5.4} & 0.80 & 4.24 & 0.574 & \textbf{4.9} & 0.78 & \underline{4.22} & 0.09 \\
+                & presence & 0.722 & 5.7 & \textbf{0.81} & \underline{4.27} & \underline{0.709} & 5.0 & \textbf{0.80} & 4.21 & 0.08 \\
+                & excitation & \underline{0.727} & 5.7 & \textbf{0.81} & 4.24 & 0.701 & \textbf{4.9} & \textbf{0.80} & 4.15 & \textbf{0.07} \\
+                & pres.\,+\,exc. & \textbf{0.731} & 5.9 & \textbf{0.81} & 4.15 & \textbf{0.710} & 5.0 & 0.79 & 4.04 & \textbf{0.07} \\
+    \midrule
+    % RTF of Ming: not measured yet; the timing run of 29 December failed.
+    Ming        & native & 0.717 & \textbf{3.3} & \textbf{0.72} & \textbf{4.10} & 0.746 & \textbf{2.2} & \textbf{0.71} & \textbf{4.01} & \ph \\
+                & CFG $\times 2$ & 0.691 & 3.7 & 0.70 & 3.80 & 0.713 & 2.8 & 0.69 & 3.71 & \ph \\
+                & presence & 0.705 & \underline{3.4} & \textbf{0.72} & \underline{4.06} & 0.753 & \underline{2.6} & \textbf{0.71} & \underline{3.94} & \ph \\
+                & excitation & \textbf{0.743} & 3.5 & \textbf{0.72} & 4.05 & \textbf{0.799} & 2.7 & \textbf{0.71} & 3.89 & \ph \\
+                & pres.\,+\,exc. & \underline{0.742} & 3.5 & \textbf{0.72} & 4.00 & \underline{0.777} & 2.8 & \textbf{0.71} & 3.84 & \ph \\
+    \midrule
+    % RTF of VoxCPM2: measured, but a few clips stalled during the timing run; repeat before use.
+    VoxCPM2     & native & 0.310 & \underline{2.2} & \textbf{0.78} & \underline{4.33} & 0.355 & \textbf{1.8} & \textbf{0.77} & \underline{4.26} & 0.66 \\
+                & CFG $\times 2$ & 0.304 & \textbf{1.6} & 0.76 & \textbf{4.39} & 0.278 & \underline{2.2} & 0.75 & \textbf{4.35} & 0.98 \\
+                & presence & 0.364 & 2.7 & 0.77 & 4.22 & 0.415 & 2.7 & 0.76 & 4.17 & \underline{0.61} \\
+                & excitation & \underline{0.471} & 3.0 & \textbf{0.78} & 4.22 & \underline{0.486} & 2.6 & \textbf{0.77} & 4.16 & \textbf{0.51} \\
+                & pres.\,+\,exc. & \textbf{0.574} & 3.5 & 0.76 & 3.98 & \textbf{0.568} & 5.3 & 0.75 & 4.01 & 0.66 \\
     \bottomrule
   \end{tabular}
-  \caption{F1 per NVV category on NVV-SuperBench (mean over three seeds and three judge runs).}
-  \label{tab:per-cat}
-\end{table}
+  \caption{CFG scaling and further checkpoints. CFG $\times 2$ doubles the model's default CFG scale, a supplementary control where the model's CFG sees the text: of the models in Table~\ref{tab:main}, only VoxCPM2-NVV (the CFG of CosyVoice~2 acts in its flow-matching model, which does not take the text, and Chatterbox Turbo has none). Further checkpoints: OmniVoice \citep{zhu2026omnivoice}, a masked generative model; Ming-3.0-tts-0.5B; and the original VoxCPM2 before NVV fine-tuning, evaluated on laughter and sigh, the categories its tags cover. Native decoding and the three intervention configurations are run as in Table~\ref{tab:main}, except on OmniVoice, which uses six seeds on both sets with F1 from two judge runs; CFG rows: seed~0, three judge runs. WER in \%. Bold: best per model; underlined: second.}
+  \label{tab:supp}
+\end{table*}
 
 \begin{table}[h]
   \centering
@@ -121,15 +100,15 @@ On the test items, F1 stays within \ph{} of our setting for $\lambda \in \{1, 4\
   \label{tab:abl-cosy}
 \end{table}
 
-\textcolor{blue}{TODO: one paragraph each on Tables~\ref{tab:per-cat} and~\ref{tab:abl-cosy}: which categories gain; that on an autoregressive model the window must follow the read position, and that reversing either method's sign lowers F1, as the mechanism predicts.}
+\textcolor{blue}{TODO: one paragraph on Table~\ref{tab:supp}: whether raising the CFG scale does the same as the methods, and whether the methods carry over to further checkpoints; and one on Table~\ref{tab:abl-cosy}: that on an autoregressive model the window must follow the read position, and that reversing either method's sign lowers F1, as the mechanism predicts.}
 
 Running CosyVoice~2's pass on $\bar x$ (its second language-model stream) only at steps with $h^{(t)}_t = 1$, fed the tokens emitted since its last run as one chunk, gives the same clips up to float error (at most $4\cdot10^{-4}$ per sample on 48 items) and lowers the RTF on 64 items from 1.36 to 1.02 for presence guidance, against 0.82 without guidance in the same session. Table~\ref{tab:main} reports this faster version.
 
 \section{Subjective evaluation}
 \label{app:listen}
-\paragraph{Stimuli.} For OmniVoice and CosyVoice~2, we draw 20 NVV-SuperBench utterances per model at random within the categories listeners can judge reliably, with a fixed seed and regardless of outcome, spread as evenly as possible over the categories. Each is synthesized with the four configurations of Table~\ref{tab:listen}; these are the seed-0 clips scored in Table~\ref{tab:main}. We exclude the categories on which listeners in a pilot (3 listeners, not in the main test) did not agree, i.e.\ Fleiss' $\kappa < 0.4$ or more than 30\% of answers ``not sure'': hissing and clucking, \textcolor{blue}{TODO: and the outcome of the pilot (candidates: lip smack, breath against quick breath)}. Clips are loudness-matched (RMS $-23$\,dBFS, peak below 0.99), resampled to 24\,kHz, otherwise unedited, and given random names; the key to them is kept from the listeners.
+\paragraph{Stimuli.} For each of the three models, we draw 20 NVV-SuperBench utterances at random within the categories listeners can judge reliably, with a fixed seed and regardless of outcome, spread as evenly as possible over the categories. Each is synthesized with the four configurations of Table~\ref{tab:listen}; these are the seed-0 clips scored in Table~\ref{tab:main}. We exclude the categories on which listeners in a pilot (3 listeners, not in the main test) did not agree, i.e.\ Fleiss' $\kappa < 0.4$ or more than 30\% of answers ``not sure'': hissing and clucking, \textcolor{blue}{TODO: and the outcome of the pilot (candidates: lip smack, breath against quick breath)}. Clips are loudness-matched (RMS $-23$\,dBFS, peak below 0.99), resampled to 24\,kHz, otherwise unedited, and given random names; the key to them is kept from the listeners.
 
-\paragraph{Design.} The first test (tag accuracy) has 160 clips (2 models $\times$ 20 utterances $\times$ 4 configurations), split into four versions that form a Latin square: each version contains every utterance once and each configuration for a quarter of them, so that no listener hears a sentence twice and each clip is judged on its own rather than compared with another rendition. The second test (CMOS) has 120 pairs, each method against native decoding of the same utterance, split into three versions in the same way; native decoding is clip A in half of the pairs, at random. Each version of the first test is taken by five listeners, an odd number so that a clip's majority is never tied, and each version of the second by at least six. Every listener takes one version of each test, the first test before the second, with the order of clips randomized per listener. A session lasts about 15\,min for the first test and 20\,min for the second.
+\paragraph{Design.} The first test (tag accuracy) has 240 clips (3 models $\times$ 20 utterances $\times$ 4 configurations), split into four versions that form a Latin square: each version contains every utterance once and each configuration for a quarter of them, so that no listener hears a sentence twice and each clip is judged on its own rather than compared with another rendition. The second test (CMOS) has 180 pairs, each method against native decoding of the same utterance, split into three versions in the same way; native decoding is clip A in half of the pairs, at random. Each version of the first test is taken by five listeners, an odd number so that a clip's majority is never tied, and each version of the second by at least six. Every listener takes one version of each test, the first test before the second, with the order of clips randomized per listener. A session lasts about 25\,min for the first test and 30\,min for the second. \textcolor{blue}{TODO: with three models each version has 60 clips or pairs; split into more versions if the pilot finds the sessions too long.}
 
 \paragraph{Listeners.} Listeners are native or fluent English speakers who report normal hearing, use headphones in a quiet room, and are not involved in this work. \textcolor{blue}{TODO: recruitment (students or a paid panel), number of listeners, consent and payment.} They identify themselves only by an anonymous ID. Before the first test, a practice page plays one clear example of each category and one clip without an NVV, all from utterances outside the test, and shows the expected answer after each.
 
