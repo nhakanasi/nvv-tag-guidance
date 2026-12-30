@@ -18,40 +18,40 @@
     \multicolumn{11}{l}{\emph{Trained NVV systems, native decoding (laugh and sigh utterances only)}} \\
     Drama~3     & native & 0.776 & 1.5 & 0.71 & 4.39 & \ph & \ph & \ph & \ph & n/a \\
     \midrule
-    OmniVoice   & native & 0.691 & 5.6 & \underline{0.81} & \textbf{4.33} & 0.631 & 5.0 & \textbf{0.80} & \textbf{4.30} & 0.08 \\
-                & \quad CFG $\times 2$ & 0.670 & \textbf{5.4} & 0.80 & 4.24 & 0.574 & \textbf{4.9} & 0.78 & 4.22 & 0.09 \\
+    OmniVoice   & native & 0.691 & 5.6 & \underline{0.81} & \textbf{4.33} & 0.631 & 5.0 & \textbf{0.80} & \textbf{4.30} & \underline{0.32} \\ % old RTF: 0.08
+                & \quad CFG $\times 2$ & 0.670 & \textbf{5.4} & 0.80 & 4.24 & 0.574 & \textbf{4.9} & 0.78 & 4.22 & 0.33 \\ % old RTF: 0.09
                 & \quad best-of-2 & \textbf{0.759} & \textbf{5.4} & \textbf{0.82} & \textbf{4.33} & 0.699 & 5.0 & \textbf{0.80} & \textbf{4.30} & \ph \\
-                & presence & 0.722 & 5.7 & \underline{0.81} & 4.27 & \underline{0.709} & 5.0 & \textbf{0.80} & 4.21 & 0.08 \\
-                & excitation & 0.727 & 5.7 & \underline{0.81} & 4.24 & 0.701 & \textbf{4.9} & \textbf{0.80} & 4.15 & \textbf{0.07} \\
-                & pres.\,+\,exc. & \underline{0.731} & 5.9 & \underline{0.81} & 4.15 & \textbf{0.710} & 5.0 & 0.79 & 4.04 & \textbf{0.07} \\
+                & presence & 0.722 & 5.7 & \underline{0.81} & 4.27 & \underline{0.709} & 5.0 & \textbf{0.80} & 4.21 & 0.34 \\ % old RTF: 0.08
+                & excitation & 0.727 & 5.7 & \underline{0.81} & 4.24 & 0.701 & \textbf{4.9} & \textbf{0.80} & 4.15 & \textbf{0.31} \\ % old RTF: \textbf{0.07}
+                & pres.\,+\,exc. & \underline{0.731} & 5.9 & \underline{0.81} & 4.15 & \textbf{0.710} & 5.0 & 0.79 & 4.04 & 0.35 \\ % old RTF: \textbf{0.07}
     \midrule
-    CosyVoice~2 & native & 0.382 & \textbf{3.7} & \textbf{0.75} & \textbf{4.38} & 0.400 & 4.0 & \textbf{0.74} & \textbf{4.37} & \textbf{0.44} \\
+    CosyVoice~2 & native & 0.382 & \textbf{3.7} & \textbf{0.75} & \textbf{4.38} & 0.400 & 4.0 & \textbf{0.74} & \textbf{4.37} & \textbf{1.20} \\ % old RTF: \textbf{0.44}
                 & \quad best-of-2 & \underline{0.444} & 4.3 & \textbf{0.75} & \underline{4.36} & 0.464 & \underline{3.9} & \textbf{0.74} & \underline{4.35} & \ph \\
-                & presence & 0.424 & 5.5 & 0.74 & 4.31 & 0.435 & 5.0 & \textbf{0.74} & 4.31 & 0.69 \\
-                & excitation & 0.441 & \underline{3.9} & 0.74 & 4.31 & \underline{0.478} & \textbf{3.4} & \textbf{0.74} & 4.26 & \underline{0.45} \\
-                & pres.\,+\,exc. & \textbf{0.478} & 5.9 & 0.73 & 4.18 & \textbf{0.508} & 6.2 & 0.73 & 4.13 & 0.70 \\
+                & presence & 0.424 & 5.5 & 0.74 & 4.31 & 0.435 & 5.0 & \textbf{0.74} & 4.31 & 1.41 \\ % old RTF: 0.69
+                & excitation & 0.441 & \underline{3.9} & 0.74 & 4.31 & \underline{0.478} & \textbf{3.4} & \textbf{0.74} & 4.26 & \underline{1.22} \\ % old RTF: \underline{0.45}
+                & pres.\,+\,exc. & \textbf{0.478} & 5.9 & 0.73 & 4.18 & \textbf{0.508} & 6.2 & 0.73 & 4.13 & 1.43 \\ % old RTF: 0.70
     \midrule
-    Chatterbox  & native & 0.697 & \underline{2.5} & \textbf{0.71} & \textbf{4.04} & 0.707 & 2.6 & \textbf{0.70} & \textbf{4.06} & \ph \\
+    Chatterbox  & native & 0.697 & \underline{2.5} & \textbf{0.71} & \textbf{4.04} & 0.707 & 2.6 & \textbf{0.70} & \textbf{4.06} & \textbf{0.67} \\ % old RTF: \ph
                 & \quad best-of-2 & 0.786 & 2.7 & \underline{0.70} & \underline{4.01} & 0.792 & \underline{2.4} & \textbf{0.70} & \underline{4.04} & \ph \\
-                & presence & \underline{0.801} & \textbf{2.4} & \underline{0.70} & 3.75 & \underline{0.817} & \textbf{2.1} & \textbf{0.70} & 3.74 & \ph \\
-                & excitation & 0.750 & 2.6 & \underline{0.70} & 3.92 & 0.743 & 2.5 & \textbf{0.70} & 3.89 & \ph \\
-                & pres.\,+\,exc. & \textbf{0.809} & 2.9 & 0.69 & 3.47 & \textbf{0.823} & 2.6 & 0.69 & 3.45 & \ph \\
+                & presence & \underline{0.801} & \textbf{2.4} & \underline{0.70} & 3.75 & \underline{0.817} & \textbf{2.1} & \textbf{0.70} & 3.74 & 1.11 \\ % old RTF: \ph
+                & excitation & 0.750 & 2.6 & \underline{0.70} & 3.92 & 0.743 & 2.5 & \textbf{0.70} & 3.89 & \underline{0.69} \\ % old RTF: \ph
+                & pres.\,+\,exc. & \textbf{0.809} & 2.9 & 0.69 & 3.47 & \textbf{0.823} & 2.6 & 0.69 & 3.45 & 1.14 \\ % old RTF: \ph
     \midrule
     % RTF of Chatterbox and Ming: not measured yet; the timing run of 29 December failed.
-    Ming        & native & 0.717 & \underline{3.3} & \textbf{0.72} & \textbf{4.10} & 0.746 & \textbf{2.2} & \textbf{0.71} & \textbf{4.01} & \ph \\
-                & \quad CFG $\times 2$ & 0.691 & 3.7 & 0.70 & 3.80 & 0.713 & 2.8 & 0.69 & 3.71 & \ph \\
+    Ming        & native & 0.717 & \underline{3.3} & \textbf{0.72} & \textbf{4.10} & 0.746 & \textbf{2.2} & \textbf{0.71} & \textbf{4.01} & \textbf{2.55} \\ % old RTF: \ph
+                & \quad CFG $\times 2$ & 0.691 & 3.7 & 0.70 & 3.80 & 0.713 & 2.8 & 0.69 & 3.71 & \textbf{2.55} \\ % old RTF: \ph
                 & \quad best-of-2 & \textbf{0.749} & \textbf{3.1} & \textbf{0.72} & \textbf{4.10} & \underline{0.787} & \textbf{2.2} & \textbf{0.71} & \textbf{4.01} & \ph \\
-                & presence & 0.705 & 3.4 & \textbf{0.72} & 4.06 & 0.753 & 2.6 & \textbf{0.71} & 3.94 & \ph \\
-                & excitation & \underline{0.743} & 3.5 & \textbf{0.72} & 4.05 & \textbf{0.799} & 2.7 & \textbf{0.71} & 3.89 & \ph \\
-                & pres.\,+\,exc. & 0.742 & 3.5 & \textbf{0.72} & 4.00 & 0.777 & 2.8 & \textbf{0.71} & 3.84 & \ph \\
+                & presence & 0.705 & 3.4 & \textbf{0.72} & 4.06 & 0.753 & 2.6 & \textbf{0.71} & 3.94 & 3.02 \\ % old RTF: \ph
+                & excitation & \underline{0.743} & 3.5 & \textbf{0.72} & 4.05 & \textbf{0.799} & 2.7 & \textbf{0.71} & 3.89 & 2.57 \\ % old RTF: \ph
+                & pres.\,+\,exc. & 0.742 & 3.5 & \textbf{0.72} & 4.00 & 0.777 & 2.8 & \textbf{0.71} & 3.84 & 3.04 \\ % old RTF: \ph
     \midrule
     % RTF of both VoxCPM2 models: measured, but a few clips stalled during the timing run; repeat before use.
-    VoxCPM2     & native & 0.310 & 2.2 & \textbf{0.78} & \underline{4.33} & 0.355 & \textbf{1.8} & \textbf{0.77} & \underline{4.26} & 0.66 \\
-                & \quad CFG $\times 2$ & 0.304 & \textbf{1.6} & 0.76 & \textbf{4.39} & 0.278 & 2.2 & 0.75 & \textbf{4.35} & 0.98 \\
+    VoxCPM2     & native & 0.310 & 2.2 & \textbf{0.78} & \underline{4.33} & 0.355 & \textbf{1.8} & \textbf{0.77} & \underline{4.26} & \underline{2.28} \\ % old RTF: 0.66
+                & \quad CFG $\times 2$ & 0.304 & \textbf{1.6} & 0.76 & \textbf{4.39} & 0.278 & 2.2 & 0.75 & \textbf{4.35} & \textbf{2.27} \\ % old RTF: 0.98
                 & \quad best-of-2 & 0.380 & \underline{1.7} & \textbf{0.78} & 4.28 & 0.387 & \underline{1.9} & \textbf{0.77} & 4.24 & \ph \\
-                & presence & 0.364 & 2.7 & 0.77 & 4.22 & 0.415 & 2.7 & 0.76 & 4.17 & 0.61 \\
-                & excitation & \underline{0.471} & 3.0 & \textbf{0.78} & 4.22 & \underline{0.486} & 2.6 & \textbf{0.77} & 4.16 & 0.51 \\
-                & pres.\,+\,exc. & \textbf{0.574} & 3.5 & 0.76 & 3.98 & \textbf{0.568} & 5.3 & 0.75 & 4.01 & 0.66 \\
+                & presence & 0.364 & 2.7 & 0.77 & 4.22 & 0.415 & 2.7 & 0.76 & 4.17 & 2.98 \\ % old RTF: 0.61
+                & excitation & \underline{0.471} & 3.0 & \textbf{0.78} & 4.22 & \underline{0.486} & 2.6 & \textbf{0.77} & 4.16 & 2.29 \\ % old RTF: 0.51
+                & pres.\,+\,exc. & \textbf{0.574} & 3.5 & 0.76 & 3.98 & \textbf{0.568} & 5.3 & 0.75 & 4.01 & 3.00 \\ % old RTF: 0.66
     \midrule
     VoxCPM2-NVV & native & 0.620 & \textbf{2.8} & \textbf{0.68} & \textbf{4.08} & 0.585 & 2.8 & \textbf{0.67} & \textbf{4.09} & 0.42 \\
                 & \quad best-of-2 & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
