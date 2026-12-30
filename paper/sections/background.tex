@@ -3,16 +3,25 @@
 
 \subsection{Problem formulation}
 \label{sec:formulation}
-Given a text sequence \(x = (x_1, \ldots, x_L)\) containing an inline NVV tag, we consider the task of generating speech that realizes the requested vocalization at its intended temporal position while preserving the linguistic content and speaker characteristics of the utterance. Let \(\Ttag \subseteq \{1,\ldots,L\}\) denote the set of text token positions corresponding to the target NVV tag, and \(\bar{x}\) the corresponding text sequence with the tag removed.
+Given a text sequence \(x = (x_1, \ldots, x_L)\) containing an inline NVV tag, we consider the task of synthesizing speech that realizes the requested vocalization at its intended temporal position while preserving the linguistic content and speaker characteristics of the utterance. Let \(\Ttag \subseteq \{1,\ldots,L\}\) denote the set of text token positions corresponding to the target NVV tag, and \(\bar{x}\) the corresponding text sequence with the tag removed.
 
-We consider TTS models that generate a discrete speech token sequence \(y = (y_1,\ldots,y_N)\)\footnote{OmniVoice predicts several codebook tokens per frame and commits them separately. We index frames by \(i\) and suppress the codebook index: log-probabilities are per codebook, and everything we define on them applies to each codebook alike.} conditioned on the input text \(x\) and an optional speaker prompt. At decoding step \(t\), the model predicts a distribution over the speech token vocabulary \(\mathcal{V}\) for each undecided output position \(i \in \mathcal{O}_t\), with log-probabilities
+We consider autoregressive TTS models that generate a sequence of speech units \(y = (y_1,\ldots,y_N)\), conditioned on the input text \(x\), previously generated speech \(y_{<t}\), and an optional speaker prompt. Depending on the underlying speech representation, each unit \(y_t\) corresponds to either a discrete speech token or a continuous latent patch.
+
+\paragraph{Discrete speech generation.} At each autoregressive step \(t\), the model predicts a categorical distribution over a speech token vocabulary \(\mathcal{V}\). We denote the corresponding conditional log-probabilities by
 \begin{equation}
-c_i^{(t)}(v) = \log p_\theta\big(y_i = v \mid x, y^{(t)}\big), \qquad v \in \mathcal{V},
+c_t(v) = \log p_\theta\big(y_t = v \mid x, y_{<t}\big), \qquad v \in \mathcal{V},
 \label{eq:logprob}
 \end{equation}
-where \(y^{(t)}\) denotes the partially generated speech sequence at the beginning of step \(t\), and \(\theta\) denotes the model parameters. We write \(c_{\nt,i}^{(t)}\) for the log-probabilities computed in the same way on \(\bar{x}\). Both are computed on the same partially generated speech \(y^{(t)}\), so their difference reflects only the change in the textual conditioning. The model decodes from scores \(\ell_{0,i}^{(t)}\), which are \(c_i^{(t)}\) itself or, in models that apply classifier-free guidance (CFG; \citealp{ho2022cfg}), its guided form. Throughout, \(\theta\) is kept fixed; we change only how the model is decoded. We omit speaker conditioning from the notation for simplicity.
+where \(\theta\) denotes the model parameters. The next speech token is drawn with the model's native sampling procedure.
 
-In masked generative models such as OmniVoice \citep{zhu2026omnivoice}, the output length \(N\) is determined before decoding, and generation proceeds over a fixed number of steps \(S\) by iteratively unmasking speech tokens according to prediction confidence. In contrast, autoregressive models such as CosyVoice~2 \citep{du2024cosyvoice2} generate speech tokens sequentially, with \(\mathcal{O}_t = \{t\}\), \(y^{(t)} = y_{<t}\), and \(S = N\). In both paradigms, speech token predictions are conditioned on the text through attention from speech positions to text tokens, providing a common basis for investigating how NVV tags influence the decoding process.
+\paragraph{Continuous speech generation.} For models operating on continuous speech representations, each latent patch is generated through a local flow-matching process conditioned on the autoregressive model's hidden representations. At solver time \(\tau\), the model predicts a velocity field
+\begin{equation}
+u_{t,\tau} = u_\theta\big(z_\tau, \tau \mid x, y_{<t}\big),
+\label{eq:velocity}
+\end{equation}
+where \(z_\tau\) denotes the intermediate latent state. Integrating the velocity field from an initial noise sample produces the next speech patch \(y_t\).
+
+For both representations, we denote the conditional prediction by \(f_\theta(x, s_t)\), where \(s_t\) comprises the generated speech history and, for continuous generation, the current latent state and solver time. We evaluate the corresponding untagged prediction \(f_\theta(\bar{x}, s_t)\) under the same generation state to isolate the effect of tag conditioning. We write \(f_{0,t}\) for the prediction the model natively decodes from, which is \(f_\theta(x, s_t)\) itself or its form under the model's own guidance. In both cases, predictions are conditioned on the text through attention from speech positions to text tokens, which provides a second point of intervention. Throughout, model parameters remain fixed, and speaker conditioning is omitted from the notation for simplicity.
 
 \subsection{Influence of NVV tags on token predictions}
 \label{sec:tag-influence}
