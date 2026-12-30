@@ -33,11 +33,11 @@
                 & pres.\,+\,exc. & \textbf{0.737} & \underline{2.9} & 0.67 & 3.93 & \underline{0.659} & 2.9 & \underline{0.66} & 3.94 & 0.51 \\
     \bottomrule
   \end{tabular}
-  \caption{Objective results on the two English test sets. Chatterbox: Chatterbox Turbo; VoxCPM2-NVV: VoxCPM2 fine-tuned on NVV-tagged speech. Each model is scored on the categories its tags cover, so rows compare only within a model. Mean over three seeds on NVV-SuperBench (seed~0 on Track~2) and three judge runs. CFG scaling and further checkpoints are in Appendix~\ref{app:results}. WER in \%. Bold: best per model; underlined: second.}
+  \caption{Objective results on the two English test sets. Chatterbox: Chatterbox Turbo; VoxCPM2-NVV: VoxCPM2 fine-tuned on NVV-tagged speech. Each model is scored on the categories its tags cover, so rows compare only within a model. Mean over three seeds on NVV-SuperBench (seed~0 on Track~2) and three judge runs. WER in \%. Bold: best per model; underlined: second.}
   \label{tab:main}
 \end{table*}
 
-\textcolor{blue}{TODO: (1) Both methods against native decoding on every model and both test sets: F1 gains, their 95\% intervals and paired tests, and whether they hold on discrete and continuous models. (2) Cost and side effects: WER, SIM-o, UTMOS, RTF; what the combination adds. (3) Robustness: the gain on every seed. (4) In one sentence each, from Appendix~\ref{app:results}: whether raising the CFG scale does the same, and whether the methods carry over to further checkpoints.}
+\textcolor{blue}{TODO: (1) Both methods against native decoding on every model and both test sets: F1 gains, their 95\% intervals and paired tests, and whether they hold on discrete and continuous models. (2) Cost and side effects: WER, SIM-o, UTMOS, RTF; what the combination adds. (3) Robustness: the gain on every seed.}
 
 \subsection{Subjective evaluation}
 \label{sec:listen-res}
@@ -114,7 +114,7 @@
 
 \paragraph{Attention excitation.} \textcolor{blue}{TODO: Table~\ref{tab:ablation}: that the bias must target the tag (other words fix about as many utterances as they break); that it must start early (steps 9--32 keep the gain, 25--32 lose it).}
 
-\paragraph{Window and sensitivity.} \textcolor{blue}{TODO: Table~\ref{tab:ablation}: acting on every frame costs speaker similarity and changes more of the clip; the attention mask matches the duration window at extra cost. In one sentence each, from runs not tabulated: F1 stays within \ph{} of ours for $\lambda \in \{1, 4\}$, $b \in \{1, 4\}$ and $\delta \in \{0, 0.6\,\mathrm{s}\}$; on CosyVoice~2, a duration window in place of the read position gives F1 \ph{} against \ph, so the window must follow the model's own alignment, and reversing either method's sign lowers F1 below native decoding (Appendix~\ref{app:results}).}
+\paragraph{Window and sensitivity.} \textcolor{blue}{TODO: Table~\ref{tab:ablation}: acting on every frame costs speaker similarity and changes more of the clip; the attention mask matches the duration window at extra cost. In one sentence each, from runs not tabulated: F1 stays within \ph{} of ours for $\lambda \in \{1, 4\}$, $b \in \{1, 4\}$ and $\delta \in \{0, 0.6\,\mathrm{s}\}$; on CosyVoice~2, a duration window in place of the read position gives F1 \ph{} against \ph, so the window must follow the model's own alignment, and reversing either method's sign lowers F1 below native decoding.}
 
 \subsection{Where the gains come from}
 \label{sec:gains}

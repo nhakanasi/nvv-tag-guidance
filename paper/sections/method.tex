@@ -60,7 +60,7 @@ where \(p_\theta(v \mid \cdot)\) abbreviates \(p_\theta(y_i = v \mid \cdot)\) an
 
 In confidence-based masked decoding, this also counteracts the reduced confidence observed in Section~\ref{sec:tag-influence}. On OmniVoice, guidance raises the median confidence in the window at the first step from 0.059 to 0.098 (higher on 77 of 79 items), above the 0.086 outside the window, which may facilitate earlier commitment of the tokens associated with the vocalization (Figure~\ref{fig:frame}c,d). This is not mere sharpening: guidance changes the top token in a median 63\% of window entries, whereas temperature scaling preserves the ranking.
 
-Presence guidance requires one additional evaluation of the model on \(\bar{x}\) at active decoding steps, while its correction applies only within the window. Because both evaluations condition on the same partial speech, the \(\bar{x}\) branch can be implemented alongside the original one: as an additional batch element in masked generative decoding, or as a second cached stream fed the same speech tokens in autoregressive decoding (Appendix~\ref{app:results}).
+Presence guidance requires one additional evaluation of the model on \(\bar{x}\) at active decoding steps, while its correction applies only within the window. Because both evaluations condition on the same partial speech, the \(\bar{x}\) branch can be implemented alongside the original one: as an additional batch element in masked generative decoding, or as a second cached stream fed the same speech tokens in autoregressive decoding (Appendix~\ref{sec:impl-cosy}).
 
 \subsection{Attention excitation}
 \label{sec:excite}
@@ -131,7 +131,7 @@ For models employing classifier-free guidance, excitation modifies only the tagg
 Setting \(b = 0\) recovers presence guidance alone, while setting \(\lambda = 0\) recovers attention excitation alone. When both coefficients are zero, the procedure reduces to native decoding. The resulting scores are normalized and passed to the model's original token selection and commitment procedure. Algorithm~\ref{alg:decode} summarizes the unified decoding process.
 
 \begin{algorithm}[t]
-\caption{Unified decoding with localized NVV guidance. AR: autoregressive decoding only; CFG: models with classifier-free guidance only. Step superscripts are dropped inside the loop except on \(h\). The \(\bar x\) branch is evaluated on the same generation state; for caching in autoregressive decoding, see Appendix~\ref{app:results}.}
+\caption{Unified decoding with localized NVV guidance. AR: autoregressive decoding only; CFG: models with classifier-free guidance only. Step superscripts are dropped inside the loop except on \(h\). The \(\bar x\) branch is evaluated on the same generation state; for caching in autoregressive decoding, see Appendix~\ref{sec:impl-cosy}.}
 \label{alg:decode}
 \small
 \begin{algorithmic}[1]

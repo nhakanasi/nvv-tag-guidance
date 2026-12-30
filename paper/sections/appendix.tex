@@ -6,7 +6,7 @@
 
 \label{sec:impl-omni}\paragraph{Masked generative decoding (OmniVoice).} OmniVoice fills its multi-codebook speech tokens in \(S = 32\) steps, committing the most confident tokens first, and decodes from its native CFG with scale \(\gamma = 2\). The alignment \(A(j)\) of Eq.~\eqref{eq:align} uses its duration estimator \(D\) as the model ships it: an estimate \(e\) below 50 frames (2\,s) is raised to \(50\,(e/50)^{1/3}\), so a boundary within the first 2\,s of speech is placed later than its share of the text, by up to 20 frames. With \(\delta = 0.3\)\,s, the window is a median of 29 frames (1.2\,s; range 16--124) out of 167 over the 132 utterances. We set \(K = 8\), by which point 3\% of the target tokens are committed. Presence guidance evaluates \(\bar{x}\) as an additional element of the same batch, and excitation is applied as an additive attention mask on the conditional element only, leaving the unconditional element of CFG unchanged.
 
-\label{sec:impl-cosy}\paragraph{Autoregressive decoding (CosyVoice~2).} The language model of CosyVoice~2 emits one speech token per step with its native sampling procedure until an end-of-speech token, and a flow-matching model renders the tokens into speech. Its CFG is applied in the flow-matching model, which does not take the text as input, so the language model decodes from \(\ell_0 = c\) and presence guidance does not interact with a native CFG term. The read position \(r_t\) of Eq.~\eqref{eq:read-pos} uses the attention weights to the target text in the pass on \(x\), normalized over \(\mathcal J\), taken before any bias and averaged over the heads of layers 11 and 16 (0-based, of 24). In these layers \(r_t\) moves monotonically with \(t\) (Spearman \(\rho\) 0.98--1.00 on 27 development sentences, against 0.39 for the mean over all layers; they rank first of the 24 layers). With \(\delta = 1\) text token, the intervention is active for a median of 26\% of the steps. Presence guidance evaluates \(\bar{x}\) as a second decoding stream with its own key-value cache, fed the same speech tokens; it runs only at active steps, receiving the tokens emitted since its last evaluation as one chunk, which yields the same outputs up to floating-point error (Appendix~\ref{app:results}).
+\label{sec:impl-cosy}\paragraph{Autoregressive decoding (CosyVoice~2).} The language model of CosyVoice~2 emits one speech token per step with its native sampling procedure until an end-of-speech token, and a flow-matching model renders the tokens into speech. Its CFG is applied in the flow-matching model, which does not take the text as input, so the language model decodes from \(\ell_0 = c\) and presence guidance does not interact with a native CFG term. The read position \(r_t\) of Eq.~\eqref{eq:read-pos} uses the attention weights to the target text in the pass on \(x\), normalized over \(\mathcal J\), taken before any bias and averaged over the heads of layers 11 and 16 (0-based, of 24). In these layers \(r_t\) moves monotonically with \(t\) (Spearman \(\rho\) 0.98--1.00 on 27 development sentences, against 0.39 for the mean over all layers; they rank first of the 24 layers). With \(\delta = 1\) text token, the intervention is active for a median of 26\% of the steps. Presence guidance evaluates \(\bar{x}\) as a second decoding stream with its own key-value cache, fed the same speech tokens; it runs only at active steps, receiving the tokens emitted since its last evaluation as one chunk. This gives the same clips up to floating-point error (at most $4\cdot10^{-4}$ per sample on 48 items) and lowers the RTF on 64 items from 1.36 to 1.02 for presence guidance, against 0.82 without guidance in the same session. Table~\ref{tab:main} reports this faster version.
 
 \label{sec:impl-voxcpm}\paragraph{Autoregressive continuous decoding (VoxCPM2).} VoxCPM2 generates speech autoregressively in patches of continuous latents, each produced by a local diffusion model conditioned on the language model's output, with CFG in the diffusion model. As its outputs are continuous, presence guidance applies the contrast of Eq.~\eqref{eq:presence} to the diffusion model's velocity prediction, conditioned on the passes on \(x\) and \(\bar{x}\), rather than to log-probabilities. Excitation biases the language model's attention to the tag's text tokens, and the read position is computed from that attention, as for CosyVoice~2. \textcolor{blue}{TODO: verify from the VoxCPM2 code (patch length, CFG scale, where the text enters); generalize the notation of Section~\ref{sec:method} to a log-probability or a velocity; the schedule at the patch level.} The read position averages five attention heads (layer.head, 0-based: 15.12, 18.1, 18.4, 18.10 and 23.3), chosen on 10 development sentences on the original model by how closely their attention peak follows time (Spearman \(\rho\) of the averaged heads: 0.977 on average, 0.937 at worst). They still follow the text on VoxCPM2-NVV (0.953 and 0.901), so both models use them, with \(\delta = 1\) text token.
 
@@ -24,85 +24,6 @@
 \label{app:dev}We fixed $\lambda = 2$, $b = 2$, $K = 8$ and $\delta = 0.3$\,s before synthesizing any benchmark item, in an earlier Vietnamese pilot with fine-tuned OmniVoice checkpoints, and ran no other $\lambda$ or $b$ on the test items. To check these values we use a dev set that shares no item with the test: benchmark sentences for nearby sounds that no model has a tag for (such as chuckle or exhale), marked with the closest covered tag (250 items on OmniVoice, 175 on CosyVoice~2). It is scored without the verifier, by a sound-event detector \citep{hai2025flexsed} inside the window, WER and SIM-o. Presence guidance barely changes across $\lambda \in \{1, 2, 4\}$. Excitation finds more sounds as $b$ grows, but $b = 4$ costs speaker similarity on both models. Detection stops improving beyond $K = 8$, and $\delta$ matches the median gap (0.28\,s) between the duration rule's word boundaries and forced-aligned ones. In every case the dev set picks the value we had already used.
 
 On the test items, F1 stays within \ph{} of our setting for $\lambda \in \{1, 4\}$, $b \in \{1, 4\}$ and $\delta \in \{0, 0.6\,\mathrm{s}\}$ on OmniVoice. \textcolor{blue}{TODO: fill from the sweeps.}
-
-\section{Additional results}
-\label{app:results}
-\begin{table*}[t]
-  \centering
-  \small
-  \setlength{\tabcolsep}{3.6pt}
-  \begin{tabular}{ll cccc cccc c}
-    \toprule
-    & & \multicolumn{4}{c}{NVV-SuperBench} & \multicolumn{4}{c}{NVVSpeech Track~2} & \\
-    \cmidrule(lr){3-6} \cmidrule(lr){7-10}
-    Model & Setting & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & UTMOS $\uparrow$ & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & UTMOS $\uparrow$ & RTF $\downarrow$ \\
-    \midrule
-    \multicolumn{11}{l}{\emph{CFG scaling on the models of Table~\ref{tab:main}}} \\
-    VoxCPM2-NVV & native & 0.620 & 2.8 & 0.68 & 4.08 & 0.585 & 2.8 & 0.67 & 4.09 & 0.42 \\
-                & CFG $\times 2$ & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph & \ph \\
-    \midrule
-    \multicolumn{11}{l}{\emph{Further checkpoints}} \\
-    OmniVoice   & native & 0.691 & \underline{5.6} & \textbf{0.81} & \textbf{4.33} & 0.631 & 5.0 & \textbf{0.80} & \textbf{4.30} & 0.08 \\
-                & CFG $\times 2$ & 0.670 & \textbf{5.4} & 0.80 & 4.24 & 0.574 & \textbf{4.9} & 0.78 & \underline{4.22} & 0.09 \\
-                & presence & 0.722 & 5.7 & \textbf{0.81} & \underline{4.27} & \underline{0.709} & 5.0 & \textbf{0.80} & 4.21 & 0.08 \\
-                & excitation & \underline{0.727} & 5.7 & \textbf{0.81} & 4.24 & 0.701 & \textbf{4.9} & \textbf{0.80} & 4.15 & \textbf{0.07} \\
-                & pres.\,+\,exc. & \textbf{0.731} & 5.9 & \textbf{0.81} & 4.15 & \textbf{0.710} & 5.0 & 0.79 & 4.04 & \textbf{0.07} \\
-    \midrule
-    % RTF of Ming: not measured yet; the timing run of 29 December failed.
-    Ming        & native & 0.717 & \textbf{3.3} & \textbf{0.72} & \textbf{4.10} & 0.746 & \textbf{2.2} & \textbf{0.71} & \textbf{4.01} & \ph \\
-                & CFG $\times 2$ & 0.691 & 3.7 & 0.70 & 3.80 & 0.713 & 2.8 & 0.69 & 3.71 & \ph \\
-                & presence & 0.705 & \underline{3.4} & \textbf{0.72} & \underline{4.06} & 0.753 & \underline{2.6} & \textbf{0.71} & \underline{3.94} & \ph \\
-                & excitation & \textbf{0.743} & 3.5 & \textbf{0.72} & 4.05 & \textbf{0.799} & 2.7 & \textbf{0.71} & 3.89 & \ph \\
-                & pres.\,+\,exc. & \underline{0.742} & 3.5 & \textbf{0.72} & 4.00 & \underline{0.777} & 2.8 & \textbf{0.71} & 3.84 & \ph \\
-    \midrule
-    % RTF of VoxCPM2: measured, but a few clips stalled during the timing run; repeat before use.
-    VoxCPM2     & native & 0.310 & \underline{2.2} & \textbf{0.78} & \underline{4.33} & 0.355 & \textbf{1.8} & \textbf{0.77} & \underline{4.26} & 0.66 \\
-                & CFG $\times 2$ & 0.304 & \textbf{1.6} & 0.76 & \textbf{4.39} & 0.278 & \underline{2.2} & 0.75 & \textbf{4.35} & 0.98 \\
-                & presence & 0.364 & 2.7 & 0.77 & 4.22 & 0.415 & 2.7 & 0.76 & 4.17 & \underline{0.61} \\
-                & excitation & \underline{0.471} & 3.0 & \textbf{0.78} & 4.22 & \underline{0.486} & 2.6 & \textbf{0.77} & 4.16 & \textbf{0.51} \\
-                & pres.\,+\,exc. & \textbf{0.574} & 3.5 & 0.76 & 3.98 & \textbf{0.568} & 5.3 & 0.75 & 4.01 & 0.66 \\
-    \bottomrule
-  \end{tabular}
-  \caption{CFG scaling and further checkpoints. CFG $\times 2$ doubles the model's default CFG scale, a supplementary control where the model's CFG sees the text: of the models in Table~\ref{tab:main}, only VoxCPM2-NVV (the CFG of CosyVoice~2 acts in its flow-matching model, which does not take the text, and Chatterbox Turbo has none). Further checkpoints: OmniVoice \citep{zhu2026omnivoice}, a masked generative model; Ming-3.0-tts-0.5B; and the original VoxCPM2 before NVV fine-tuning, evaluated on laughter and sigh, the categories its tags cover. Native decoding and the three intervention configurations are run as in Table~\ref{tab:main}, except on OmniVoice, which uses six seeds on both sets with F1 from two judge runs; CFG rows: seed~0, three judge runs. WER in \%. Bold: best per model; underlined: second.}
-  \label{tab:supp}
-\end{table*}
-
-\begin{table}[h]
-  \centering
-  \small
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{lccc}
-    \toprule
-    Variant & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ \\
-    \midrule
-    native & \ph & \ph & \ph \\
-    \addlinespace
-    \multicolumn{4}{l}{\emph{Window (both methods)}} \\
-    \quad ours (layers 11, 16; $\delta = 1$) & \ph & \ph & \ph \\
-    \quad read position from all layers & \ph & \ph & \ph \\
-    \quad duration window & \ph & \ph & \ph \\
-    \quad $\delta = 0$ & \ph & \ph & \ph \\
-    \quad $\delta = 2$ & \ph & \ph & \ph \\
-    \quad global & \ph & \ph & \ph \\
-    \addlinespace
-    \multicolumn{4}{l}{\emph{Presence guidance}} \\
-    \quad ours ($\lambda = 2$) & \ph & \ph & \ph \\
-    \quad $\bar x$: similar tag & \ph & \ph & \ph \\
-    \quad $\lambda = -2$ & \ph & \ph & \ph \\
-    \addlinespace
-    \multicolumn{4}{l}{\emph{Attention excitation}} \\
-    \quad ours ($b = 2$) & \ph & \ph & \ph \\
-    \quad previous word & \ph & \ph & \ph \\
-    \quad $b = -2$ & \ph & \ph & \ph \\
-    \bottomrule
-  \end{tabular}
-  \caption{Ablations on CosyVoice~2 (NVV-SuperBench, seed~0, one judge run). Read position from all layers: the mean over the 24 layers instead of layers 11 and 16; duration window: OmniVoice's duration rule driven by the prompt's speaking rate instead of the read position; $\delta$ in text tokens. Previous word: the bias on the tokens of the word before the tag. $\lambda = -2$ and $b = -2$ reverse the sign of each method, which should lower F1 below native decoding. WER in \%.}
-  \label{tab:abl-cosy}
-\end{table}
-
-\textcolor{blue}{TODO: one paragraph on Table~\ref{tab:supp}: whether raising the CFG scale does the same as the methods, and whether the methods carry over to further checkpoints; and one on Table~\ref{tab:abl-cosy}: that on an autoregressive model the window must follow the read position, and that reversing either method's sign lowers F1, as the mechanism predicts.}
-
-Running CosyVoice~2's pass on $\bar x$ (its second language-model stream) only at steps with $h^{(t)}_t = 1$, fed the tokens emitted since its last run as one chunk, gives the same clips up to float error (at most $4\cdot10^{-4}$ per sample on 48 items) and lowers the RTF on 64 items from 1.36 to 1.02 for presence guidance, against 0.82 without guidance in the same session. Table~\ref{tab:main} reports this faster version.
 
 \section{Subjective evaluation}
 \label{app:listen}

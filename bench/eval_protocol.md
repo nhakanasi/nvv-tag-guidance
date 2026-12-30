@@ -14,11 +14,9 @@ wherever they disagree). Items marked **[decide]** need a decision; items marked
 > - **Table 2:** subjective evaluation on all three models: 240 tag-accuracy clips in 4 versions, 180 CMOS pairs in 3
 >   versions. Section 4 below stays the protocol, scaled from two models to three.
 > - **Table 3:** ablations; design and models under discussion. **Launch no new ablations.**
-> - **Appendix:**
->   - CFG scaling, as a supplementary control where the model's CFG sees the text (of the primary models, only
->     VoxCPM2-NVV);
->   - additional checkpoints (OmniVoice, Ming, VoxCPM2);
->   - sensitivity analyses, per-category results, detailed evaluation protocols.
+> - **Appendix:** no additional-results section (decided 2026-12-30). CFG scaling and the further checkpoints
+>   (OmniVoice, Ming, VoxCPM2) are not presented; their numbers are kept internally. Sensitivity and evaluation
+>   protocols stay.
 > - **Removed from the manuscript and the experimental scope, appendix included:**
 >   - best-of-N, every N, including best-of-2;
 >   - Fish Audio Drama 3 and CosyVoice 3.
