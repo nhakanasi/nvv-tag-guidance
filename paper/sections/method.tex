@@ -69,21 +69,21 @@ where \(u_{0,t,\tau}\) denotes the native velocity prediction, incorporating CFG
 
 \subsection{Attention excitation}
 \label{sec:excite}
-The divergence in attention trajectories observed in masked generative decoding (Section~\ref{sec:attn-dynamics}) motivates reinforcing attention to NVV tags during generation. In autoregressive decoding, the same intervention can strengthen the influence of the target tag as generation progresses through its surrounding region. Building on prior work in attention steering \citep{zhang2024pasta}, we adopt the additive attention bias of InstABoost \citep{guardieiro2025instaboost} and draw inspiration from the early intervention strategy of Attend-and-Excite \citep{chefer2023attend}. We adapt these techniques to NVV realization through the localization and scheduling mechanism introduced in Section~\ref{sec:window}.
+While presence guidance reinforces NVV conditioning at the prediction level, attention excitation directly modulates the allocation of attention to the target tag within the autoregressive backbone. Since the tag influences speech generation through attention, reinforcing this pathway offers a complementary point of intervention. Building on prior work in attention steering \citep{zhang2024pasta}, we adopt the additive attention bias of InstABoost \citep{guardieiro2025instaboost} and restrict its application to the target region through the localization mechanism introduced in Section~\ref{sec:window}.
 
-Let \(s_{ij}^{(t)}\) denote the pre-softmax attention score from speech position \(i\) to text position \(j\) at decoding step \(t\), suppressing layer and head indices for clarity. We modify the attention scores as follows:
+Let \(\phi_{tj}\) denote the pre-softmax attention score from the speech query at autoregressive step \(t\) to position \(j\), suppressing layer and head indices for clarity. We modify the attention scores as follows:
 \begin{equation}
-\tilde{s}_{ij}^{(t)} = s_{ij}^{(t)} + b\, h_i^{(t)}\, \ind[\, j \in \Ttag \,],
+\tilde{\phi}_{tj} = \phi_{tj} + b\, h_t^{\mathrm{AE}}\, \ind[\, j \in \Ttag \,],
 \label{eq:excite}
 \end{equation}
-where \(b \geq 0\) controls the excitation strength. For an active intervention (\(h_i^{(t)} = 1\)), let \(\alpha_i\) denote the total attention mass allocated to the target tag tokens within an individual attention head, normalized over all accessible key positions. Following softmax normalization, the resulting attention mass becomes
+where \(b \geq 0\) controls the excitation strength. For an active intervention (\(h_t^{\mathrm{AE}} = 1\)), let \(\alpha_t\) denote the total attention mass allocated to the target tag tokens within an individual attention head, normalized over all accessible key positions. Following softmax normalization, the resulting attention mass becomes
 \begin{equation}
-\tilde{\alpha}_i = \frac{\alpha_i e^b}{1 - \alpha_i + \alpha_i e^b}.
+\tilde{\alpha}_t = \frac{\alpha_t e^b}{1 - \alpha_t + \alpha_t e^b}.
 \label{eq:excite-mass}
 \end{equation}
 Consequently, attention excitation multiplies the odds of attending to the target tag by \(e^b\) while preserving the relative attention weights within the tag and non-tag groups.
 
-We apply the bias across all transformer layers and attention heads, exclusively within the tagged conditional branch. When localization relies on attention, the read position \(r_t\) is estimated from attention weights computed before applying the bias, preventing the intervention from directly influencing its own alignment estimate. Excitation can be implemented as an additive attention mask and requires neither gradient-based optimization nor additional forward passes.
+We apply excitation across all layers and attention heads of the autoregressive language model encoding the input text, exclusively within the tagged branch. The read position \(r_t\) is estimated from the pre-bias attention scores within each selected alignment head, avoiding direct distortion of its attention distribution by the additive bias. Attention excitation can be implemented through an additive attention mask and requires neither gradient-based optimization nor additional forward passes; Table~\ref{tab:main} reports the resulting real-time factors.
 
 \subsection{Contrastive interpretation of attention excitation}
 \label{sec:relation}

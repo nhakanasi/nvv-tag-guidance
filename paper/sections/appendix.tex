@@ -18,6 +18,8 @@
 
 \paragraph{Solver initialization in VoxCPM2-NVV.} The native solver sets the velocity to zero at the first of its 10 steps, without evaluating the model. Presence guidance leaves this step unchanged and applies to the remaining nine.
 
+\paragraph{Scope of attention excitation.} The bias applies to every layer and head of the Qwen2 language model in CosyVoice~2, of the GPT-2 model in Chatterbox Turbo, and of the first language model (\texttt{base\_lm}) in VoxCPM2-NVV. The second language model of VoxCPM2-NVV (\texttt{residual\_lm}), which receives the text through the outputs of the first, and its flow-matching decoder are not biased directly. Localization restricts the direct application of the bias to the window, while its effects may propagate to subsequent generation steps through cached representations and the generated speech history.
+
 \paragraph{Effect of excitation on the read position.} Although alignment is estimated from pre-bias attention scores within each selected layer, excitation may indirectly influence subsequent alignment estimates through preceding layers and cached representations.
 
 \section{Evaluation details}
