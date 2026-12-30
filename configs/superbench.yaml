@@ -7,10 +7,14 @@ settings:
   t3: [0, 3, 0]
   e2: [0, 0, 2]
   p2t3e2: [2, 3, 2]
+  p2e2: [2, 0, 2]     # presence + excitation, the unified rule with no similar-tag term
   p1: [1, 0, 0]       # p1, p4, e1, e4: sensitivity to lambda and b, chosen on the dev set (bench/make_dev.py)
   p4: [4, 0, 0]
   e1: [0, 0, 1]
   e4: [0, 0, 4]
+  p2_sim: [0, 2, 0]   # ablation: the similar tag (confuser) as the counterfactual text, at presence's weight
+  pn2: [-2, 0, 0]     # ablation: presence guidance with its sign flipped
+  en2: [0, 0, -2]     # ablation: excitation with its sign flipped
 
 seed: 0
 
@@ -62,23 +66,34 @@ cosyvoice:
 # VoxCPM2 (openbmb/VoxCPM2): the tags its cookbook recommends that match a benchmark type.
 voxcpm:
   checkpoint: openbmb/VoxCPM2
+  # Attention heads of the text-semantic LM (layer.head) whose peak follows the reading of the text: the five with the
+  # best worst-case rank correlation with time on 10 en_dev clips; averaged, 0.977 (0.937 at worst).
+  heads: ["15.12", "23.3", "18.4", "18.10", "18.1"]
+  dilate: 1           # text tokens added on each side of the tag's window
   tags:
     laugh: "[laughing]"
     sigh: "[sigh]"
-# VoxCPM2 fine-tuned on NVV-tagged speech (the NVVSpeech Challenge 2026 Track-2 baseline); its tags as listed for
-# TCG-VoxCPM2, which is fine-tuned from it.
-voxcpmnv:
+# VoxCPM2-NVV: VoxCPM2 fine-tuned on NVV-tagged speech (the NVVSpeech Challenge 2026 Track-2 baseline), with the tag
+# tokens it was trained on. English names such as [laugh] are not in its vocabulary and give a wrong, much lower F1; clips
+# named voxcpmnv_* were made that way, so do not use them.
+voxcpmft:
   checkpoint: NVVSpeech-Challenge/NVVSpeech-Challenge-Track2-Baseline
   tags:
-    breath: "[breath]"
-    laugh: "[laugh]"
-    cough: "[cough]"
-    hiss: "[hiss]"
-    sigh: "[sigh]"
-    lipsmack: "[lipsmack]"
+    breath: "[呼吸]"
+    laugh: "[笑声]"
+    cough: "[咳嗽]"
+    hiss: "[嘶声]"
+    sigh: "[叹气]"
+    lipsmack: "[咂嘴]"
 # Dia-1.6B (nari-labs/Dia-1.6B-0626): the tags of its README list that match a benchmark type.
 dia:
   checkpoint: nari-labs/Dia-1.6B-0626
+  # Cross-attention heads (layer.head) whose peak follows the reading of the text: rank correlation with time 0.996 on
+  # average, 0.988 at worst, on 9 en_dev clips; averaged over heads, no layer follows it.
+  heads: ["5.3", "6.11"]
+  dilate: 1           # text bytes added on each side of the tag's window
+  # The dev set (bench/make_dev.py) is built from these types, so they stay out of the reported results.
+  report_exclude: [clears_throat, gasp, groan, inhale, exhale, chuckle]
   tags:
     laugh: "(laughs)"
     clears_throat: "(clears throat)"
@@ -93,6 +108,48 @@ dia:
     humming: "(humming)"
     sneeze: "(sneezes)"
     chuckle: "(chuckle)"
+# CosyVoice 3 (FunAudioLLM/Fun-CosyVoice3-0.5B-2512), native only: the event tags of its tokenizer, as CosyVoice 2.
+cosyvoice3:
+  checkpoint: FunAudioLLM/Fun-CosyVoice3-0.5B-2512
+  tags:
+    breath: "[breath]"
+    laugh: "[laughter]"
+    cough: "[cough]"
+    clucking: "[clucking]"
+    quick_breath: "[quick_breath]"
+    hiss: "[hissing]"
+    sigh: "[sigh]"
+    lipsmack: "[lipsmack]"
+# Chatterbox Turbo (ResembleAI/chatterbox-turbo): the event tags of its vocabulary that match a benchmark type
+# ([crying], [whispering] and the like are listed there as styles). bench/run_tagged.py; heads chosen on en_dev.
+chatterbox:
+  checkpoint: ResembleAI/chatterbox-turbo
+  dilate: 1
+  # As for the other models: rank correlation with time 0.997 on average, 0.988 at worst, on 12 en_dev clips.
+  heads: ["5.14", "4.6", "8.4", "5.12", "13.1"]
+  report_exclude: [clears_throat, gasp, groan, chuckle]  # the dev set's source types, as for Dia
+  tags:
+    laugh: "[laugh]"
+    cough: "[cough]"
+    sigh: "[sigh]"
+    sniff: "[sniff]"
+    clears_throat: "[clear throat]"
+    gasp: "[gasp]"
+    groan: "[groan]"
+    chuckle: "[chuckle]"
+# Ming-3.0-tts-0.5B (inclusionAI): the tags of its cookbook that match a benchmark type.
+ming:
+  checkpoint: inclusionAI/Ming-3.0-tts-0.5B
+  dilate: 1
+  heads: ["10.13", "12.5", "4.9", "12.4", "10.12"]  # 0.992 on average, 0.984 at worst, on 12 en_dev clips
+  tags:
+    breath: "[Breathing]"
+    cough: "[Cough]"
+    sigh: "[Sigh]"
+    laugh: "[Laughter]"
+    ah: "[Surprise-ah]"
+    oh: "[Surprise-oh]"
+    hmm: "[Dissatisfaction-hnn]"
 # Fish Audio Drama 3 (fishaudio/drama-3): free-form bracketed directions, so every type, in plain words.
 drama:
   checkpoint: fishaudio/drama-3

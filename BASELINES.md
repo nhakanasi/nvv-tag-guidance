@@ -41,7 +41,7 @@ timings and the summary table (step 6).
 | Row (`--model`) | Checkpoint | Types: native tag | Items |
 |---|---|---|---|
 | `voxcpm` | `openbmb/VoxCPM2` | laugh `[laughing]`, sigh `[sigh]` | 100 |
-| `voxcpmnv` | `NVVSpeech-Challenge/NVVSpeech-Challenge-Track2-Baseline` | breath `[breath]`, laugh `[laugh]`, cough `[cough]`, hiss `[hiss]`, sigh `[sigh]`, lipsmack `[lipsmack]` | 300 |
+| `voxcpmft` | `NVVSpeech-Challenge/NVVSpeech-Challenge-Track2-Baseline` | breath `[呼吸]`, laugh `[笑声]`, cough `[咳嗽]`, hiss `[嘶声]`, sigh `[叹气]`, lipsmack `[咂嘴]` | 300 |
 | `dia` | `nari-labs/Dia-1.6B-0626` | laugh `(laughs)`, chuckle `(chuckle)`, sigh `(sighs)`, gasp `(gasps)`, cough `(coughs)`, clears_throat `(clears throat)`, groan `(groans)`, sniff `(sniffs)`, sneeze `(sneezes)`, inhale `(inhales)`, exhale `(exhales)`, burps `(burps)`, humming `(humming)` | 650 |
 | `drama` | `fishaudio/drama-3` | breath `[breath]`, laugh `[laughs]`, cough `[cough]`, clucking `[tongue click]`, quick_breath `[quick breath]`, hiss `[hiss]`, sigh `[sighs]`, lipsmack `[lip smack]` | 400 |
 
@@ -98,7 +98,7 @@ should match the reference, the sound should be at the tag, and the tag should n
 **a. VoxCPM2** (`.venv-voxcpm`). About 8 s per clip on an RTX 5070 Ti.
 
     python -m bench.run_baseline --model voxcpm   --out out_baselines
-    python -m bench.run_baseline --model voxcpmnv --out out_baselines
+    python -m bench.run_baseline --model voxcpmft --out out_baselines
 
 VoxCPM2 gets the reference clip and its transcript as a continuation prompt, and the same clip as its timbre
 reference.
@@ -134,7 +134,7 @@ Put the key in `.env`:
 
 Run one judge pass per model:
 
-    python -m bench.score --out out_baselines --systems voxcpm_base voxcpmnv_base dia_base drama_base --runs 1
+    python -m bench.score --out out_baselines --systems voxcpm_base voxcpmft_base dia_base drama_base --runs 1
 
 This runs the benchmark's own verifier (`predict_nvc.py`, unchanged) with Qwen3.8-Omni-Flash instead of Gemini.
 For each clip it gets the audio, the text and the target type. It reports whether the NVV is present, the word it
@@ -144,7 +144,7 @@ is heard before, and any NVVs heard that were not asked for. Verdicts go to
 **WER and SIM-o** (`.venv-quality`). Run once per model; one call handles one model only.
 
     python -m bench.quality --out out_baselines --systems voxcpm_base
-    python -m bench.quality --out out_baselines --systems voxcpmnv_base
+    python -m bench.quality --out out_baselines --systems voxcpmft_base
     python -m bench.quality --out out_baselines --systems dia_base
     python -m bench.quality --out out_baselines --systems drama_base
 

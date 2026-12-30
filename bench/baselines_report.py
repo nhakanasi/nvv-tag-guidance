@@ -4,7 +4,7 @@ Per row: items, F1 of one judge run (run 1), hits in that run, WER, SIM-o and RT
 gives the formulas). The CosyVoice 2 rows (unguided, presence, excitation) are recomputed on the baseline's items,
 also from judge run 1, so each baseline compares only with the CosyVoice 2 rows under it.
 
-    python -m bench.baselines_report --root <Para>/eval/superbench [--models voxcpm voxcpmnv dia drama]
+    python -m bench.baselines_report --root <Para>/eval/superbench [--models voxcpm voxcpmft dia drama]
 """
 import argparse
 import json
@@ -39,7 +39,7 @@ def row(out, system, ids, gt, judge):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", type=Path, required=True, help="folder holding out/ and out_baselines/")
-    ap.add_argument("--models", nargs="+", default=["voxcpm", "voxcpmnv", "dia", "drama"])
+    ap.add_argument("--models", nargs="+", default=["voxcpm", "voxcpmft", "dia", "drama"])
     args = ap.parse_args()
 
     judge = sb.CONFIG["judge"]["model"]

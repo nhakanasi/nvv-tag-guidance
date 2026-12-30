@@ -35,6 +35,23 @@ CONTROLS = {"e2_prev": ((0, 0, 2), "prev", 0, None), "e2_first": ((0, 0, 2), "fi
 WORD = re.compile(r"\w[\w']*")
 
 
+def word_positions(guide, task, text, cond_len, which):
+    """(positions in the conditional input, word) of a placebo word of the target: "prev", the word before the tag
+    (after it when the tag opens the sentence), or "first", the sentence's first word (not one inside the tag)."""
+    from omnivoice.models.omnivoice import _combine_text
+
+    prefix = "<|text_start|>"
+    wrapped = f"{prefix}{_combine_text(ref_text=task.ref_texts[0], text=text)}<|text_end|>"
+    start = len(prefix) + len(_combine_text(text=task.ref_texts[0])) + 1  # first character of the target
+    tag = list(guide.tags.span.finditer(wrapped))[-1]
+    before = list(WORD.finditer(wrapped, start, tag.start()))
+    word = before[-1 if which == "prev" else 0] if before else WORD.search(wrapped, tag.end())
+    enc = guide.model.text_tokenizer(wrapped, return_offsets_mapping=True)
+    style_len = cond_len - len(enc.input_ids) - task.ref_audio_tokens[0].size(-1) - task.target_lens[0]
+    return [style_len + i for i, (a, b) in enumerate(enc.offset_mapping)
+            if b > a and a < word.end() and b > word.start()], word.group(0)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
@@ -45,7 +62,6 @@ def main():
 
     import soundfile as sf
     import torch
-    from omnivoice.models.omnivoice import _combine_text
 
     items = sb.items("omnivoice", per_type=args.per_type)
     model, guide = run_omnivoice.load(args)
@@ -57,20 +73,8 @@ def main():
         """The excitation keys: the tag's tokens, or for a placebo the tokens of another word of the target."""
         if state["placebo"] is None:
             return tag_positions(task, text, cond_len, grouped)
-        prefix = "<|text_start|>"
-        wrapped = f"{prefix}{_combine_text(ref_text=task.ref_texts[0], text=text)}<|text_end|>"
-        start = len(prefix) + len(_combine_text(text=task.ref_texts[0])) + 1  # first character of the target
-        tag = list(guide.tags.span.finditer(wrapped))[-1]
-        before = list(WORD.finditer(wrapped, start, tag.start()))
-        if state["placebo"] == "prev":  # the word before the tag, or after it when the tag opens the sentence
-            word = before[-1] if before else WORD.search(wrapped, tag.end())
-        else:  # the sentence's first word (not one inside the tag)
-            word = before[0] if before else WORD.search(wrapped, tag.end())
-        enc = model.text_tokenizer(wrapped, return_offsets_mapping=True)
-        style_len = cond_len - len(enc.input_ids) - task.ref_audio_tokens[0].size(-1) - task.target_lens[0]
-        group = [style_len + i for i, (a, b) in enumerate(enc.offset_mapping)
-                 if b > a and a < word.end() and b > word.start()]
-        state["words"].append(word.group(0))
+        group, word = word_positions(guide, task, text, cond_len, state["placebo"])
+        state["words"].append(word)
         return [group] if grouped else group
 
     guide.tag_token_positions = placebo_positions

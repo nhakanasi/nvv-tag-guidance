@@ -60,9 +60,15 @@ def main():
     ap.add_argument("--seed", type=int, default=sb.CONFIG["seed"])
     ap.add_argument("--lang", default="en", choices=sb.LANGS, help="item set (not en: --out separately)")
     ap.add_argument("--suffix", default="", help="appended to system names, e.g. _k4 for a run with --steps 4")
+    ap.add_argument("--reported", action="store_true", help="skip the types left out of the reported results")
+    ap.add_argument("--guidance_scale", type=float, default=None,
+                    help="OmniVoice's own CFG scale (default: the model's, 2); give --suffix with it, e.g. _cfg4")
     ap.add_argument("--max_vram_gb", type=float, default=0, help="cap this process's GPU memory (0: no cap)")
     add_args(ap)
     args = ap.parse_args()
+    if args.guidance_scale is not None and not args.suffix:
+        ap.error("--guidance_scale needs --suffix, or the clips would pass for the default scale's")
+    gen = {} if args.guidance_scale is None else {"guidance_scale": args.guidance_scale}
 
     import soundfile as sf
     import torch
@@ -71,6 +77,8 @@ def main():
         total = torch.cuda.get_device_properties(0).total_memory
         torch.cuda.set_per_process_memory_fraction(min(1.0, args.max_vram_gb * 2**30 / total), 0)
     items = sb.items("omnivoice", lang=args.lang, per_type=args.per_type)
+    if args.reported:
+        items = [it for it in items if it["id"] not in sb.excluded_ids("omnivoice")]
     args.out.mkdir(parents=True, exist_ok=True)
     done = sb.done_rows(args.out)
     model, guide = load(args)
@@ -80,7 +88,7 @@ def main():
         if k == 0:  # untimed warm-up of every shape
             for name in args.settings:
                 guide.setting = sb.SETTINGS[name]
-                model.generate(text=it["text"], language=sb.speech_lang(args.lang), voice_clone_prompt=prompt)
+                model.generate(text=it["text"], language=sb.speech_lang(args.lang), voice_clone_prompt=prompt, **gen)
         for name in args.settings:
             system = f"omnivoice_{name}{args.suffix}"
             if (system, it["id"]) in done:
@@ -90,7 +98,8 @@ def main():
             torch.manual_seed(args.seed)
             torch.cuda.synchronize()
             start = time.perf_counter()
-            audio = model.generate(text=it["text"], language=sb.speech_lang(args.lang), voice_clone_prompt=prompt)[0]
+            audio = model.generate(text=it["text"], language=sb.speech_lang(args.lang), voice_clone_prompt=prompt,
+                                   **gen)[0]
             torch.cuda.synchronize()
             gen_s = time.perf_counter() - start
             audio = torch.as_tensor(audio).squeeze().float().cpu().numpy()

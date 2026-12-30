@@ -57,7 +57,7 @@ def tidy(text):
     return re.sub(r"\s+([,.!?;:])", r"\1", text)
 
 
-LANGS = ["en", "zh", "vi", "en_dev"]  # item sets; en_dev: English dev items from bench/make_dev.py
+LANGS = ["en", "zh", "vi", "en_dev", "en_t2"]  # item sets; en_dev, en_t2: English, bench/make_dev.py, make_track2.py
 
 
 def speech_lang(lang):
@@ -109,7 +109,7 @@ def excluded_ids(model):
     (the dev set, which only checks the settings, is kept whole)."""
     drop = set(CONFIG[model].get("report_exclude", []))
     ids = set()
-    for lang in ("en", "vi", "zh"):
+    for lang in ("en", "vi", "zh", "en_t2"):
         try:
             rows = json.loads(dataset(lang).read_text(encoding="utf-8"))
         except FileNotFoundError:
