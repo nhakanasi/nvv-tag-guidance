@@ -33,7 +33,7 @@ h_t^{m} = g\big(r_{t-\Delta_m}\big),
 \end{equation}
 where \(\Delta_m \in \{0,1\}\) denotes the alignment delay associated with the intervention. Attention excitation requires the preceding read position (\(\Delta_{\mathrm{AE}} = 1\)), as it modifies attention during the forward pass itself. Presence guidance operates on the resulting predictions and permits either the current or preceding alignment estimate, with the choice of \(\Delta_{\mathrm{PG}}\) determined by the implementation. When the required read position is unavailable, as at the first step, the intervention remains inactive.
 
-This formulation accommodates both discrete speech tokens and continuous latent patches, allowing intervention timing to follow the progression of speech generation without requiring explicit duration prediction or external alignment models. Model-specific alignment delays and window margins are provided in Section~\ref{sec:models}.
+This formulation accommodates both discrete speech tokens and continuous latent patches, allowing intervention timing to follow the progression of speech generation without requiring explicit duration prediction or external alignment models. Model-specific alignment delays and window margins are provided in Section~\ref{sec:hparams}.
 
 \subsection{Presence guidance}
 \label{sec:presence}
