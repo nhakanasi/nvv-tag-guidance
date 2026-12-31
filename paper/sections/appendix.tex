@@ -8,7 +8,9 @@
 
 \label{sec:impl-cosy}\paragraph{Autoregressive decoding (CosyVoice~2).} The language model of CosyVoice~2 emits one speech token per step with its native sampling procedure until an end-of-speech token, and a flow-matching model renders the tokens into speech. Its CFG is applied in the flow-matching model, which does not take the text as input, so the language model decodes from \(\ell_0 = c\) and presence guidance does not interact with a native CFG term. The read position \(r_t\) of Eq.~\eqref{eq:read-pos} uses the attention weights to the target text in the pass on \(x\), normalized over \(\mathcal J\), taken before any bias and averaged over the heads of layers 11 and 16 (0-based, of 24). In these layers \(r_t\) moves monotonically with \(t\) (Spearman \(\rho\) 0.98--1.00 on 27 development sentences, against 0.39 for the mean over all layers; they rank first of the 24 layers). With \(\delta = 1\) text token, the intervention is active for a median of 26\% of the steps. Presence guidance evaluates \(\bar{x}\) as a second decoding stream with its own key-value cache, fed the same speech tokens; it runs only at active steps, receiving the tokens emitted since its last evaluation as one chunk, which yields the same outputs up to floating-point error (Appendix~\ref{app:results}).
 
-\label{sec:impl-voxcpm}\paragraph{Autoregressive continuous decoding (VoxCPM2).} VoxCPM2 generates speech autoregressively in patches of continuous latents, each produced by a local diffusion model conditioned on the language model's output, with CFG in the diffusion model. As its outputs are continuous, presence guidance applies the contrast of Eq.~\eqref{eq:presence} to the diffusion model's velocity prediction, conditioned on the passes on \(x\) and \(\bar{x}\), rather than to log-probabilities. Excitation biases the language model's attention to the tag's text tokens, and the read position is computed from that attention, as for CosyVoice~2. \textcolor{blue}{TODO: verify from the VoxCPM2 code (patch length, CFG scale, where the text enters); generalize the notation of Section~\ref{sec:method} to a log-probability or a velocity; the schedule at the patch level.} The read position averages five attention heads (layer.head, 0-based: 15.12, 18.1, 18.4, 18.10 and 23.3), chosen on 10 development sentences on the original model by how closely their attention peak follows time (Spearman \(\rho\) of the averaged heads: 0.977 on average, 0.937 at worst). They still follow the text on VoxCPM2-NVV (0.953 and 0.901), so both models use them, with \(\delta = 1\) text token.
+\label{sec:impl-voxcpm}\paragraph{Autoregressive continuous decoding (VoxCPM2-NVV).} VoxCPM2 generates speech autoregressively in patches of continuous latents, each produced by a local diffusion model conditioned on the language model's output, with CFG in the diffusion model. As its outputs are continuous, presence guidance applies the contrast of Eq.~\eqref{eq:presence} to the diffusion model's velocity prediction, conditioned on the passes on \(x\) and \(\bar{x}\), rather than to log-probabilities. Excitation biases the language model's attention to the tag's text tokens, and the read position is computed from that attention, as for CosyVoice~2. \textcolor{blue}{TODO: verify from the VoxCPM2 code (patch length, CFG scale, where the text enters); generalize the notation of Section~\ref{sec:method} to a log-probability or a velocity; the schedule at the patch level.} The read position averages five attention heads (layer.head, 0-based: 18.4, 18.6, 19.6, 21.6 and 23.3), chosen on 10 development sentences by how closely their attention peak follows time (Spearman \(\rho\) of the averaged heads: 0.989 on average, 0.945 at worst), with \(\delta = 1\) text token. The model has one vocabulary token per tag, named in Chinese, and we write the tags in that form.
+
+\label{sec:impl-chatterbox}\paragraph{Autoregressive decoding (Chatterbox Turbo).} The language model of Chatterbox Turbo is a GPT-2 that emits one speech token per step without CFG, and a mean-flow decoder renders the tokens in two steps. Both methods act as on CosyVoice~2, before the model's own temperature, top-\(k\), top-\(p\) and repetition penalty; the pass on \(\bar{x}\) runs at every step. The model clones from the reference audio alone, without its transcript. The read position averages five heads (4.6, 5.12, 5.14, 8.4 and 13.1), chosen in the same way on 12 development sentences (0.997 on average, 0.988 at worst), with \(\delta = 1\) text token.
 
 \section{Evaluation details}
 \label{app:eval}
@@ -20,9 +22,8 @@
     \toprule
     Model & NVV-SuperBench categories (utterances) & NVVSpeech Track~2 categories (single-tag prompts) \\
     \midrule
-    OmniVoice   & laughter, sigh, surprise-ah, surprise-oh (132) & laugh, sigh (99) \\
     CosyVoice~2 & breath, laughter, cough, clucking, quick breath, hissing, sigh, lip smack (400) & breath, laugh, cough, sigh, hiss, lipsmack (295) \\
-    VoxCPM2     & laughter, sigh (100) & laugh, sigh (99) \\
+    Chatterbox Turbo & laughter, cough, sigh, sniff (200) & laugh, cough, sigh, sniff (197) \\
     VoxCPM2-NVV & breath, laughter, cough, hissing, sigh, lip smack (300) & breath, laugh, cough, sigh, hiss, lipsmack (295) \\
     \bottomrule
   \end{tabular}
@@ -30,15 +31,13 @@
   \label{tab:subsets}
 \end{table*}
 
-\paragraph{Verifier and scoring.} The verifier, Qwen3-Omni-30B-A3B-Instruct at temperature 0, receives each clip inline with a prompt close to the benchmark's; the format checks and re-asks are the benchmark's own (\texttt{predict\_nvc.py} of NVV-SuperBench). We send the audio before the prompt, whereas the benchmark sends it after: in the benchmark's order this verifier placed about half of the tags at the end of the sentence (52\% for native OmniVoice, against 2 of 132 in the reference). We changed the order after observing this on test clips. \textcolor{blue}{TODO: the prompt verbatim; the dates of the runs; F1 in the benchmark's order, where the gains on CosyVoice~2 almost vanish.} Positions are counted in whitespace-separated words: the reference position of a tag is the number of words before it in the text. An utterance is a hit when the verifier reports the requested NVV and places it within two words of the reference; a requested NVV placed further away, and every NVV heard but not requested, counts as a false positive, and every utterance that is not a hit as a false negative. F1 is computed per judge run and averaged over runs; an utterance counts as realized when at least two of the three runs make it a hit.
+\paragraph{Verifier and scoring.} The verifier, Qwen3.8-Omni-Flash at temperature 0, receives each clip inline with a prompt close to the benchmark's; the format checks and re-asks are the benchmark's own (\texttt{predict\_nvc.py} of NVV-SuperBench). We send the audio before the prompt, whereas the benchmark sends it after. We chose this order with an earlier verifier, Qwen3-Omni-30B-A3B-Instruct, which in the benchmark's order placed about half of the tags at the end of the sentence (52\% for native OmniVoice, against 2 of 132 in the reference). That verifier gives lower F1 in every row of Table~\ref{tab:main}. \textcolor{blue}{TODO: the prompt verbatim; the dates of the runs; the table with the earlier verifier.} Positions are counted in whitespace-separated words: the reference position of a tag is the number of words before it in the text. An utterance is a hit when the verifier reports the requested NVV and places it within two words of the reference; a requested NVV placed further away, and every NVV heard but not requested, counts as a false positive, and every utterance that is not a hit as a false negative. Table~\ref{tab:main} uses one verifier run.
 
-\paragraph{Best-of-$N$.} For each utterance, the first verifier run picks the lowest of native seeds $0, \dots, N-1$ that it judges a hit, or seed 0 if it judges none a hit, and two further runs score the pick.
+\paragraph{Real-time factor.} RTF is the decoding time of each utterance, synthesized one at a time, divided by the duration of its audio. The timer covers the whole generation, from text to waveform. CosyVoice~2 was timed on 22 utterances and Chatterbox Turbo on 10, in one session; VoxCPM2-NVV was timed earlier on another GPU. \textcolor{blue}{TODO: name the GPUs; time VoxCPM2-NVV with the others.}
 
-\paragraph{Real-time factor.} RTF is the decoding time of each utterance, synthesized one at a time, divided by the duration of its audio, on one RTX~5070~Ti, with all configurations of a model in the same session. \textcolor{blue}{TODO: confirm whether the timer includes the vocoder or flow-matching model.}
+\paragraph{Licenses.} CosyVoice~2, VoxCPM2 and its NVV fine-tuned version, and Whisper large-v3 are released under Apache~2.0; the NVVSpeech Track~2 test set under CC~BY-NC~4.0. We use each only for non-commercial research, within its terms. \textcolor{blue}{TODO: licenses of Chatterbox Turbo, OmniVoice and NVV-SuperBench.}
 
-\paragraph{Licenses.} CosyVoice~2, CosyVoice~3, VoxCPM2 and its NVV fine-tuned version, and Whisper large-v3 are released under Apache~2.0; Drama~3 under its own license; the NVVSpeech Track~2 test set under CC~BY-NC~4.0. We use each only for non-commercial research, within its terms. \textcolor{blue}{TODO: licenses of OmniVoice and NVV-SuperBench.}
-
-\paragraph{Compute.} \textcolor{blue}{TODO: GPU hours for synthesis on the RTX~5070~Ti, and the number of verifier calls.}
+\paragraph{Compute.} \textcolor{blue}{TODO: GPU hours for synthesis, and the number of verifier calls.}
 
 \section{Hyperparameters and sensitivity}
 \label{app:dev}We fixed $\lambda = 2$, $b = 2$, $K = 8$ and $\delta = 0.3$\,s before synthesizing any benchmark item, in an earlier Vietnamese pilot with fine-tuned OmniVoice checkpoints, and ran no other $\lambda$ or $b$ on the test items. To check these values we use a dev set that shares no item with the test: benchmark sentences for nearby sounds that no model has a tag for (such as chuckle or exhale), marked with the closest covered tag (250 items on OmniVoice, 175 on CosyVoice~2). It is scored without the verifier, by a sound-event detector \citep{hai2025flexsed} inside the window, WER and SIM-o. Presence guidance barely changes across $\lambda \in \{1, 2, 4\}$. Excitation finds more sounds as $b$ grows, but $b = 4$ costs speaker similarity on both models. Detection stops improving beyond $K = 8$, and $\delta$ matches the median gap (0.28\,s) between the duration rule's word boundaries and forced-aligned ones. In every case the dev set picks the value we had already used.
@@ -55,12 +54,6 @@ On the test items, F1 stays within \ph{} of our setting for $\lambda \in \{1, 4\
     \toprule
     Category & native & pres. & exc. & pres.\,+\,exc. \\
     \midrule
-    \multicolumn{5}{l}{\emph{OmniVoice}} \\
-    \quad laughter & \ph & \ph & \ph & \ph \\
-    \quad sigh & \ph & \ph & \ph & \ph \\
-    \quad surprise-ah & \ph & \ph & \ph & \ph \\
-    \quad surprise-oh & \ph & \ph & \ph & \ph \\
-    \addlinespace
     \multicolumn{5}{l}{\emph{CosyVoice~2}} \\
     \quad breath & \ph & \ph & \ph & \ph \\
     \quad laughter & \ph & \ph & \ph & \ph \\
@@ -71,9 +64,11 @@ On the test items, F1 stays within \ph{} of our setting for $\lambda \in \{1, 4\
     \quad sigh & \ph & \ph & \ph & \ph \\
     \quad lip smack & \ph & \ph & \ph & \ph \\
     \addlinespace
-    \multicolumn{5}{l}{\emph{VoxCPM2}} \\
+    \multicolumn{5}{l}{\emph{Chatterbox Turbo}} \\
     \quad laughter & \ph & \ph & \ph & \ph \\
+    \quad cough & \ph & \ph & \ph & \ph \\
     \quad sigh & \ph & \ph & \ph & \ph \\
+    \quad sniff & \ph & \ph & \ph & \ph \\
     \addlinespace
     \multicolumn{5}{l}{\emph{VoxCPM2-NVV}} \\
     \quad breath & \ph & \ph & \ph & \ph \\
@@ -84,7 +79,7 @@ On the test items, F1 stays within \ph{} of our setting for $\lambda \in \{1, 4\
     \quad lip smack & \ph & \ph & \ph & \ph \\
     \bottomrule
   \end{tabular}
-  \caption{F1 per NVV category on NVV-SuperBench (mean over three seeds and three judge runs).}
+  \caption{F1 per NVV category on NVV-SuperBench.}
   \label{tab:per-cat}
 \end{table}
 
@@ -137,4 +132,4 @@ Running CosyVoice~2's pass on $\bar x$ (its second language-model stream) only a
 
 \paragraph{Attention checks.} Each version of the first test contains four check clips: two with an unmistakable sound at its place, and two synthesized without the tag (checked to contain no NVV) but shown with it. Each version of the second test contains three pairs of identical clips. A listener who fails two or more checks of the first test, or rates two or more identical pairs at $|r| \ge 2$, is excluded from that test and replaced. \textcolor{blue}{TODO: number excluded.}
 
-\paragraph{Analysis.} A clip counts as a hit when more than half of its listeners answer ``at its place'' (``not sure'' and ties count as misses), as present when more than half answer ``at its place'' or ``elsewhere'', and as having an unrequested sound when more than half answer yes to the second question. Human tag accuracy is the share of hits per model and configuration. We compare each method with native decoding by an exact sign test on the utterances it fixes and breaks, and over all models by a mixed-effects logistic regression on the individual answers with random intercepts for listener and utterance; intervals are 95\% bootstrap intervals over utterances. CMOS is the mean rating with its sign set so that positive favours the method, with a 95\% confidence interval from a bootstrap over both utterances and listeners, and is tested against 0 by a Wilcoxon signed-rank test on per-utterance means; check pairs are excluded. Agreement between listeners is Fleiss' $\kappa$ on the first question (``not sure'' left out). Agreement with the verifier is Cohen's $\kappa$ between the listeners' majority and the verifier's majority over its three runs, with the rate, per configuration, at which the verifier accepts clips the listeners reject; if guided clips primed the verifier, this rate would be higher for them than for native decoding. \textcolor{blue}{TODO: results: $\kappa$ values, this rate per configuration, and CMOS split by whether listeners heard the requested sound.}
+\paragraph{Analysis.} A clip counts as a hit when more than half of its listeners answer ``at its place'' (``not sure'' and ties count as misses), as present when more than half answer ``at its place'' or ``elsewhere'', and as having an unrequested sound when more than half answer yes to the second question. Human tag accuracy is the share of hits per model and configuration. We compare each method with native decoding by an exact sign test on the utterances it fixes and breaks, and over all models by a mixed-effects logistic regression on the individual answers with random intercepts for listener and utterance; intervals are 95\% bootstrap intervals over utterances. CMOS is the mean rating with its sign set so that positive favours the method, with a 95\% confidence interval from a bootstrap over both utterances and listeners, and is tested against 0 by a Wilcoxon signed-rank test on per-utterance means; check pairs are excluded. Agreement between listeners is Fleiss' $\kappa$ on the first question (``not sure'' left out). Agreement with the verifier is Cohen's $\kappa$ between the listeners' majority and the verifier's verdict, with the rate, per configuration, at which the verifier accepts clips the listeners reject; if guided clips primed the verifier, this rate would be higher for them than for native decoding. \textcolor{blue}{TODO: results: $\kappa$ values, this rate per configuration, and CMOS split by whether listeners heard the requested sound.}
