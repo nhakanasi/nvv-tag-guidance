@@ -1,0 +1,97 @@
+{
+ "note": "Panel (a) of paper/figures/fig_motivation.pdf: probability (%) that the next speech token is NVV-associated, by read position relative to the tag (-6..6 text tokens), CosyVoice 2, 150 laughter/cough/sigh clips, teacher-forced on native speech. Mean and 95% bootstrap interval. Read back from fig_presence.svg on the insight branch (f6c4b4b); its source data (out/attn/cosyvoice_dist.pt) is not in the repository.",
+ "no_tag": {
+  "mean": [
+   6.37,
+   4.86,
+   5.4,
+   5.41,
+   5.35,
+   7.76,
+   10.75,
+   14.21,
+   4.73,
+   6.68,
+   6.63,
+   5.52,
+   5.43
+  ],
+  "lo": [
+   5.16,
+   4.3,
+   4.67,
+   4.71,
+   4.26,
+   6.96,
+   9.18,
+   12.73,
+   4.03,
+   5.78,
+   5.64,
+   4.74,
+   4.68
+  ],
+  "hi": [
+   7.84,
+   5.48,
+   6.15,
+   6.18,
+   6.52,
+   8.67,
+   12.45,
+   15.94,
+   5.42,
+   7.74,
+   7.66,
+   6.39,
+   6.23
+  ]
+ },
+ "native": {
+  "mean": [
+   6.34,
+   4.92,
+   5.49,
+   5.4,
+   5.42,
+   8.51,
+   16.34,
+   17.21,
+   4.85,
+   6.63,
+   6.74,
+   5.53,
+   5.44
+  ],
+  "lo": [
+   5.11,
+   4.34,
+   4.74,
+   4.72,
+   4.32,
+   7.67,
+   14.07,
+   15.39,
+   4.14,
+   5.74,
+   5.72,
+   4.77,
+   4.71
+  ],
+  "hi": [
+   7.79,
+   5.57,
+   6.28,
+   6.16,
+   6.58,
+   9.49,
+   18.58,
+   19.33,
+   5.53,
+   7.68,
+   7.82,
+   6.4,
+   6.25
+  ]
+ }
+}
