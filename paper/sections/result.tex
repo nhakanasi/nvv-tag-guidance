@@ -1,6 +1,6 @@
 \section{Results}
 \label{sec:results}
-\textcolor{blue}{TODO: Table~\ref{tab:main} holds the finished runs; its empty cells (\ph) are the RTF of Chatterbox. Before using it: repeat the RTF of VoxCPM2-NVV (some clips stalled). Tables~\ref{tab:listen} and~\ref{tab:ablation} are pending, and each paragraph below states what it will report. The previous draft of this section is kept, commented out, at the end of \texttt{sections/result.tex}.}
+\textcolor{blue}{TODO: Table~\ref{tab:main} rests on one seed and one verifier run; add seeds 1--2 on NVV-SuperBench and further verifier runs. Time VoxCPM2-NVV in the same session as the other two models. All other tables are pending. The previous draft of this section is kept, commented out, at the end of \texttt{sections/result.tex}.}
 
 \subsection{Main results}
 \label{sec:main-res}
@@ -14,30 +14,35 @@
     \cmidrule(lr){3-6} \cmidrule(lr){7-10}
     Model & Setting & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & UTMOS $\uparrow$ & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & UTMOS $\uparrow$ & RTF $\downarrow$ \\
     \midrule
-    % F1: verifier Qwen3-Omni-30B-A3B-Instruct, audio sent before the prompt (not Qwen3.8-Omni-Flash).
-    CosyVoice~2 & native & 0.382 & \textbf{3.7} & \textbf{0.75} & \textbf{4.38} & 0.400 & \underline{4.0} & \textbf{0.74} & \textbf{4.37} & \textbf{0.44} \\
-                & presence & 0.424 & 5.5 & \underline{0.74} & \underline{4.31} & 0.435 & 5.0 & \textbf{0.74} & \underline{4.31} & 0.69 \\
-                & excitation & \underline{0.441} & \underline{3.9} & \underline{0.74} & \underline{4.31} & \underline{0.478} & \textbf{3.4} & \textbf{0.74} & 4.26 & \underline{0.45} \\
-                & pres.\,+\,exc. & \textbf{0.478} & 5.9 & 0.73 & 4.18 & \textbf{0.508} & 6.2 & 0.73 & 4.13 & 0.70 \\
+    % Seed 0. F1: verifier Qwen3.8-Omni-Flash, audio before the prompt, one run.
+    % RTF: colab/rtf.csv; VoxCPM2-NVV was not in that run, so its RTF is from an earlier session on another GPU.
+    CosyVoice~2 & native & 0.562 & \textbf{4.3} & \textbf{0.75} & \textbf{4.38} & 0.537 & \underline{4.0} & \textbf{0.74} & \textbf{4.37} & \textbf{1.20} \\
+                & presence & \underline{0.613} & \underline{5.3} & \underline{0.74} & 4.30 & \textbf{0.661} & 5.0 & \textbf{0.74} & \underline{4.31} & 1.41 \\
+                & excitation & 0.577 & \textbf{4.3} & \textbf{0.75} & \underline{4.31} & 0.612 & \textbf{3.4} & \textbf{0.74} & 4.26 & \underline{1.22} \\
+                & pres.\,+\,exc. & \textbf{0.673} & 5.6 & \underline{0.74} & 4.18 & \underline{0.639} & 6.2 & \underline{0.73} & 4.13 & 1.43 \\
     \midrule
-    % RTF of Chatterbox: not measured yet; the timing run of 29 December failed.
-    Chatterbox  & native & 0.697 & \underline{2.5} & \textbf{0.71} & \textbf{4.04} & 0.707 & 2.6 & \textbf{0.70} & \textbf{4.06} & \ph \\
-                & presence & \underline{0.801} & \textbf{2.4} & \underline{0.70} & 3.75 & \underline{0.817} & \textbf{2.1} & \textbf{0.70} & 3.74 & \ph \\
-                & excitation & 0.750 & 2.6 & \underline{0.70} & \underline{3.92} & 0.743 & \underline{2.5} & \textbf{0.70} & \underline{3.89} & \ph \\
-                & pres.\,+\,exc. & \textbf{0.809} & 2.9 & 0.69 & 3.47 & \textbf{0.823} & 2.6 & 0.69 & 3.45 & \ph \\
+    Chatterbox  & native & 0.810 & 2.8 & \textbf{0.70} & \textbf{4.02} & 0.874 & 2.6 & \textbf{0.70} & \textbf{4.06} & \textbf{0.67} \\
+                & presence & \underline{0.936} & \textbf{2.3} & \textbf{0.70} & 3.76 & \underline{0.926} & \textbf{2.1} & \textbf{0.70} & 3.74 & 1.11 \\
+                & excitation & 0.915 & 2.8 & \textbf{0.70} & \underline{3.90} & 0.862 & \underline{2.5} & \textbf{0.70} & \underline{3.89} & \underline{0.69} \\
+                & pres.\,+\,exc. & \textbf{0.955} & \underline{2.7} & \underline{0.69} & 3.46 & \textbf{0.964} & 2.6 & \underline{0.69} & 3.45 & 1.14 \\
     \midrule
-    % RTF of VoxCPM2-NVV: measured, but a few clips stalled during the timing run; repeat before use.
-    VoxCPM2-NVV & native & 0.620 & \textbf{2.8} & \textbf{0.68} & \textbf{4.08} & 0.585 & 2.8 & \textbf{0.67} & \textbf{4.09} & \textbf{0.42} \\
-                & presence & \underline{0.709} & 3.0 & \textbf{0.68} & 3.98 & \textbf{0.661} & \textbf{2.4} & \underline{0.66} & 3.99 & 0.51 \\
-                & excitation & 0.673 & 3.0 & \textbf{0.68} & \underline{4.04} & 0.650 & \underline{2.5} & \underline{0.66} & \underline{4.05} & \textbf{0.42} \\
-                & pres.\,+\,exc. & \textbf{0.737} & \underline{2.9} & 0.67 & 3.93 & \underline{0.659} & 2.9 & \underline{0.66} & 3.94 & 0.51 \\
+    VoxCPM2-NVV & native & 0.719 & \underline{2.5} & \textbf{0.68} & \textbf{4.07} & 0.713 & 2.8 & \textbf{0.67} & \textbf{4.09} & \textbf{0.42} \\
+                & presence & \underline{0.847} & \textbf{2.3} & \textbf{0.68} & 3.98 & \underline{0.807} & \textbf{2.4} & \underline{0.66} & 3.99 & \underline{0.51} \\
+                & excitation & 0.778 & 2.9 & \textbf{0.68} & \underline{4.03} & 0.756 & \underline{2.5} & \underline{0.66} & \underline{4.05} & \textbf{0.42} \\
+                & pres.\,+\,exc. & \textbf{0.855} & \underline{2.5} & \textbf{0.68} & 3.91 & \textbf{0.847} & 2.9 & \underline{0.66} & 3.94 & \underline{0.51} \\
     \bottomrule
   \end{tabular}
-  \caption{Objective results on the two English test sets. Chatterbox: Chatterbox Turbo; VoxCPM2-NVV: VoxCPM2 fine-tuned on NVV-tagged speech. Each model is scored on the categories its tags cover, so rows compare only within a model. Mean over three seeds on NVV-SuperBench (seed~0 on Track~2) and three judge runs. WER in \%. Bold: best per model; underlined: second.}
+  \caption{Objective results on the two English test sets. Rows compare only within a model. WER in \%. Bold: best; underlined: second.}
   \label{tab:main}
 \end{table*}
 
-\textcolor{blue}{TODO: (1) Both methods against native decoding on every model and both test sets: F1 gains, their 95\% intervals and paired tests, and whether they hold on discrete and continuous models. (2) Cost and side effects: WER, SIM-o, UTMOS, RTF; what the combination adds. (3) Robustness: the gain on every seed.}
+Table~\ref{tab:main} compares the two methods and their combination with native decoding. The combination raises F1 on all three models and both test sets, by 0.110 on CosyVoice~2, 0.145 on Chatterbox and 0.137 on VoxCPM2-NVV on NVV-SuperBench, and by 0.101, 0.090 and 0.134 on Track~2; every 95\% bootstrap interval over utterances lies above zero. It gives the highest F1 in every case but one, CosyVoice~2 on Track~2, where presence guidance alone is ahead (0.661 against 0.639).
+
+Presence guidance alone also raises F1 in all six comparisons, by 0.051 to 0.129, although on Chatterbox on Track~2 the interval includes zero ($+0.052$, $[-0.002, 0.106]$). Attention excitation is less consistent. Its gain is clear on Chatterbox ($+0.105$) and VoxCPM2-NVV ($+0.060$) on NVV-SuperBench and on CosyVoice~2 on Track~2 ($+0.075$), but in the other three comparisons the interval includes zero, and on Chatterbox on Track~2 F1 is slightly below native decoding ($-0.012$, $[-0.069, 0.044]$).
+
+The gains have a cost. UTMOS falls with every method on every model, most with the combination on Chatterbox (4.02 to 3.46 on NVV-SuperBench). On CosyVoice~2, presence guidance and the combination raise WER, by 1.0 to 2.2 points; on the other two models WER stays within 0.5 points of native decoding. SIM-o changes by at most 0.013. Presence guidance also adds decoding time, 18\% on CosyVoice~2 and 65\% on Chatterbox, against 2--3\% for excitation.
+
+\textcolor{blue}{TODO: (1) Paired tests, and whether the gains hold on every seed. (2) F1 under the second verifier, Qwen3-Omni-30B-A3B-Instruct (Appendix~\ref{app:eval}).}
 
 \subsection{Subjective evaluation}
 \label{sec:listen-res}
