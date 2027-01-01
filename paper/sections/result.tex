@@ -48,32 +48,32 @@ The gains have a cost. UTMOS falls with every method on every model, most with t
 \label{sec:listen-res}
 \begin{table}[t]
   \centering
-  \small
-  \setlength{\tabcolsep}{4pt}
-  \begin{tabular}{lcccc}
+  \footnotesize
+  \setlength{\tabcolsep}{2pt}
+  \begin{tabular}{@{}lcccc@{}}
     \toprule
     Setting & Acc.\ $\uparrow$ & Pres.\ $\uparrow$ & Unreq.\ $\downarrow$ & CMOS $\uparrow$ \\
     \midrule
     \multicolumn{5}{l}{\emph{CosyVoice~2}} \\
-    \quad native & \ph & \ph & \ph & ref. \\
-    \quad presence & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
-    \quad excitation & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
-    \quad pres.\,+\,exc. & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
+    \quad native & 0.20 & 0.20 & 0.00 & ref. \\
+    \quad presence & 0.40 & 0.60 & 0.00 & $+0.50$ {\scriptsize $[-0.50, +2.00]$} \\
+    \quad excitation & 0.80 & 0.80 & 0.00 & $+0.08$ {\scriptsize $[-0.71, +0.77]$} \\
+    \quad pres.\,+\,exc. & 0.40 & 0.40 & 0.00 & $+0.38$ {\scriptsize $[-1.00, +1.25]$} \\
     \addlinespace
     \multicolumn{5}{l}{\emph{Chatterbox Turbo}} \\
-    \quad native & \ph & \ph & \ph & ref. \\
-    \quad presence & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
-    \quad excitation & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
-    \quad pres.\,+\,exc. & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
+    \quad native & 1.00 & 1.00 & 0.00 & ref. \\
+    \quad presence & 1.00 & 1.00 & 0.00 & $+0.07$ {\scriptsize $[-0.75, +0.80]$} \\
+    \quad excitation & 1.00 & 1.00 & 0.00 & $-0.23$ {\scriptsize $[-1.17, +0.62]$} \\
+    \quad pres.\,+\,exc. & 0.80 & 0.80 & 0.00 & $-0.15$ {\scriptsize $[-1.00, +0.67]$} \\
     \addlinespace
     \multicolumn{5}{l}{\emph{VoxCPM2-NVV}} \\
-    \quad native & \ph & \ph & \ph & ref. \\
-    \quad presence & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
-    \quad excitation & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
-    \quad pres.\,+\,exc. & \ph & \ph & \ph & \ph{} {\scriptsize $\pm$\,\ph} \\
+    \quad native & 0.60 & 0.60 & 0.00 & ref. \\
+    \quad presence & 1.00 & 1.00 & 0.00 & $+0.50$ {\scriptsize $[-0.14, +1.10]$} \\
+    \quad excitation & 0.80 & 0.80 & 0.00 & $+0.23$ {\scriptsize $[-0.17, +0.75]$} \\
+    \quad pres.\,+\,exc. & 1.00 & 1.00 & 0.00 & $-0.15$ {\scriptsize $[-0.83, +0.62]$} \\
     \bottomrule
   \end{tabular}
-  \caption{Listening tests on the three models, 20 NVV-SuperBench utterances each (seed~0). Acc.: share of clips (\%) whose listener majority hears the requested sound at its position; pres.: at its position or elsewhere; unreq.: the majority hears an NVV that was not requested. CMOS: naturalness against native decoding of the same utterance, from $-3$ to $+3$, with its 95\% confidence interval. \textcolor{blue}{TODO: listeners; ratings per clip (5 for accuracy, at least 6 for CMOS); Fleiss' $\kappa$; verifier--listener Cohen's $\kappa$.}}
+  \caption{Listening tests. \textcolor{blue}{Preliminary: two listeners and five NVV-SuperBench utterances per row, so a clip counts only when both agree; 13--14 ratings per CMOS value.} Acc.: share of clips heard with the requested sound at its position; pres.: at its position or elsewhere; unreq.: with an NVV that was not requested. CMOS: naturalness against native decoding of the same utterance, from $-3$ to $+3$, with its 95\% confidence interval. \textcolor{blue}{TODO: the full test, with 20 utterances per model (5 ratings per clip for accuracy, at least 6 for CMOS); Fleiss' $\kappa$; verifier--listener Cohen's $\kappa$.}}
   \label{tab:listen}
 \end{table}
 
