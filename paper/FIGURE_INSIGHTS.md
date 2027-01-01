@@ -5,7 +5,7 @@ Working notes for Sections 2.2 and 2.3. All numbers are for CosyVoice 2 on the E
 ## The argument in short
 
 1. A tag pushes the model toward the right kind of sound, but too weakly. **Presence guidance** strengthens that push.
-2. The model's attention passes over the tag and moves on to the next words. **Attention excitation** keeps it there longer.
+2. The model's attention passes over the tag and moves on to the next words. **Attention excitation** keeps it near the tag longer, mainly for laughter.
 3. Both matter for whether the sound is heard. In one model that also accounts for tag type, more NVV tokens at the tag and a longer stay at the tag each go with a higher chance of success (odds ×1.9 and ×1.8 per standard deviation, 400 native clips).
 
 ## Terms
@@ -62,18 +62,31 @@ A sentence the data supports: *Guidance increases the NVV tokens spoken at the t
 
 ## Figure 3: attention drifts past the tag
 
-File: `figures/fig_attention_layers.{svg,pdf}` (one example clip, `en_1412`; layers counted from 1)
+File: `figures/fig_attention_layers.{svg,pdf}`. Layers are counted from 0, as in the paper.
 
-- **Only some layers follow the text.** Layers 10, 12, 13 and 17 track the reading position almost perfectly (median correlation with time 0.96–0.99 over 50 laughter clips). Layers 1–8 barely do (about 0.1), and some late layers (21–23) follow it more faintly. DELTA-TTS (arXiv 2607.04140, Figure 3) shows the same pattern in CosyVoice 3.
-- **Native:** in layer 12, attention crosses `[laughter]` weakly and has moved on to "sorry," by about 2 s.
-- **With excitation:** it stays on the tag until about 3 s, then continues with the sentence.
+**(a) One laughter clip**, `en_1423`, in layers 2, 11 and 23. It is the clip whose change in steps near the tag (+13) is closest to the median change (+12.5); four clips tie at +13 and one at +12, and this one is also closest to the median native and excited steps. The laugh is heard in both settings, so the clip shows attention, not a repaired failure. The earlier example, `en_1412`, was picked by hand (+27 steps, fifth largest of 50).
+
+- **Only some layers follow the text.** Layers 9, 11, 12 and 16 track the reading position almost perfectly (median correlation with time 0.96–0.99 over 50 laughter clips). Layers 0–7 barely do (about 0.1), and some late layers (20–22) follow it more faintly. DELTA-TTS (arXiv 2607.04140, Figure 3) shows the same pattern in CosyVoice 3.
+- **Native:** in layer 11, attention crosses `[laughter]` weakly and moves on to "Oh,".
+- **With excitation, as used:** the tag's row is bright in every layer while the bias is on.
+- **With excitation, the model's own attention:** the tag's row looks like the native one. In layer 11 the model mostly stays longer on "Oh,", the word after the tag.
+
+**(b) Steps within one text token of the tag**
+
+| Median | Native | With excitation | Longer in |
+|---|---|---|---|
+| Laughter (50) | 32.5 | 43 | 38 |
+| All 8 tags (400) | 22 | 23 | 206 |
+| The other 7 tags (350) | 21 | 21 | 168 (p = 0.16) |
 
 Over the 50 laughter clips:
 
 | | Native | With excitation |
 |---|---|---|
 | Audio tokens spent within one text token of the tag (median) | 32.5 | 43 |
-| Tag's share of the attention on the sentence, mean over layers (48 clips) | 10% | 36% |
+| Tag's share of the attention on the sentence near the tag, as used, mean over layers | 10% | 37% |
+| The same, the model's own attention (without the bias) | 10% | 10% |
+| Steps reading the token before / on / after the tag (mean) | 9.4 / 9.1 / 16.1 | 10.8 / 10.3 / 24.2 |
 | Laugh heard | 32 of 50 | 47 of 50 |
 
 - The clips where excitation lengthens the stay are mostly the ones that gain NVV tokens (rank correlation of the changes 0.67). NVV tokens rise in 37 clips and fall in 13.
@@ -94,7 +107,8 @@ Over the 50 laughter clips:
 - **Panel (b) does not extend to the other five tags** (breath, quick breath, lipsmack, hissing, clucking). There the heard rate is flat (44%, 65%, 52%, 54% over the same bins), as expected if NVV tokens do not describe those sounds.
 - **Sighs barely respond:** predicted NVV tokens at the tag go 4%, 5%, 8%.
 - **Say "drifts past the tag", not "skips the tag".** The reading position never lands on the tag in 98 of 400 native clips and in 105 of 400 with excitation, so excitation does not repair skipping.
-- **The brighter tag row in Figure 3 is partly there by construction,** since excitation adds to exactly that attention. The evidence that it helps is the longer stay, the NVV tokens and the verifier's result.
+- **The brighter tag row in Figure 3 comes from the bias.** Without it, the tag's share near the tag is unchanged over the 50 laughter clips (10%, p = 0.71).
+- **Do not say that the model reads the tag itself for longer.** The added steps are on the token after the tag (16.1 to 24.2, p < 0.001); those on the tag do not rise significantly (9.1 to 10.3, p = 0.09). The evidence that it helps is the longer stay, the NVV tokens and the verifier's result.
 - **The size of the tag's influence does not predict which clips fail** (AUC 0.53, where 0.5 is chance).
 - **The links with success are correlations.** A sound that is present is partly made of NVV tokens. The guidance and excitation runs are the stronger evidence, because only the method changes.
 - **OmniVoice findings do not carry over.** On CosyVoice 2 the tag barely lowers the top token's probability (0.338 to 0.330 at the tag) and guidance lowers it further (0.293). Removing the tag also changes the prediction about as much as swapping it (12.1% and 11.8% in the window), not three to six times more. Section 2.2 still states both older claims.
@@ -110,7 +124,7 @@ Over the 50 laughter clips:
 
 ```
 python -m bench.influence_figure --out out    # Figure 1
-python -m bench.attention_figure --out out    # Figure 3
+python -m bench.attention_figure              # Figure 3, from results/attn/cosyvoice_attention_figure.pt
 ```
 
 The checks behind the other numbers are in `out/scripts/`, which git ignores.
