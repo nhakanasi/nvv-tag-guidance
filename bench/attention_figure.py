@@ -6,8 +6,8 @@ fig_attention_layers (one column).
     of the tag. Shade: the word's share of the layer's attention on the whole sentence, mean over heads. Three settings:
     native; excitation, the model's own attention (each layer's scores before its bias is added); excitation, attention as
     used (with the bias). The clip is the one typical() picks.
-(b) Steps (25/s) the read position stays within one text token of the tag, native and with excitation: median and quartiles
-    over the 50 laughter clips and over all 400 clips (8 tags, laughter included).
+(b) Steps (25/s) the read position stays within one text token of the tag, native and with excitation: median over
+    the 50 laughter clips and over all 400 clips (8 tags, laughter included).
 
     python -m bench.attention_figure [--figs paper/figures]
 
@@ -90,7 +90,7 @@ def grid(clip, name, channel, rows, k):
 
 
 def example(ax, clip, top, left, right):
-    """Panel (a), from y = top downwards; returns the y of its lower end."""
+    """Panel (a), from y = top downwards."""
     rows, tag = words(clip)
     n, h, gap, head = len(rows), 0.09, 0.07, 0.16
     side = (right - left - 2 * gap) / len(LAYERS)
@@ -132,42 +132,38 @@ def example(ax, clip, top, left, right):
     text(right, y - 0.02, f"≥{TOP}%", ha="right")
     for k in range(80):
         ax.add_patch(Rectangle((x + k * (end - x) / 80, y - 0.028), (end - x) / 80 * 1.1, 0.056, fc=BLUES(k / 79), ec="none"))
-    return y - 0.03
 
 
 def aggregate(ax, near):
-    """Panel (b): median and quartiles of the steps near the tag."""
+    """Panel (b): median steps near the tag, one line per group from native to excitation."""
     for g, (name, keep) in enumerate((("Laughter", lambda r: r["type"] == "laugh"), ("All 8 tags", lambda r: True))):
         v = np.array([[r["base"], r["e2"]] for r in near.values() if keep(r)])
-        longer = int((v[:, 1] > v[:, 0]).sum())
-        for s, (setting, color) in enumerate((("native", NATIVE), ("excitation", EXCITED))):
-            y, (lo, mid, hi) = -(2.7 * g + s), np.percentile(v[:, s], [25, 50, 75])
-            ax.plot([lo, hi], [y, y], color=color, lw=1.2, alpha=0.45, solid_capstyle="butt")
-            ax.plot(mid, y, "o", ms=4, mfc="white" if s == 0 else color, mec=color, mew=1)
-            ax.text(hi + 1.2, y, f"{mid:g}", va="center", fontsize=6.5, fontweight="bold", color=INK)
-            ax.text(-1.2, y, setting, ha="right", va="center", fontsize=6.5, color=INK)
-            print(f"(b) {name}, {setting}: median {mid:g}, quartiles {lo:g} to {hi:g}")
-        ax.text(-16.5, -(2.7 * g + 0.5), f"{name}\n({len(v)} clips)", ha="right", va="center", fontsize=6.5, color=INK, linespacing=1.1)
-        ax.text(80, -(2.7 * g + 0.5), f"longer in\n{longer} of {len(v)}", ha="right", va="center", fontsize=6.5, color=INK, linespacing=1.1)
-    ax.set(xlim=(0, 80), ylim=(-4.4, 0.7), xticks=[0, 20, 40, 60], yticks=[])
-    ax.spines[["top", "right", "left"]].set_visible(False)
-    ax.spines["bottom"].set(color=INK, linewidth=0.6)
-    ax.tick_params(width=0.6, length=2, pad=1.5, labelsize=6.5, colors=INK)
-    ax.set_xlabel("steps with the read position within one text token of the tag", fontsize=6.5, labelpad=1.5, color=INK, x=0.36)
+        native, excited = np.median(v, 0)
+        ax.plot([native, excited], [-g, -g], color="#b5d2f3", lw=2, zorder=1)
+        ax.plot(native, -g, "o", ms=4, mfc="white", mec=NATIVE, mew=1)
+        ax.plot(excited, -g, "o", ms=4, mfc=EXCITED, mec=EXCITED, mew=1)
+        ax.text(native - 1, -g - 0.03, f"{native:g}", ha="right", va="center", fontsize=6.5, color=INK)
+        ax.text(excited + 1, -g - 0.03, f"{excited:g}", ha="left", va="center", fontsize=6.5, color=INK)
+        ax.text(11.6, -g - 0.03, name, ha="right", va="center", fontsize=6.5, color=INK)
+        print(f"(b) {name}, {len(v)} clips: median {native:g} to {excited:g}, longer in {int((v[:, 1] > v[:, 0]).sum())}")
+    ax.set(xlim=(15, 48), ylim=(-1.5, 0.5))
+    ax.axis("off")
 
 
 def draw(data, path):
-    width, height, left = 3.03, 3.61, 0.52
+    width, height, left = 3.03, 3.2, 0.52
     fig = plt.figure(figsize=(width, height))
     ax = fig.add_axes([0, 0, 1, 1])
     ax.set(xlim=(0, width), ylim=(0, height))
     ax.axis("off")
-    low = example(ax, data, height - 0.03, left, width - 0.03)
-    b = fig.add_axes([0.94 / width, 0.27 / height, (width - 0.97) / width, 0.62 / height])
-    aggregate(b, data["near"])
-    for y, name in ((height - 0.11, "(a)"), (0.93, "(b)")):
+    example(ax, data, height - 0.03, left, width - 0.03)
+    aggregate(fig.add_axes([0.7 / width, 0, (width - 0.73) / width, 0.34 / height]), data["near"])
+    for y, name in ((height - 0.11, "(a)"), (0.41, "(b)")):
         ax.text(0.01, y, name, fontsize=7.5, fontweight="bold", color=INK, va="baseline")
-    print("panel (a) ends at", round(low, 2), "in; panel (b) starts at 0.89 in")
+    ax.text(left, 0.41, "Steps near the tag (median)", fontsize=6.5, color=INK, va="baseline")
+    for x, name, face, edge in ((1.84, "native", "white", NATIVE), (2.32, "with excitation", EXCITED, EXCITED)):
+        ax.plot(x, 0.435, "o", ms=4, mfc=face, mec=edge, mew=1)
+        ax.text(x + 0.06, 0.41, name, fontsize=6.5, color=INK, va="baseline")
     save(fig, path)
 
 
