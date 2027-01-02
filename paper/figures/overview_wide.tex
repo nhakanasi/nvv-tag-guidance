@@ -85,14 +85,24 @@
 \node[note, anchor=west] at (4.03,{\yT-1.6}) {window ($h_t = 1$)};
 
 % ======================= stage 2: attention excitation =======================
+% row t of the grid in stage 1 as bars, one per word and as wide as a grid column: native above, excited below
 \node[num] at (7.02,-0.36) {2}; \node[head] at (7.28,-0.475) {Attention excitation};
-\node[note] at (8.27,{\yT+1.66}) {attention to the text};
-\ovbars{7.65}{\yT+1.02}{0.14,0.4,0.12,0.26,0.08,0.05}{2}{barB}
-\draw[arr] (8.17,{\yT+0.62}) -- (8.17,{\yT-0.52});
-\node[note, anchor=west, inner sep=2pt] at (8.225,{\yT+0.05}) {$+\,b$ on the tag};
-\ovbars{7.65}{\yT-0.98}{0.1,0.28,0.12,0.19,0.06,0.04}{2}{barB}
-\fill[bgreen] (8.095,{\yT-1.16}) rectangle ++(0.15,0.58);
-\node[font=\fsx, inner sep=1pt, text=barB] at (8.17,{\yT-1.5}) {\texttt{[laugh]}};
+\def\lb{7.14}
+\foreach \w [count=\k from 0] in {believe,that?,,That's,ridiculous.}{
+  \node[lab] at ({\lb+(\k+0.3)*\cw},{\gy+0.05}) {\itshape\w};}
+\node[lab, text=barB] at ({\lb+2.3*\cw},{\gy+0.05}) {\texttt{[laugh]}};
+\foreach \h [count=\k from 0] in {0.08,0.28,0.42,0.2,0.06}{
+  \ifnum\k=2 \def\bc{barB}\else\def\bc{barL}\fi
+  \fill[\bc] ({\lb+\k*\cw+0.05},-2.66) rectangle ++(0.3,\h);}
+\draw[ink2, line width=0.5pt] (\lb,-2.66) -- ++({5*\cw},0);
+\draw[arr] ({\lb+2.5*\cw},-2.76) -- ({\lb+2.5*\cw},-3.38);
+\node[note, anchor=west, inner sep=2pt] at ({\lb+2.5*\cw+0.06},-3.05) {$+\,b$ on the tag};
+\foreach \h [count=\k from 0] in {0.06,0.19,0.42,0.13,0.04}{
+  \ifnum\k=2 \def\bc{barB}\else\def\bc{barL}\fi
+  \fill[\bc] ({\lb+\k*\cw+0.05},-4.36) rectangle ++(0.3,\h);}
+\fill[bgreen] ({\lb+2*\cw+0.05},-3.94) rectangle ++(0.3,0.46);
+\draw[ink2, line width=0.5pt] (\lb,-4.36) -- ++({5*\cw},0);
+\node[note] at ({\lb+2.5*\cw},-4.69) {attention at step $t$};
 
 % ======================= stage 3: presence guidance =======================
 \node[num] at (10.77,-0.36) {3}; \node[head] at (11.03,-0.475) {Presence guidance};
