@@ -17,7 +17,7 @@ We follow the protocol of NVV-SuperBench for NVV realization and established zer
 \item \textbf{NVV realization:} F1 score, where a requested NVV is \emph{verified} when an audio language model, Qwen3.8-Omni-Flash \citep{qwen2025omni}, detects it within two words of its intended position, and misplaced or unrequested NVVs count as false positives.
 \item \textbf{Linguistic intelligibility:} word error rate (WER) of Whisper large-v3 \citep{radford2023whisper} transcripts.
 \item \textbf{Speaker similarity:} cosine similarity (SIM-o) between WavLM-based speaker embeddings \citep{chen2022wavlm,desplanques2020ecapa} of the synthesized speech and the reference voice.
-\item \textbf{Acoustic naturalness:} UTMOS \citep{saeki2022utmos}.
+\item \textbf{Acoustic naturalness:} mean opinion score predicted by UTMOS \citep{saeki2022utmos}.
 \item \textbf{Efficiency:} real-time factor (RTF), the ratio of generation time to audio duration. Presence guidance requires an additional conditioning branch for the untagged input, whereas attention excitation requires no additional forward pass.
 \end{itemize}
 \phantomsection\label{sec:listen-setup}For subjective evaluation, listeners judge whether the requested vocalization occurs at its intended position and rate the naturalness of each intervention against native decoding of the same utterance (CMOS). Scoring, aggregation, and listening test procedures are deferred to Appendices~\ref{app:eval} and~\ref{app:listen}. \textcolor{blue}{TODO: cite Qwen3.8-Omni itself; number of listeners and ratings per clip.}
