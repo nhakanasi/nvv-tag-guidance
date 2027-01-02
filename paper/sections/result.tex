@@ -15,19 +15,19 @@
     % Seed 0. F1: verifier Qwen3.8-Omni-Flash, audio before the prompt, one run.
     % RTF: colab/rtf.csv; VoxCPM2-NVV was not in that run, so its RTF is from an earlier session on another GPU.
     CosyVoice~2 & native & 0.562 & \textbf{4.3} & \textbf{0.75} & \textbf{4.38} & 0.537 & \underline{4.0} & \textbf{0.74} & \textbf{4.37} & \textbf{1.20} \\
-                & presence & \underline{0.613} & \underline{5.3} & \underline{0.74} & 4.30 & \textbf{0.661} & 5.0 & \textbf{0.74} & \underline{4.31} & 1.41 \\
                 & excitation & 0.577 & \textbf{4.3} & \textbf{0.75} & \underline{4.31} & 0.612 & \textbf{3.4} & \textbf{0.74} & 4.26 & \underline{1.22} \\
-                & pres.\,+\,exc. & \textbf{0.673} & 5.6 & \underline{0.74} & 4.18 & \underline{0.639} & 6.2 & \underline{0.73} & 4.13 & 1.43 \\
+                & presence & \underline{0.613} & \underline{5.3} & \underline{0.74} & 4.30 & \textbf{0.661} & 5.0 & \textbf{0.74} & \underline{4.31} & 1.41 \\
+                & exc.\,+\,pres. & \textbf{0.673} & 5.6 & \underline{0.74} & 4.18 & \underline{0.639} & 6.2 & \underline{0.73} & 4.13 & 1.43 \\
     \midrule
     Chatterbox  & native & 0.810 & 2.8 & \textbf{0.70} & \textbf{4.02} & 0.874 & 2.6 & \textbf{0.70} & \textbf{4.06} & \textbf{0.67} \\
-                & presence & \underline{0.936} & \textbf{2.3} & \textbf{0.70} & 3.76 & \underline{0.926} & \textbf{2.1} & \textbf{0.70} & 3.74 & 1.11 \\
                 & excitation & 0.915 & 2.8 & \textbf{0.70} & \underline{3.90} & 0.862 & \underline{2.5} & \textbf{0.70} & \underline{3.89} & \underline{0.69} \\
-                & pres.\,+\,exc. & \textbf{0.955} & \underline{2.7} & \underline{0.69} & 3.46 & \textbf{0.964} & 2.6 & \underline{0.69} & 3.45 & 1.14 \\
+                & presence & \underline{0.936} & \textbf{2.3} & \textbf{0.70} & 3.76 & \underline{0.926} & \textbf{2.1} & \textbf{0.70} & 3.74 & 1.11 \\
+                & exc.\,+\,pres. & \textbf{0.955} & \underline{2.7} & \underline{0.69} & 3.46 & \textbf{0.964} & 2.6 & \underline{0.69} & 3.45 & 1.14 \\
     \midrule
     VoxCPM2-NVV & native & 0.719 & \underline{2.5} & \textbf{0.68} & \textbf{4.07} & 0.713 & 2.8 & \textbf{0.67} & \textbf{4.09} & \textbf{0.42} \\
-                & presence & \underline{0.847} & \textbf{2.3} & \textbf{0.68} & 3.98 & \underline{0.807} & \textbf{2.4} & \underline{0.66} & 3.99 & \underline{0.51} \\
                 & excitation & 0.778 & 2.9 & \textbf{0.68} & \underline{4.03} & 0.756 & \underline{2.5} & \underline{0.66} & \underline{4.05} & \textbf{0.42} \\
-                & pres.\,+\,exc. & \textbf{0.855} & \underline{2.5} & \textbf{0.68} & 3.91 & \textbf{0.847} & 2.9 & \underline{0.66} & 3.94 & \underline{0.51} \\
+                & presence & \underline{0.847} & \textbf{2.3} & \textbf{0.68} & 3.98 & \underline{0.807} & \textbf{2.4} & \underline{0.66} & 3.99 & \underline{0.51} \\
+                & exc.\,+\,pres. & \textbf{0.855} & \underline{2.5} & \textbf{0.68} & 3.91 & \textbf{0.847} & 2.9 & \underline{0.66} & 3.94 & \underline{0.51} \\
     \bottomrule
   \end{tabular}
   \caption{Objective results on the two English test sets. Rows compare only within a model. WER in \%. Bold: best; underlined: second.}
@@ -54,21 +54,21 @@ The gains have a cost. UTMOS falls with every method on every model, most with t
     \midrule
     \multicolumn{5}{l}{\emph{CosyVoice~2}} \\
     \quad native & 0.20 & 0.20 & 0.00 & ref. \\
-    \quad presence & 0.40 & 0.60 & 0.00 & $+0.50$ {\scriptsize $[-0.50, +2.00]$} \\
     \quad excitation & 0.80 & 0.80 & 0.00 & $+0.08$ {\scriptsize $[-0.71, +0.77]$} \\
-    \quad pres.\,+\,exc. & 0.40 & 0.40 & 0.00 & $+0.38$ {\scriptsize $[-1.00, +1.25]$} \\
+    \quad presence & 0.40 & 0.60 & 0.00 & $+0.50$ {\scriptsize $[-0.50, +2.00]$} \\
+    \quad exc.\,+\,pres. & 0.40 & 0.40 & 0.00 & $+0.38$ {\scriptsize $[-1.00, +1.25]$} \\
     \addlinespace
     \multicolumn{5}{l}{\emph{Chatterbox Turbo}} \\
     \quad native & 1.00 & 1.00 & 0.00 & ref. \\
-    \quad presence & 1.00 & 1.00 & 0.00 & $+0.07$ {\scriptsize $[-0.75, +0.80]$} \\
     \quad excitation & 1.00 & 1.00 & 0.00 & $-0.23$ {\scriptsize $[-1.17, +0.62]$} \\
-    \quad pres.\,+\,exc. & 0.80 & 0.80 & 0.00 & $-0.15$ {\scriptsize $[-1.00, +0.67]$} \\
+    \quad presence & 1.00 & 1.00 & 0.00 & $+0.07$ {\scriptsize $[-0.75, +0.80]$} \\
+    \quad exc.\,+\,pres. & 0.80 & 0.80 & 0.00 & $-0.15$ {\scriptsize $[-1.00, +0.67]$} \\
     \addlinespace
     \multicolumn{5}{l}{\emph{VoxCPM2-NVV}} \\
     \quad native & 0.60 & 0.60 & 0.00 & ref. \\
-    \quad presence & 1.00 & 1.00 & 0.00 & $+0.50$ {\scriptsize $[-0.14, +1.10]$} \\
     \quad excitation & 0.80 & 0.80 & 0.00 & $+0.23$ {\scriptsize $[-0.17, +0.75]$} \\
-    \quad pres.\,+\,exc. & 1.00 & 1.00 & 0.00 & $-0.15$ {\scriptsize $[-0.83, +0.62]$} \\
+    \quad presence & 1.00 & 1.00 & 0.00 & $+0.50$ {\scriptsize $[-0.14, +1.10]$} \\
+    \quad exc.\,+\,pres. & 1.00 & 1.00 & 0.00 & $-0.15$ {\scriptsize $[-0.83, +0.62]$} \\
     \bottomrule
   \end{tabular}
   \caption{Listening tests. \textcolor{blue}{Preliminary: two listeners and five NVV-SuperBench utterances per row, so a clip counts only when both agree; 13--14 ratings per CMOS value.} Acc.: share of clips heard with the requested sound at its position; pres.: at its position or elsewhere; unreq.: with an NVV that was not requested. CMOS: naturalness against native decoding of the same utterance, from $-3$ to $+3$, with its 95\% confidence interval. \textcolor{blue}{TODO: the full test, with 20 utterances per model (5 ratings per clip for accuracy, at least 6 for CMOS); Fleiss' $\kappa$; verifier--listener Cohen's $\kappa$.}}
@@ -89,19 +89,19 @@ The gains have a cost. UTMOS falls with every method on every model, most with t
     \toprule
     Variant & F1 $\uparrow$ & WER $\downarrow$ & SIM-o $\uparrow$ & Out $\downarrow$ \\
     \midrule
-    \multicolumn{5}{l}{\emph{Presence guidance}} \\
-    \quad ours ($\bar x$: no tag) & \ph & \ph & \ph & \ph \\
-    \quad $\bar x$: similar tag & \ph & \ph & \ph & \ph \\
-    \quad $\bar x$: random tag & \ph & \ph & \ph & \ph \\
-    \quad $\bar x$: empty text & \ph & \ph & \ph & \ph \\
-    \quad all 32 steps & \ph & \ph & \ph & \ph \\
-    \addlinespace
     \multicolumn{5}{l}{\emph{Attention excitation}} \\
     \quad ours (tag, steps 1--8) & \ph & \ph & \ph & \ph \\
     \quad previous word & \ph & \ph & \ph & \ph \\
     \quad first word & \ph & \ph & \ph & \ph \\
     \quad steps 9--32 & \ph & \ph & \ph & \ph \\
     \quad steps 25--32 & \ph & \ph & \ph & \ph \\
+    \addlinespace
+    \multicolumn{5}{l}{\emph{Presence guidance}} \\
+    \quad ours ($\bar x$: no tag) & \ph & \ph & \ph & \ph \\
+    \quad $\bar x$: similar tag & \ph & \ph & \ph & \ph \\
+    \quad $\bar x$: random tag & \ph & \ph & \ph & \ph \\
+    \quad $\bar x$: empty text & \ph & \ph & \ph & \ph \\
+    \quad all 32 steps & \ph & \ph & \ph & \ph \\
     \addlinespace
     \multicolumn{5}{l}{\emph{Window (both methods)}} \\
     \quad ours ($\delta = 0.3$\,s) & \ph & \ph & \ph & \ph \\
@@ -113,9 +113,9 @@ The gains have a cost. UTMOS falls with every method on every model, most with t
   \label{tab:ablation}
 \end{table}
 
-\paragraph{Presence guidance.} \textcolor{blue}{TODO: Table~\ref{tab:ablation}: which counterfactual works (the tag removed against a similar tag, a random tag, or no text, i.e.\ whether a CFG boost inside the window suffices); whether acting after step $K$ adds anything.}
-
 \paragraph{Attention excitation.} \textcolor{blue}{TODO: Table~\ref{tab:ablation}: that the bias must target the tag (other words fix about as many utterances as they break); that it must start early (steps 9--32 keep the gain, 25--32 lose it).}
+
+\paragraph{Presence guidance.} \textcolor{blue}{TODO: Table~\ref{tab:ablation}: which counterfactual works (the tag removed against a similar tag, a random tag, or no text, i.e.\ whether a CFG boost inside the window suffices); whether acting after step $K$ adds anything.}
 
 \paragraph{Window and sensitivity.} \textcolor{blue}{TODO: Table~\ref{tab:ablation}: acting on every frame costs speaker similarity and changes more of the clip; the attention mask matches the duration window at extra cost. In one sentence each, from runs not tabulated: F1 stays within \ph{} of ours for $\lambda \in \{1, 4\}$, $b \in \{1, 4\}$ and $\delta \in \{0, 0.6\,\mathrm{s}\}$; on CosyVoice~2, a duration window in place of the read position gives F1 \ph{} against \ph, so the window must follow the model's own alignment, and reversing either method's sign lowers F1 below native decoding.}
 
