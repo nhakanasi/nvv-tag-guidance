@@ -41,13 +41,13 @@
 
 % ======================= inputs =======================
 % one block per branch: a heading in the colour of the stage titles, the text, the speech
-\node[head] at (0.04,{\yT+0.86}) {Tagged text $\boldsymbol{x}$};
+\node[head, font=\fsn\bfseries] at (0.04,{\yT+0.82}) {Tagged text $\boldsymbol{x}$};
 \node[anchor=base west, inner sep=0pt, font=\fsx] (ta) at (0.04,{\yT+0.4}) {\itshape\ldots{}that?};
 \node[anchor=base west, inner xsep=1pt, inner ysep=1.8pt, font=\fsx, fill=barM!35, text=barN, rounded corners=1pt]
   (tb) at ([xshift=1.2pt]ta.base east) {\texttt{[laugh]}};
 \node[anchor=base west, inner sep=0pt, font=\fsx] at ([xshift=1.2pt]tb.base east) {\itshape That's\ldots};
 \ovspeech{\yT}
-\node[head] at (0.04,{\yB+0.86}) {Untagged text $\boldsymbol{\bar{x}}$};
+\node[head, font=\fsn\bfseries] at (0.04,{\yB+0.82}) {Untagged text $\boldsymbol{\bar{x}}$};
 \node[anchor=base west, inner sep=0pt, font=\fsx] at (0.04,{\yB+0.4}) {\itshape\ldots{}that? That's\ldots};
 \ovspeech{\yB}
 
