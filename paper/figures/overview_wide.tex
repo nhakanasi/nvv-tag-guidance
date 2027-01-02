@@ -60,37 +60,40 @@
 % ======================= stage 1: localization (centre line 5.05) =======================
 \begin{scope}[xshift=0.1cm]
 \node[head] at (3.32,-0.36) {Localization};
+% the window is a span of TEXT positions: from the word before the tag to the word after it (the margin of
+% delta tokens is not drawn). It is drawn first, so the attention lies on top of it.
+\def\lx{4.18}\def\cw{0.32}\def\rh{0.2}\pgfmathsetmacro{\gy}{\yT+4.5*\rh}
+\fill[white] (\lx,\gy) rectangle ++({5*\cw},{-8*\rh});
+\fill[wgreenL] ({\lx+\cw},\gy) rectangle ({\lx+4*\cw},{\gy-5*\rh});
 % attention of the steps generated so far (rows 0-4); the current step (row 4) lies on the tagged axis
-\def\lx{4.25}\def\cw{0.32}\def\rh{0.2}\pgfmathsetmacro{\gy}{\yT+4.5*\rh}
 \foreach \r in {0,...,4}{
   \foreach \c in {0,...,4}{
     \pgfmathsetmacro{\a}{{0,0.3,0.8,1.2,2}[\r]}
-    \pgfmathsetmacro{\v}{85*exp(-((\c-\a)^2)/0.35)*(\c==2 ? 0.35 : 1)}
-    \ifnum\r>1 \def\bg{wgreenL}\else\def\bg{white}\fi
-    \fill[barB!\v!\bg] ({\lx+\c*\cw},{\gy-\r*\rh}) rectangle ++(\cw,-\rh);}}
+    \pgfmathsetmacro{\v}{0.85*exp(-((\c-\a)^2)/0.35)*(\c==2 ? 0.35 : 1)}
+    \fill[barB, fill opacity=\v] ({\lx+\c*\cw},{\gy-\r*\rh}) rectangle ++(\cw,-\rh);}}
 \foreach \c in {1,...,4}{\draw[white, line width=0.4pt] ({\lx+\c*\cw},\gy) -- ++(0,{-5*\rh});}
 \foreach \r in {1,...,4}{\draw[white, line width=0.4pt] (\lx,{\gy-\r*\rh}) -- ++({5*\cw},0);}
 \draw[ink2, line width=0.4pt] (\lx,\gy) rectangle ++({5*\cw},{-5*\rh});
 \draw[ink2!60, densely dotted, line width=0.4pt] (\lx,{\gy-5*\rh}) rectangle ++({5*\cw},{-3*\rh});
 \node[font=\fsx, inner sep=1pt, text=ink2] at ({\lx+2.5*\cw},{\gy-6.5*\rh}) {not generated yet};
-% window: the steps at which the read position lies around the tag
-\draw[wgreen, line width=1.1pt] ({\lx-0.03},{\gy-2*\rh}) rectangle ({\lx+5*\cw+0.03},{\gy-5*\rh});
+\draw[wgreen, line width=1.1pt] ({\lx+\cw},{\gy+0.03}) rectangle ({\lx+4*\cw},{\gy-5*\rh-0.03});
 % read position: the most attended text token at each step
 \foreach \r/\c in {0/0,1/0,2/1,3/1,4/2}{
   \draw[ink, line width=0.5pt] ({\lx+\c*\cw+0.014},{\gy-\r*\rh-0.014}) rectangle ({\lx+(\c+1)*\cw-0.014},{\gy-(\r+1)*\rh+0.014});}
 \foreach \w [count=\k from 0] in {believe,that?,,That's,ridiculous.}{
-  \node[lab] at ({\lx+(\k+0.35)*\cw},{\gy+0.03}) {\itshape\w};}
-\node[lab, text=barB] at ({\lx+2.35*\cw},{\gy+0.03}) {\texttt{[laugh]}};
+  \node[lab] at ({\lx+(\k+0.35)*\cw},{\gy+0.05}) {\itshape\w};}
+\node[lab, text=barB] at ({\lx+2.35*\cw},{\gy+0.05}) {\texttt{[laugh]}};
 \node[note, anchor=east] at ({\lx-0.06},\yT) {$t$};
-\draw[decorate, decoration={brace, amplitude=2.5pt}, wgreen, line width=0.7pt]
-  ({\lx+5*\cw+0.1},{\gy-2*\rh}) -- ({\lx+5*\cw+0.1},{\gy-5*\rh});
+% the indicator of each step: 1 when its read position lies in the window
+\node[font=\fsx, inner sep=0pt, anchor=south] at ({\lx+5*\cw+0.2},{\gy+0.04}) {$h_t$};
+\foreach \r/\h in {0/0,1/0,2/1,3/1,4/1}{
+  \node[font=\fontsize{5.5}{6}\selectfont, inner sep=0pt] at ({\lx+5*\cw+0.2},{\gy-(\r+0.5)*\rh}) {\h};}
 % legend, inside the box, under the grid
-\draw[ink, line width=0.5pt] (3.534,{\yT-1.144}) rectangle ++(0.292,-0.172);
-\node[note, anchor=west] at (3.89,{\yT-1.23}) {read position $r_t$};
-\fill[wgreenL] (3.534,{\yT-1.524}) rectangle ++(0.292,-0.172);
-\draw[wgreen, line width=0.8pt] (3.534,{\yT-1.524}) rectangle ++(0.292,-0.172);
-\node[note, anchor=west] at (3.89,{\yT-1.61}) {window: $h_t^{\mathrm{AE}}, h_t^{\mathrm{PG}} = 1$};
-
+\draw[ink, line width=0.5pt] (3.394,{\yT-1.144}) rectangle ++(0.292,-0.172);
+\node[note, anchor=west] at (3.75,{\yT-1.23}) {read position $r_t$};
+\fill[wgreenL] (3.394,{\yT-1.524}) rectangle ++(0.292,-0.172);
+\draw[wgreen, line width=0.8pt] (3.394,{\yT-1.524}) rectangle ++(0.292,-0.172);
+\node[note, anchor=west] at (3.75,{\yT-1.61}) {window: $h_t = 1$ if $r_t$ is inside};
 \end{scope}
 
 % ======================= stage 2: attention excitation (centre line 9.5) =======================
