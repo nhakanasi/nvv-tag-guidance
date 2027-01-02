@@ -19,6 +19,13 @@
   lab/.style={rotate=50, anchor=south west, inner sep=1pt, font=\tiny}]
 \def\yT{-2.5}\def\yB{-5.2}\def\yG{-3.85}
 
+% one box per stage, drawn first so that everything else lies on top. Stages 1 and 3 span both rows;
+% stage 2 spans only the tagged row, so the untagged branch passes under it
+\tikzset{stage/.style={draw=ink2!40, line width=0.5pt, fill=ink2!4, rounded corners=1.5pt}}
+\draw[stage] (-0.18,0.02) rectangle (5.62,{\yB-0.62});
+\draw[stage] (5.82,0.02) rectangle (9.86,{\yT-2.08});
+\draw[stage] (10.14,0.02) rectangle (16.2,{\yB-0.62});
+
 % \ovbars{x0}{axis}{heights}{highlighted bar}{its colour}: a bar chart centred on an axis (baseline 0.28 below it);
 % it spans x0-0.06 .. x0+1.32, is centred on x0+0.63, and its third bar (the tag) on x0+0.52
 \def\ovbars#1#2#3#4#5{%
@@ -27,7 +34,7 @@
     \fill[\bc] ({#1+\k*0.22},{#2-0.28}) rectangle ++(0.16,\h);}
   \draw[ink2, line width=0.4pt] ({#1-0.06},{#2-0.28}) -- ++(1.38,0);}
 % \ovhead{x}{width}{title}: a stage header with a rule under it
-\def\ovhead#1#2#3{\node[head] at (#1,-0.3) {#3}; \draw[ink2, line width=0.4pt] (#1,-0.52) -- ++(#2,0);}
+\def\ovhead#1#2#3{\node[head] at (#1,-0.32) {#3};}
 
 % ======================= stage 1: inputs and localization =======================
 \ovhead{0}{5.5}{Inputs and localization}
@@ -73,7 +80,7 @@
 
 % ======================= stage 2: attention excitation =======================
 % vertical, on the centre line of the stage (x = 7.9): native attention above the tagged axis, excited below it
-\ovhead{5.9}{4.0}{Attention excitation}
+\ovhead{6.0}{4.0}{Attention excitation}
 \node[note] at (7.9,{\yT+1.32}) {attention of step $t$ to the text};
 \ovbars{7.27}{\yT+0.85}{0.12,0.34,0.1,0.22,0.07,0.04}{2}{barB}
 \draw[arr] (7.79,{\yT+0.5}) -- (7.79,{\yT-0.5});
@@ -84,7 +91,7 @@
 \node[font=\tiny, inner sep=1pt] at (7.9,{\yT-1.78}) {$\tilde{\phi}_{tj} = \phi_{tj} + b\, h_t^{\mathrm{AE}}\, \mathds{1}[\, j \in \mathcal{J}_{\text{tag}} \,]$};
 
 % ======================= stage 3: presence guidance =======================
-\ovhead{10.3}{5.8}{Presence guidance}
+\ovhead{10.32}{5.8}{Presence guidance}
 \node[inner sep=1pt, font=\scriptsize] at (13.2,-1.02)
   {$\hat{f}_t = \tilde{f}_{0,t} + \lambda\, h_t^{\mathrm{PG}} \big( \tilde{f}_\theta(x, s_t) - f_\theta(\bar{x}, s_t) \big)$};
 % the two predictions, one per branch
