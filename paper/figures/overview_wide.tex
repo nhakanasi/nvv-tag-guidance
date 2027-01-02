@@ -1,6 +1,11 @@
 % Overview figure, two columns wide, read left to right, in the plain styling of figures/overview.tex:
 % attention and highlighted units in tagblue, window in wgreen (wgreenL band), excitation bias in bgreen,
 % untagged branch in navy, everything else in ink / ink2 on white. No filled panels.
+% bar charts: one family of blues
+\definecolor{barL}{HTML}{B5D2F3}
+\definecolor{barM}{HTML}{6AA5EA}
+\definecolor{barB}{HTML}{2A66B8}
+\definecolor{barN}{HTML}{0D366B}
 \begin{tikzpicture}[font=\scriptsize, x=1cm, y=1cm, text=ink, >={Stealth[length=3pt]},
   head/.style={anchor=west, font=\scriptsize\bfseries, inner sep=0pt},
   note/.style={font=\tiny, inner sep=1pt},
@@ -10,7 +15,7 @@
 % \ovbars{x0}{baseline}{heights}{highlighted bar}{its colour}: a small bar chart on a baseline
 \def\ovbars#1#2#3#4#5{%
   \foreach \h [count=\k from 0] in {#3}{
-    \ifnum\k=#4 \def\bc{#5}\else\def\bc{ink2!55}\fi
+    \ifnum\k=#4 \def\bc{#5}\else\def\bc{barL}\fi
     \fill[\bc] ({#1+\k*0.22},#2) rectangle ++(0.16,\h);}
   \draw[ink2, line width=0.4pt] ({#1-0.06},#2) -- ++({0.22*6+0.06},0);}
 % \ovhead{x}{width}{title}: a column header with a rule under it
@@ -62,10 +67,10 @@
 \begin{scope}[shift={(6.55,0)}]
 \ovhead{0}{2.65}{Attention excitation}
 \node[note] at (1.32,-0.95) {attention to the text at step $t$};
-\ovbars{0.62}{-1.65}{0.12,0.34,0.1,0.22,0.07,0.04}{2}{tagblue}
+\ovbars{0.62}{-1.65}{0.12,0.34,0.1,0.22,0.07,0.04}{2}{barB}
 \draw[arr] (1.32,-1.77) -- (1.32,-2.3);
 \node[anchor=west, inner sep=2pt, font=\tiny] at (1.36,-2.03) {$+\,b$ on the tag};
-\ovbars{0.62}{-3.1}{0.09,0.24,0.1,0.16,0.05,0.03}{2}{tagblue}
+\ovbars{0.62}{-3.1}{0.09,0.24,0.1,0.16,0.05,0.03}{2}{barB}
 \fill[bgreen] ({0.62+2*0.22},-3.0) rectangle ++(0.16,0.52);
 \node[font=\tiny, inner sep=1pt] at (1.14,-3.26) {\texttt{[laugh]}};
 \node[note] at (1.32,-3.68) {while $h_t^{\mathrm{AE}} = 1$};
@@ -74,10 +79,10 @@
 % ================= presence guidance =================
 \begin{scope}[shift={(9.8,0)}]
 \ovhead{0}{2.75}{Presence guidance}
-\ovbars{0.2}{-1.55}{0.2,0.3,0.16,0.46,0.12,0.16}{3}{tagblue}
+\ovbars{0.2}{-1.55}{0.2,0.3,0.16,0.46,0.12,0.16}{3}{barB}
 \node[anchor=west, inner sep=1pt, font=\tiny] at (1.62,-1.35) {$\tilde{f}_\theta(x, s_t)$};
 \node[font=\small, inner sep=0pt] at (0.83,-1.9) {$-$};
-\ovbars{0.2}{-2.8}{0.26,0.34,0.22,0.08,0.18,0.22}{3}{tagblue}
+\ovbars{0.2}{-2.8}{0.26,0.34,0.22,0.08,0.18,0.22}{3}{barM}
 \node[anchor=west, inner sep=1pt, font=\tiny] at (1.62,-2.6) {$f_\theta(\bar{x}, s_t)$};
 \node[note] at (0.95,-3.32) {contrast, scaled by $\lambda$};
 \node[note] at (0.95,-3.68) {while $h_t^{\mathrm{PG}} = 1$};
@@ -86,7 +91,7 @@
 % ================= combined decoding =================
 \begin{scope}[shift={(13.15,0)}]
 \ovhead{0}{2.85}{Combined decoding}
-\ovbars{0.76}{-1.55}{0.16,0.22,0.1,0.7,0.07,0.12}{3}{tagblue}
+\ovbars{0.76}{-1.55}{0.16,0.22,0.1,0.7,0.07,0.12}{3}{barN}
 \node[align=center, inner sep=1pt, font=\tiny] at (1.42,-2.02) {$\hat{f}_t = \tilde{f}_{0,t} \, + $\\[1pt]$\lambda\, h_t^{\mathrm{PG}} \cdot{}$contrast};
 \draw[arr] (0.95,-2.38) -- (0.95,-2.98);
 \node[anchor=west, align=left, inner sep=2pt, font=\tiny] at (1.0,-2.66) {native sampling\\[-1pt]or solver};
