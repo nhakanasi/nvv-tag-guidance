@@ -16,7 +16,7 @@
   note/.style={font=\tiny, inner sep=1pt},
   arr/.style={->, draw=ink2, line width=0.6pt},
   lab/.style={rotate=50, anchor=south west, inner sep=1pt, font=\tiny}]
-\def\yT{-2.35}\def\yB{-4.1}\def\yG{-3.225}
+\def\yT{-2.5}\def\yB{-5.2}\def\yG{-3.85}
 
 % \ovbars{x0}{axis}{heights}{highlighted bar}{its colour}: a bar chart centred on an axis (baseline 0.28 below it);
 % it spans x0-0.06 .. x0+1.32
@@ -69,23 +69,23 @@
 \draw[decorate, decoration={brace, amplitude=2.5pt}, wgreen, line width=0.7pt]
   ({\lx+5*\cw+0.1},{\gy-2*\rh}) -- ({\lx+5*\cw+0.1},{\gy-5*\rh});
 \node[anchor=west, inner sep=1pt, font=\tiny] at ({\lx+5*\cw+0.2},{\gy-3.5*\rh}) {window};
-\draw[ink, line width=0.5pt] (0.014,{\yT-0.876}) rectangle ++(0.292,-0.172);
-\node[note, anchor=west] at (0.36,{\yT-0.96}) {read position $r_t$ (most attended token)};
-\node[note, anchor=west] at (0,{\yT-1.24}) {$h_t^{\mathrm{AE}}, h_t^{\mathrm{PG}} = 1$ if it is in the window, else $0$};
+\draw[ink, line width=0.5pt] (0.014,{\yT-0.986}) rectangle ++(0.292,-0.172);
+\node[note, anchor=west] at (0.36,{\yT-1.07}) {read position $r_t$ (most attended token)};
+\node[note, anchor=west] at (0,{\yT-1.42}) {$h_t^{\mathrm{AE}}, h_t^{\mathrm{PG}} = 1$ if it is in the window, else $0$};
 \end{scope}
 
 % ================= attention excitation =================
 % vertical: native attention above the tagged axis, excited attention below it; the bias arrow crosses the axis,
 % from the tag's bar to the tag's bar (x = chart x0 + 0.52)
 \ovhead{6.4}{3.26}{Attention excitation}
-\node[note] at (8.03,{\yT+1.08}) {attention of step $t$ to the text};
-\ovbars{6.9}{\yT+0.7}{0.12,0.34,0.1,0.22,0.07,0.04}{2}{barB}
-\draw[arr] (7.42,{\yT+0.36}) -- (7.42,{\yT-0.36});
+\node[note] at (7.53,{\yT+1.32}) {attention of step $t$ to the text};
+\ovbars{6.9}{\yT+0.85}{0.12,0.34,0.1,0.22,0.07,0.04}{2}{barB}
+\draw[arr] (7.42,{\yT+0.5}) -- (7.42,{\yT-0.5});
 \node[anchor=west, inner sep=2pt, font=\tiny] at (7.48,\yT) {$+\,b$ on the tag};
-\ovbars{6.9}{\yT-0.75}{0.09,0.24,0.1,0.16,0.05,0.03}{2}{barB}
-\fill[bgreen] ({6.9+2*0.22},{\yT-0.93}) rectangle ++(0.16,0.52);
-\node[font=\tiny, inner sep=1pt, text=barB] at (7.42,{\yT-1.18}) {\texttt{[laugh]}};
-\node[font=\tiny, inner sep=1pt] at (8.03,{\yT-1.46}) {$\tilde{\phi}_{tj} = \phi_{tj} + b\, h_t^{\mathrm{AE}}\, \mathds{1}[\, j \in \mathcal{J}_{\text{tag}} \,]$};
+\ovbars{6.9}{\yT-0.9}{0.09,0.24,0.1,0.16,0.05,0.03}{2}{barB}
+\fill[bgreen] ({6.9+2*0.22},{\yT-1.08}) rectangle ++(0.16,0.52);
+\node[font=\tiny, inner sep=1pt, text=barB] at (7.42,{\yT-1.34}) {\texttt{[laugh]}};
+\node[font=\tiny, inner sep=1pt] at (7.9,{\yT-1.78}) {$\tilde{\phi}_{tj} = \phi_{tj} + b\, h_t^{\mathrm{AE}}\, \mathds{1}[\, j \in \mathcal{J}_{\text{tag}} \,]$};
 
 % ================= presence guidance and the combined rule =================
 \ovhead{10.1}{2.45}{Presence guidance}
@@ -101,8 +101,8 @@
 \node[circle, draw=ink2, line width=0.5pt, inner sep=0pt, minimum size=0.24cm] (sum) at (12.86,\yG) {};
 \draw[arr] (11.56,\yT) -- (sum.north west);
 \draw[arr, draw=navy] (11.56,\yB) -- (sum.south west);
-\node[font=\tiny, inner sep=0pt] at (12.56,{\yG+0.07}) {$+$};
-\node[font=\tiny, inner sep=0pt] at (12.56,{\yG-0.07}) {$-$};
+\node[font=\tiny, inner sep=0pt] at (12.6,{\yG+0.24}) {$+$};
+\node[font=\tiny, inner sep=0pt] at (12.6,{\yG-0.24}) {$-$};
 % the guided prediction and the next speech unit
 \ovbars{13.4}{\yG}{0.16,0.22,0.1,0.7,0.07,0.12}{3}{barN}
 \draw[arr] (sum.east) -- (13.28,\yG);
@@ -119,8 +119,8 @@
 \draw[arr] (2.38,\yT) -- (2.76,\yT);
 \draw[arr] (5.8,\yT) -- (7.34,\yT);
 \node[font=\tiny, inner sep=1pt, anchor=south] at (6.35,{\yT+0.04}) {$h_t^{\mathrm{AE}}$};
-\draw[arr, rounded corners=2pt] (8.3,{\yT-0.75}) -- (9.78,{\yT-0.75}) -- (9.78,\yT) -- (10.04,\yT);
+\draw[arr, rounded corners=2pt] (8.3,{\yT-0.9}) -- (9.7,{\yT-0.9}) -- (9.7,\yT) -- (10.04,\yT);
 % untagged branch, on its axis: the same model, without the tag and without any intervention
 \draw[arr, draw=navy] (1.7,\yB) -- (10.04,\yB);
-\node[note, anchor=south, inner sep=1.5pt] at (4.35,\yB) {untagged branch: the same model, with no intervention};
+\node[note, anchor=south, inner sep=2pt] at (6.0,\yB) {untagged branch: the same model, with no intervention};
 \end{tikzpicture}
