@@ -5,7 +5,7 @@ Drawing on the observations in Section~\ref{sec:background}, we propose LACE-NV,
 
 \begin{figure*}[t]
   \centering
-  \resizebox{\textwidth}{!}{\input{figures/overview_wide.tex}}
+  \input{figures/overview_wide.tex}
   \caption{Overview of LACE-NV at decoding step \(t\), in three stages. (1) The read position \(r_t\), the most attended text token, determines whether the step lies in the window around the tag, in which case \(h_t^{\mathrm{AE}} = h_t^{\mathrm{PG}} = 1\). (2) Inside the window, attention excitation adds a bias \(b\) to the attention on the tag's tokens in the tagged branch. (3) Presence guidance contrasts the resulting prediction \(\tilde{f}_\theta(x, s_t)\) with the prediction \(f_\theta(\bar{x}, s_t)\) of an untagged branch, the same model given the untagged text and the same generated speech, and adds their scaled difference to the native prediction \(\tilde{f}_{0,t}\). The model's own sampling or solver then produces the next speech unit from \(\hat{f}_t\). Predictions are token log-probabilities for discrete models and velocities for continuous ones.}
   \label{fig:overview}
 \end{figure*}
