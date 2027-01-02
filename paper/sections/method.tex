@@ -50,8 +50,6 @@ where \(p_{0,t}\) denotes the native distribution. Presence guidance thus prefer
 
 \paragraph{Continuous speech generation.} For models generating continuous latent patches through flow matching, the predictions are the velocities \(u_{t,\tau}\) and \(\bar{u}_{t,\tau}\) under \(x\) and \(\bar{x}\), and the contrast is applied whenever the native solver evaluates the conditional velocity at solver time \(\tau\). Both velocities are evaluated at the same intermediate latent state \(z_\tau\), solver time, and speech history, and the guided velocity is integrated along a single shared trajectory to generate the next latent patch.
 
-Presence guidance requires an additional conditioning branch for the untagged input, which receives the same generated speech as the tagged branch. We report the resulting real-time factors in Table~\ref{tab:main}.
-
 \subsection{Attention excitation}
 \label{sec:excite}
 While presence guidance reinforces NVV conditioning at the prediction level, attention excitation directly modulates the allocation of attention to the target tag within the autoregressive backbone. Since the tag influences speech generation through attention, reinforcing this pathway offers a complementary point of intervention. Building on prior work in attention steering \citep{zhang2024pasta}, we adopt the additive attention bias of InstABoost \citep{guardieiro2025instaboost} and restrict its application to the target region through the localization mechanism introduced in Section~\ref{sec:window}.
@@ -68,7 +66,7 @@ where \(b \geq 0\) controls the excitation strength. For an active intervention 
 \end{equation}
 Consequently, attention excitation multiplies the odds of attending to the target tag by \(e^b\) while preserving the relative attention weights within the tag and non-tag groups.
 
-We apply excitation across all layers and attention heads of the autoregressive language model encoding the input text, exclusively within the tagged branch. Attention excitation can be implemented through an additive attention mask and requires neither gradient-based optimization nor additional forward passes; Table~\ref{tab:main} reports the resulting real-time factors.
+We apply excitation across all layers and attention heads of the autoregressive language model encoding the input text, exclusively within the tagged branch. Attention excitation can be implemented through an additive attention mask and requires neither gradient-based optimization nor additional forward passes.
 
 \subsection{Combined decoding rule}
 \label{sec:combined}
