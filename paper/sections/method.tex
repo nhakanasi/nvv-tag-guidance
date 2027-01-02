@@ -6,7 +6,7 @@ Drawing on the observations in Section~\ref{sec:background}, we propose LACE-NV,
 \begin{figure*}[t]
   \centering
   \input{figures/overview_wide.tex}
-  \caption{Overview of LACE-NV at decoding step \(t\). (1)~The interventions are active (\(h_t = 1\)) while the read position \(r_t\) lies in the window around the tag. (2)~Attention excitation adds a bias \(b\) to the attention on the tag. (3)~Presence guidance contrasts the resulting prediction with that of an untagged branch (Eq.~\ref{eq:combined}; tildes mark predictions computed with excitation).}
+  \caption{Overview of LACE-NV at decoding step \(t\). (1)~The interventions are active (\(h_t = 1\)) while the read position \(r_t\) lies in the window around the tag. (2)~Attention excitation adds a bias \(b\) to the attention on the tag. (3)~Presence guidance contrasts the resulting prediction with that of an untagged branch.}
   \label{fig:overview}
 \end{figure*}
 
