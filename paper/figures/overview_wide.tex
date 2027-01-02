@@ -1,6 +1,6 @@
 % Overview figure, drawn at its printed width: 16 cm, the text width. Include it WITHOUT \resizebox, so that
 % the font sizes below are the sizes on the page (the caption is 10 pt):
-%   \fsh headings 9.5 pt bold, \fsn notes, labels and the combined rule 9 pt, \fsx example text, grid labels 8 pt
+%   \fsh headings 9 pt bold, \fsn notes, labels and the combined rule 8 pt, \fsx example text, grid labels 7 pt
 % The inputs stand on the left, the output on the right; between them, three boxed stages.
 % Two rows: the tagged branch (top), and the untagged branch (bottom), which passes under stages 1 and 2.
 % Boxes: all 3.65 wide, 0.45 apart: 2.45-6.1 (centre 4.275), 6.55-10.2 (centre 8.375), 10.65-14.3 (centre 12.475).
@@ -10,17 +10,17 @@
 \definecolor{barB}{HTML}{2A66B8}%
 \definecolor{barN}{HTML}{0D366B}%
 \definecolor{boxbg}{HTML}{F5F9FE}%
-\def\fsh{\fontsize{9.5}{11}\selectfont\bfseries}%
-\def\fsn{\fontsize{9}{10}\selectfont}%
-\def\fsx{\fontsize{8}{9}\selectfont}%
+\def\fsh{\fontsize{9}{10.5}\selectfont\bfseries}%
+\def\fsn{\fontsize{8}{9.5}\selectfont}%
+\def\fsx{\fontsize{7}{9}\selectfont}%
 \begin{tikzpicture}[font=\fsn, x=1cm, y=1cm, text=ink, >={Stealth[length=3.5pt]},
   head/.style={anchor=base west, font=\fsh, text=barN, inner sep=0pt},
   note/.style={font=\fsn, inner sep=1pt},
   arr/.style={->, draw=ink2, line width=0.7pt},
   lab/.style={rotate=50, anchor=south west, inner sep=1pt, font=\fsx},
   stage/.style={draw=barB, line width=0.8pt, fill=boxbg, rounded corners=3pt},
-  num/.style={circle, fill=barN, text=white, font=\fontsize{8}{8}\selectfont\bfseries, inner sep=0pt, minimum size=0.4cm}]
-\def\yT{-3.0}\def\yB{-5.85}\def\yG{-4.425}
+  num/.style={circle, fill=barN, text=white, font=\fontsize{7}{7}\selectfont\bfseries, inner sep=0pt, minimum size=0.36cm}]
+\def\yT{-3.05}\def\yB{-6.0}\def\yG{-4.525}
 \useasboundingbox (0,0.04) rectangle (16,{\yB-0.72});
 
 % \ovbars{x0}{axis}{heights}{highlighted bar}{colour}: bars on a baseline 0.3 below the axis; spans x0 .. x0+1.24,
@@ -39,11 +39,11 @@
 \draw[stage] (10.65,0.02) rectangle (14.3,{\yB-0.68});
 
 % ======================= inputs =======================
-\node[note, anchor=west] at (0,{\yT+1.14}) {tagged text $x$};
-\node[anchor=west, inner sep=1pt, font=\fsx, align=left] at (0,{\yT+0.58}) {\itshape \ldots{} that? {\color{barB}\upshape\texttt{[laugh]}}\\\itshape That's \ldots};
+\node[note, anchor=west] at (0,{\yT+1.16}) {tagged text $x$};
+\node[anchor=west, inner sep=1pt, font=\fsx, align=left] at (0,{\yT+0.62}) {\itshape \ldots{} that? {\color{barB}\upshape\texttt{[laugh]}}\\\itshape That's \ldots};
 \node[note, anchor=west] at (0,\yT) {speech $y_{<t}$};
 \ovunits{\yT}
-\node[note, anchor=west] at (0,{\yB+0.8}) {untagged text $\bar{x}$};
+\node[note, anchor=west] at (0,{\yB+0.84}) {untagged text $\bar{x}$};
 \node[anchor=west, inner sep=1pt, font=\fsx] at (0,{\yB+0.42}) {\itshape \ldots{} that? That's \ldots};
 \node[note, anchor=west] at (0,\yB) {speech $y_{<t}$};
 \ovunits{\yB}
@@ -51,7 +51,7 @@
 % ======================= stage 1: localization =======================
 \node[num] at (2.83,-0.36) {1}; \node[head] at (3.12,-0.475) {Localization};
 % the window is a span of TEXT positions, from the word before the tag to the word after it (margin not drawn)
-\def\lx{3.1}\def\cw{0.43}\def\rh{0.27}\pgfmathsetmacro{\gy}{\yT+4.5*\rh}
+\def\lx{3.2}\def\cw{0.4}\def\rh{0.25}\pgfmathsetmacro{\gy}{\yT+4.5*\rh}
 \fill[white] (\lx,\gy) rectangle ++({5*\cw},{-7.5*\rh});
 \fill[wgreenL] ({\lx+\cw},\gy) rectangle ({\lx+4*\cw},{\gy-5*\rh});
 % attention of the steps generated so far; the current step (row 4) lies on the tagged axis
@@ -64,7 +64,7 @@
 \foreach \r in {1,...,4}{\draw[white, line width=0.5pt] (\lx,{\gy-\r*\rh}) -- ++({5*\cw},0);}
 \draw[ink2!60, densely dotted, line width=0.5pt] (\lx,{\gy-5*\rh}) rectangle ++({5*\cw},{-2.5*\rh});
 \draw[ink2, line width=0.4pt] (\lx,\gy) rectangle ++({5*\cw},{-5*\rh});
-\node[font=\fsx, inner sep=0pt, text=ink2] at ({\lx+2.5*\cw},{\gy-6.3*\rh}) {not yet generated};
+\node[font=\fsx, inner sep=0pt, text=ink2] at ({\lx+2.5*\cw},{\gy-6.25*\rh}) {not yet generated};
 \draw[wgreen, line width=1.2pt] ({\lx+\cw},{\gy+0.03}) rectangle ({\lx+4*\cw},{\gy-5*\rh-0.03});
 \foreach \r/\c in {0/0,1/0,2/1,3/1,4/2}{
   \draw[ink, line width=0.6pt] ({\lx+\c*\cw+0.018},{\gy-\r*\rh-0.018}) rectangle ({\lx+(\c+1)*\cw-0.018},{\gy-(\r+1)*\rh+0.018});}
@@ -76,24 +76,24 @@
 \node[font=\fsn, inner sep=0pt, anchor=south] at ({\lx+5*\cw+0.26},{\gy+0.06}) {$h_t$};
 \foreach \r/\h in {0/0,1/0,2/1,3/1,4/1}{
   \node[font=\fsx, inner sep=0pt] at ({\lx+5*\cw+0.26},{\gy-(\r+0.5)*\rh}) {\h};}
-\draw[ink, line width=0.6pt] (3.1,{\yT-1.12}) rectangle ++(0.36,-0.2);
-\node[note, anchor=west] at (3.54,{\yT-1.22}) {read position $r_t$};
-\filldraw[fill=wgreenL, draw=wgreen, line width=0.9pt] (3.1,{\yT-1.53}) rectangle ++(0.36,-0.2);
-\node[note, anchor=west] at (3.54,{\yT-1.63}) {window ($h_t = 1$)};
+\draw[ink, line width=0.6pt] (3.2,{\yT-1.13}) rectangle ++(0.32,-0.18);
+\node[note, anchor=west] at (3.62,{\yT-1.22}) {read position $r_t$};
+\filldraw[fill=wgreenL, draw=wgreen, line width=0.9pt] (3.2,{\yT-1.51}) rectangle ++(0.32,-0.18);
+\node[note, anchor=west] at (3.62,{\yT-1.6}) {window ($h_t = 1$)};
 
 % ======================= stage 2: attention excitation =======================
 \node[num] at (6.93,-0.36) {2}; \node[head] at (7.22,-0.475) {Attention excitation};
-\node[note] at (8.375,{\yT+1.72}) {attention to the text};
+\node[note] at (8.375,{\yT+1.66}) {attention to the text};
 \ovbars{7.755}{\yT+1.02}{0.14,0.4,0.12,0.26,0.08,0.05}{2}{barB}
 \draw[arr] (8.275,{\yT+0.62}) -- (8.275,{\yT-0.52});
-\node[note, anchor=west, inner sep=2pt] at (8.33,{\yT+0.05}) {$+\,b$ on tag};
+\node[note, anchor=west, inner sep=2pt] at (8.33,{\yT+0.05}) {$+\,b$ on the tag};
 \ovbars{7.755}{\yT-0.98}{0.1,0.28,0.12,0.19,0.06,0.04}{2}{barB}
 \fill[bgreen] (8.2,{\yT-1.16}) rectangle ++(0.15,0.58);
 \node[font=\fsx, inner sep=1pt, text=barB] at (8.275,{\yT-1.5}) {\texttt{[laugh]}};
 
 % ======================= stage 3: presence guidance =======================
 \node[num] at (11.03,-0.36) {3}; \node[head] at (11.32,-0.475) {Presence guidance};
-\node[inner sep=0pt, align=left, anchor=west] at (10.83,-1.24)
+\node[inner sep=0pt, align=left, anchor=west] at (10.86,-1.36)
   {$\hat{f}_t = \tilde{f}_{0,t} + \lambda\, h_t^{\mathrm{PG}}$\\[3pt]$\quad\big(\tilde{f}_\theta(x,s_t) - f_\theta(\bar{x},s_t)\big)$};
 \ovbars{10.83}{\yT}{0.2,0.3,0.16,0.48,0.12,0.16}{3}{barB}
 \node[note, anchor=south] at (11.45,{\yT+0.24}) {$\tilde{f}_\theta(x, s_t)$};
