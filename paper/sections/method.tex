@@ -1,11 +1,7 @@
 \section{Method}
 \label{sec:method}
 
-Drawing on the observations in Section~\ref{sec:background}, we propose LACE-NV, a training-free framework for improving NVV realization in autoregressive TTS models. Our framework reinforces NVV conditioning at two complementary levels of speech generation. At the prediction level, \emph{presence guidance} amplifies the contrast between predictions obtained with and without the target tag. At the attention level, \emph{attention excitation} increases the attention allocated to the target tag. Both interventions operate within a dynamically determined region around the intended vocalization, leveraging the model's own text--speech alignment. We further establish a theoretical connection between the two interventions through a head-level contrastive formulation, and combine them in a single decoding rule. Figure~\ref{fig:overview} illustrates the overall framework.
-
-\subsection{Intervention localization and scheduling}
-\label{sec:window}
-An NVV typically occupies a short temporal region of an utterance, encompassing the vocalization itself and its transitions to neighboring words. To concentrate the influence of guidance around the target vocalization while limiting changes to the surrounding speech, we dynamically localize both interventions, exploiting the approximately monotonic alignment between text and speech in autoregressive TTS \citep{tachibana2018guided,ghosh2026magpielf} to estimate the current text position as generation progresses.
+Drawing on the observations in Section~\ref{sec:background}, we propose LACE-NV, a training-free framework for improving NVV realization in autoregressive TTS models. Our framework reinforces NVV conditioning at two complementary levels of speech generation. At the prediction level, \emph{presence guidance} (PG) amplifies the contrast between predictions obtained with and without the target tag. At the attention level, \emph{attention excitation} (AE) increases the attention allocated to the target tag. Both interventions operate within a dynamically determined region around the intended vocalization, leveraging the model's own text--speech alignment. We further establish a theoretical connection between the two interventions through a head-level contrastive formulation, and combine them in a single decoding rule. Figure~\ref{fig:overview} illustrates the overall framework.
 
 \begin{figure}[t]
   \centering
@@ -13,6 +9,10 @@ An NVV typically occupies a short temporal region of an utterance, encompassing 
   \caption{\textcolor{blue}{TODO: Revisit this figure and its caption; they still use the old notation and show only masked decoding.} Overview. Inside a window of frames around the tag, excitation raises attention to the tag ($+b$) and presence guidance contrasts the model's prediction with and without the tag ($\lambda$); both act only in the early decoding steps.}
   \label{fig:overview}
 \end{figure}
+
+\subsection{Intervention localization and scheduling}
+\label{sec:window}
+An NVV typically occupies a short temporal region of an utterance, encompassing the vocalization itself and its transitions to neighboring words. To concentrate the influence of guidance around the target vocalization while limiting changes to the surrounding speech, we dynamically localize both interventions, exploiting the approximately monotonic alignment between text and speech in autoregressive TTS \citep{tachibana2018guided,ghosh2026magpielf} to estimate the current text position as generation progresses.
 
 \paragraph{Attention-based alignment.} Let \(\mathcal{J}\) denote the set of target text positions and \(\mathcal{H}\) a set of layer--head pairs selected according to the monotonicity of their attention trajectories. At autoregressive step \(t\), we estimate the model's current read position as
 \begin{equation}
@@ -26,7 +26,7 @@ where \(\hat{a}_t\) denotes the attention distribution averaged over \(\mathcal{
 g(r) = \ind\big[\, j_s - \delta \leq r < j_e + \delta \,\big].
 \label{eq:window}
 \end{equation}
-For an intervention \(m \in \{\mathrm{PG}, \mathrm{AE}\}\), presence guidance or attention excitation, we determine its activation at generation step \(t\) through a binary mask
+For each intervention \(m \in \{\mathrm{PG}, \mathrm{AE}\}\), we determine its activation at generation step \(t\) through a binary mask
 \begin{equation}
 h_t^{m} = g\big(r_{t-\Delta_m}\big),
 \label{eq:mask}
@@ -83,7 +83,7 @@ where \(b \geq 0\) controls the excitation strength. For an active intervention 
 \end{equation}
 Consequently, attention excitation multiplies the odds of attending to the target tag by \(e^b\) while preserving the relative attention weights within the tag and non-tag groups.
 
-We apply excitation across all layers and attention heads of the autoregressive language model encoding the input text, exclusively within the tagged branch. The read position \(r_t\) is estimated from the pre-bias attention scores within each selected alignment head, avoiding direct distortion of its attention distribution by the additive bias. Attention excitation can be implemented through an additive attention mask and requires neither gradient-based optimization nor additional forward passes; Table~\ref{tab:main} reports the resulting real-time factors.
+We apply excitation across all layers and attention heads of the autoregressive language model encoding the input text, exclusively within the tagged branch. Attention excitation can be implemented through an additive attention mask and requires neither gradient-based optimization nor additional forward passes; Table~\ref{tab:main} reports the resulting real-time factors.
 
 \subsection{Combined decoding rule}
 \label{sec:combined}
