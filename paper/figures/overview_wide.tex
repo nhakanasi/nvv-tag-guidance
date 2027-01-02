@@ -1,5 +1,5 @@
 % Overview figure, two columns wide, read left to right, in three stages:
-%   1. inputs and localization   2. attention excitation   3. presence guidance (with the combined rule)
+%   1. localization (with the inputs)   2. attention excitation   3. presence guidance (with the combined rule)
 % Two rows: the tagged branch (top), where both interventions act, and the untagged branch (bottom),
 % the same model without the tag, which bypasses stage 2.
 % Plain styling: blues for attention and bar charts, wgreen for the window, bgreen for the excitation bias,
@@ -36,8 +36,8 @@
 % \ovhead{x}{width}{title}: a stage header with a rule under it
 \def\ovhead#1#2#3{\node[head] at (#1,-0.32) {#3};}
 
-% ======================= stage 1: inputs and localization =======================
-\ovhead{0}{5.5}{Inputs and localization}
+% ======================= stage 1: localization (and the inputs) =======================
+\ovhead{0}{5.5}{Localization}
 % inputs of the tagged branch, around the tagged axis
 \node[note, anchor=west] at (0,{\yT+0.6}) {tagged text $x$};
 \node[anchor=west, inner sep=0pt, font=\tiny] at (0.03,{\yT+0.3}) {that? {\color{barB}\texttt{[laugh]}} That's};
