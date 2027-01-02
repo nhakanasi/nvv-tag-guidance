@@ -1,0 +1,111 @@
+% Overview figure, two columns wide, read left to right, in the plain styling of figures/overview.tex:
+% attention and highlighted units in tagblue, window in wgreen (wgreenL band), excitation bias in bgreen,
+% untagged branch in navy, everything else in ink / ink2 on white. No filled panels.
+\begin{tikzpicture}[font=\scriptsize, x=1cm, y=1cm, text=ink, >={Stealth[length=3pt]},
+  head/.style={anchor=west, font=\scriptsize\bfseries, inner sep=0pt},
+  note/.style={font=\tiny, inner sep=1pt},
+  arr/.style={->, draw=ink2, line width=0.6pt},
+  lab/.style={rotate=50, anchor=south west, inner sep=1pt, font=\tiny}]
+
+% \ovbars{x0}{baseline}{heights}{highlighted bar}{its colour}: a small bar chart on a baseline
+\def\ovbars#1#2#3#4#5{%
+  \foreach \h [count=\k from 0] in {#3}{
+    \ifnum\k=#4 \def\bc{#5}\else\def\bc{ink2!55}\fi
+    \fill[\bc] ({#1+\k*0.22},#2) rectangle ++(0.16,\h);}
+  \draw[ink2, line width=0.4pt] ({#1-0.06},#2) -- ++({0.22*6+0.06},0);}
+% \ovhead{x}{width}{title}: a column header with a rule under it
+\def\ovhead#1#2#3{\node[head] at (#1,-0.3) {#3}; \draw[ink2, line width=0.4pt] (#1,-0.52) -- ++(#2,0);}
+
+% ================= inputs =================
+\ovhead{0}{2.3}{Inputs}
+\node[note, anchor=west] at (0,-0.95) {tagged text $x$};
+\node[anchor=west, inner sep=0pt, font=\tiny] at (0.05,-1.27) {\ldots{} that? {\color{tagblue}\texttt{[laugh]}} That's \ldots};
+\node[note, anchor=west] at (0,-1.9) {untagged text $\bar{x}$};
+\node[anchor=west, inner sep=0pt, font=\tiny] (xbar) at (0.05,-2.22) {\ldots{} that? That's \ldots};
+\node[note, anchor=west] at (0,-2.85) {speech so far $y_{<t}$};
+\foreach \k in {0,...,5}{
+  \ifnum\k<2 \def\fc{ink2!30}\def\dc{ink2!60}\else\def\fc{wgreenL}\def\dc{wgreen}\fi
+  \fill[\fc] ({0.05+\k*0.27},-3.1) rectangle ++(0.2,-0.2);
+  \draw[\dc, line width=0.4pt] ({0.05+\k*0.27},-3.1) rectangle ++(0.2,-0.2);}
+
+% ================= localization =================
+\begin{scope}[shift={(2.95,0)}]
+\ovhead{0}{3.0}{Localization}
+\def\lx{0.42}\def\gy{-1.6}\def\cw{0.32}\def\rh{0.2}
+\foreach \r in {0,...,7}{
+  \foreach \c in {0,...,4}{
+    \pgfmathsetmacro{\a}{{0,0.3,0.8,1.2,2,2.8,3.2,4}[\r]}
+    \pgfmathsetmacro{\v}{85*exp(-((\c-\a)^2)/0.35)*(\c==2 ? 0.35 : 1)}
+    \ifnum\r>1 \ifnum\r<7 \def\bg{wgreenL}\else\def\bg{white}\fi\else\def\bg{white}\fi
+    \fill[tagblue!\v!\bg] ({\lx+\c*\cw},{\gy-\r*\rh}) rectangle ++(\cw,-\rh);}}
+\foreach \c in {1,...,4}{\draw[white, line width=0.4pt] ({\lx+\c*\cw},\gy) -- ++(0,{-8*\rh});}
+\foreach \r in {1,...,7}{\draw[white, line width=0.4pt] (\lx,{\gy-\r*\rh}) -- ++({5*\cw},0);}
+\draw[ink2, line width=0.4pt] (\lx,\gy) rectangle ++({5*\cw},{-8*\rh});
+% window: the steps at which the read position lies around the tag
+\draw[wgreen, line width=1.1pt] ({\lx-0.03},{\gy-2*\rh}) rectangle ({\lx+5*\cw+0.03},{\gy-7*\rh});
+% read position: the most attended text token at each step
+\foreach \r/\c in {0/0,1/0,2/1,3/1,4/2,5/3,6/3,7/4}{
+  \draw[ink, line width=0.5pt] ({\lx+\c*\cw+0.03},{\gy-\r*\rh-0.03}) rectangle ({\lx+(\c+1)*\cw-0.03},{\gy-(\r+1)*\rh+0.03});}
+\foreach \w [count=\k from 0] in {believe,that?,,That's,ridiculous.}{
+  \node[lab] at ({\lx+(\k+0.35)*\cw},{\gy+0.03}) {\w};}
+\node[lab] at ({\lx+2.35*\cw},{\gy+0.03}) {\texttt{[laugh]}};
+\draw[arr] ({\lx-0.16},{\gy-0.03}) -- ({\lx-0.16},{\gy-8*\rh+0.03});
+\node[note, rotate=90, anchor=south] at ({\lx-0.2},{\gy-4*\rh}) {decoding steps $t$};
+\draw[decorate, decoration={brace, amplitude=2.5pt}, wgreen, line width=0.7pt]
+  ({\lx+5*\cw+0.1},{\gy-2*\rh}) -- ({\lx+5*\cw+0.1},{\gy-7*\rh});
+\node[anchor=west, align=left, inner sep=1pt, font=\tiny] at ({\lx+5*\cw+0.2},{\gy-4.5*\rh}) {window\\$h_t{=}1$};
+\draw[ink, line width=0.5pt] (0.42,-3.52) rectangle ++(0.22,-0.13);
+\node[note, anchor=west] at (0.68,-3.585) {read position $r_t$};
+\end{scope}
+
+% ================= attention excitation =================
+\begin{scope}[shift={(6.55,0)}]
+\ovhead{0}{2.65}{Attention excitation}
+\node[note] at (1.32,-0.95) {attention to the text at step $t$};
+\ovbars{0.62}{-1.65}{0.12,0.34,0.1,0.22,0.07,0.04}{2}{tagblue}
+\draw[arr] (1.32,-1.77) -- (1.32,-2.3);
+\node[anchor=west, inner sep=2pt, font=\tiny] at (1.36,-2.03) {$+\,b$ on the tag};
+\ovbars{0.62}{-3.1}{0.09,0.24,0.1,0.16,0.05,0.03}{2}{tagblue}
+\fill[bgreen] ({0.62+2*0.22},-3.0) rectangle ++(0.16,0.52);
+\node[font=\tiny, inner sep=1pt] at (1.14,-3.26) {\texttt{[laugh]}};
+\node[note] at (1.32,-3.68) {while $h_t^{\mathrm{AE}} = 1$};
+\end{scope}
+
+% ================= presence guidance =================
+\begin{scope}[shift={(9.8,0)}]
+\ovhead{0}{2.75}{Presence guidance}
+\ovbars{0.2}{-1.55}{0.2,0.3,0.16,0.46,0.12,0.16}{3}{tagblue}
+\node[anchor=west, inner sep=1pt, font=\tiny] at (1.62,-1.35) {$\tilde{f}_\theta(x, s_t)$};
+\node[font=\small, inner sep=0pt] at (0.83,-1.9) {$-$};
+\ovbars{0.2}{-2.8}{0.26,0.34,0.22,0.08,0.18,0.22}{3}{tagblue}
+\node[anchor=west, inner sep=1pt, font=\tiny] at (1.62,-2.6) {$f_\theta(\bar{x}, s_t)$};
+\node[note] at (0.95,-3.32) {contrast, scaled by $\lambda$};
+\node[note] at (0.95,-3.68) {while $h_t^{\mathrm{PG}} = 1$};
+\end{scope}
+
+% ================= combined decoding =================
+\begin{scope}[shift={(13.15,0)}]
+\ovhead{0}{2.85}{Combined decoding}
+\ovbars{0.76}{-1.55}{0.16,0.22,0.1,0.7,0.07,0.12}{3}{tagblue}
+\node[align=center, inner sep=1pt, font=\tiny] at (1.42,-2.02) {$\hat{f}_t = \tilde{f}_{0,t} \, + $\\[1pt]$\lambda\, h_t^{\mathrm{PG}} \cdot{}$contrast};
+\draw[arr] (0.95,-2.38) -- (0.95,-2.98);
+\node[anchor=west, align=left, inner sep=2pt, font=\tiny] at (1.0,-2.66) {native sampling\\[-1pt]or solver};
+\fill[wgreenL] (0.85,-3.08) rectangle ++(0.2,-0.2);
+\draw[tagblue, line width=0.9pt] (0.82,-3.05) rectangle ++(0.26,-0.26);
+\node[anchor=west, inner sep=2pt, font=\tiny] at (1.13,-3.18) {next unit $y_t$};
+\node[note] at (1.42,-3.68) {log-probabilities or velocity};
+\end{scope}
+
+% ================= flow between the columns =================
+\draw[arr] (2.45,-2.1) -- (2.85,-2.1);
+\draw[arr] (6.05,-2.1) -- (6.45,-2.1);
+\node[font=\tiny, inner sep=1pt, anchor=south] at (6.25,-2.06) {$h_t$};
+\draw[arr] (9.3,-2.1) -- (9.7,-2.1);
+\draw[arr] (12.65,-2.1) -- (13.05,-2.1);
+% the untagged branch: the same model on the text without the tag, fed the same speech
+\draw[arr, draw=navy, rounded corners=2pt] (xbar.east) -- (2.15,-2.22) -- (2.15,-4.3) -- (11.95,-4.3) -- (11.95,-2.85);
+\node[note, anchor=south, inner sep=1.5pt] at (7.05,-4.3) {untagged branch: same model, same speech $y_{<t}$};
+% the autoregressive loop
+\draw[arr, rounded corners=2pt] (14.57,-0.05) -- (14.57,0.3) -- (1.15,0.3) -- (1.15,-0.05);
+\node[note, anchor=south, inner sep=1.5pt] at (7.85,0.3) {append $y_t$ to the speech and move to the next decoding step};
+\end{tikzpicture}
