@@ -1,7 +1,7 @@
 \section{Method}
 \label{sec:method}
 
-We introduce a framework for reinforcing NVV conditioning during autoregressive speech generation without modifying the underlying model parameters. Both interventions share a common localization mechanism that follows the model's own alignment between text and speech. On top of it, presence guidance amplifies the influence of the target tag on the model's predictions, whether token log-probabilities or flow-matching velocities, while attention excitation directly modulates the attention allocated to the tag within the language model. We further show that, at the level of an individual attention head, excitation admits a contrastive formulation analogous to presence guidance, and combine both interventions in a single decoding rule. Figure~\ref{fig:overview} illustrates the framework.
+Drawing on the observations in Section~\ref{sec:background}, we propose LACE-NV, a training-free framework for improving NVV realization in autoregressive TTS models. Our framework reinforces NVV conditioning at two complementary levels of speech generation. At the prediction level, \emph{presence guidance} amplifies the contrast between predictions obtained with and without the target tag. At the attention level, \emph{attention excitation} increases the attention allocated to the target tag. Both interventions operate within a dynamically determined region around the intended vocalization, leveraging the model's own text--speech alignment. We further establish a theoretical connection between the two interventions through a head-level contrastive formulation. Figure~\ref{fig:overview} illustrates the overall framework.
 
 \subsection{Intervention localization and scheduling}
 \label{sec:window}
