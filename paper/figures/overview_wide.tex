@@ -75,16 +75,17 @@
 \end{scope}
 
 % ================= attention excitation =================
+% vertical: native attention above the tagged axis, excited attention below it; the bias arrow crosses the axis,
+% from the tag's bar to the tag's bar (x = chart x0 + 0.52)
 \ovhead{6.4}{3.26}{Attention excitation}
-\node[note] at (8.03,{\yT+0.72}) {attention of step $t$ to the text (tag in blue)};
-\ovbars{6.46}{\yT}{0.12,0.34,0.1,0.22,0.07,0.04}{2}{barB}
-\draw[arr] (7.84,\yT) -- (8.22,\yT);
-\node[font=\tiny, inner sep=1pt, anchor=south] at (8.03,{\yT+0.04}) {$+b$};
-\ovbars{8.34}{\yT}{0.09,0.24,0.1,0.16,0.05,0.03}{2}{barB}
-\fill[bgreen] ({8.34+2*0.22},{\yT-0.18}) rectangle ++(0.16,0.52);
-\node[note] at (7.09,{\yT-0.44}) {native};
-\node[note] at (8.97,{\yT-0.44}) {excited};
-\node[font=\tiny, inner sep=1pt] at (8.03,{\yT-0.88}) {$\tilde{\phi}_{tj} = \phi_{tj} + b\, h_t^{\mathrm{AE}}\, \mathds{1}[\, j \in \mathcal{J}_{\text{tag}} \,]$};
+\node[note] at (8.03,{\yT+1.08}) {attention of step $t$ to the text};
+\ovbars{6.9}{\yT+0.7}{0.12,0.34,0.1,0.22,0.07,0.04}{2}{barB}
+\draw[arr] (7.42,{\yT+0.36}) -- (7.42,{\yT-0.36});
+\node[anchor=west, inner sep=2pt, font=\tiny] at (7.48,\yT) {$+\,b$ on the tag};
+\ovbars{6.9}{\yT-0.75}{0.09,0.24,0.1,0.16,0.05,0.03}{2}{barB}
+\fill[bgreen] ({6.9+2*0.22},{\yT-0.93}) rectangle ++(0.16,0.52);
+\node[font=\tiny, inner sep=1pt, text=barB] at (7.42,{\yT-1.18}) {\texttt{[laugh]}};
+\node[font=\tiny, inner sep=1pt] at (8.03,{\yT-1.46}) {$\tilde{\phi}_{tj} = \phi_{tj} + b\, h_t^{\mathrm{AE}}\, \mathds{1}[\, j \in \mathcal{J}_{\text{tag}} \,]$};
 
 % ================= presence guidance and the combined rule =================
 \ovhead{10.1}{2.45}{Presence guidance}
@@ -116,10 +117,10 @@
 % ================= flow =================
 % tagged branch, on its axis
 \draw[arr] (2.38,\yT) -- (2.76,\yT);
-\draw[arr] (5.8,\yT) -- (6.34,\yT);
-\node[font=\tiny, inner sep=1pt, anchor=south] at (6.1,{\yT+0.04}) {$h_t^{\mathrm{AE}}$};
-\draw[arr] (9.72,\yT) -- (10.04,\yT);
+\draw[arr] (5.8,\yT) -- (7.34,\yT);
+\node[font=\tiny, inner sep=1pt, anchor=south] at (6.35,{\yT+0.04}) {$h_t^{\mathrm{AE}}$};
+\draw[arr, rounded corners=2pt] (8.3,{\yT-0.75}) -- (9.78,{\yT-0.75}) -- (9.78,\yT) -- (10.04,\yT);
 % untagged branch, on its axis: the same model, without the tag and without any intervention
 \draw[arr, draw=navy] (1.7,\yB) -- (10.04,\yB);
-\node[note, anchor=south, inner sep=1.5pt] at (5.9,\yB) {untagged branch: the same model, with no intervention};
+\node[note, anchor=south, inner sep=1.5pt] at (4.35,\yB) {untagged branch: the same model, with no intervention};
 \end{tikzpicture}
