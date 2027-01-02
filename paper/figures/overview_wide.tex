@@ -2,9 +2,11 @@
 % the font sizes below are the sizes on the page (the caption is 10 pt):
 %   \fsh headings 9 pt bold, \fsn notes, labels and the combined rule 8 pt, \fsx example text, grid labels 7 pt
 % The inputs stand on the left, the output on the right; between them, three boxed stages.
-% Two rows: the tagged branch (top), and the untagged branch (bottom), which passes under stages 1 and 2.
-% Boxes: all 3.5 wide, 0.4 apart: 3.1-6.6 (centre 4.85), 7.0-10.5 (centre 8.75), 10.9-14.4 (centre 12.65).
-% Rows: \yT tagged, \yB untagged, \yG guided prediction, midway. Arrows stop 0.06 short of a box edge.
+% Two rows: the tagged branch (top), and the untagged branch (bottom), which passes under stages 1 and 2 and
+% enters stage 3 from below.
+% Boxes: all 3.4 wide and equally tall, 0.35 apart: 2.95-6.35 (centre 4.65), 6.7-10.1 (centre 8.4),
+% 10.45-13.85 (centre 12.15); 2.15 are left for the output.
+% Rows: \yT tagged, \yB untagged, \yG guided prediction. Arrows stop 0.06 short of a box edge.
 \definecolor{barL}{HTML}{A3C7F0}%
 \definecolor{barM}{HTML}{6AA5EA}%
 \definecolor{barB}{HTML}{2A66B8}%
@@ -20,8 +22,8 @@
   lab/.style={rotate=50, anchor=south west, inner sep=1pt, font=\fsx},
   stage/.style={draw=barB, line width=0.8pt, fill=boxbg, rounded corners=3pt},
   num/.style={circle, fill=barN, text=white, font=\fontsize{7}{7}\selectfont\bfseries, inner sep=0pt, minimum size=0.36cm}]
-\def\yT{-3.05}\def\yB{-6.0}\def\yG{-4.525}
-\useasboundingbox (0,0.04) rectangle (16,{\yB-0.72});
+\def\yT{-3.05}\def\yB{-5.5}\def\yG{-3.44}
+\useasboundingbox (0,0.04) rectangle (16,{\yB-0.56});
 
 % \ovbars{x0}{axis}{heights}{highlighted bar}{colour}: bars on a baseline 0.3 below the axis; spans x0 .. x0+1.24,
 % centred on x0+0.62, third bar (the tag) centred on x0+0.52
@@ -34,9 +36,7 @@
 \def\ovunits#1{\foreach \k in {0,...,4}{
   \filldraw[fill=ink2!22, draw=ink2!60, line width=0.4pt] ({0.04+\k*0.3},{#1-0.27}) rectangle ++(0.23,-0.23);}}
 
-\draw[stage] (3.1,0.02) rectangle (6.6,{\yT-1.95});
-\draw[stage] (7.0,0.02) rectangle (10.5,{\yT-1.95});
-\draw[stage] (10.9,0.02) rectangle (14.4,{\yB-0.68});
+\foreach \x in {2.95,6.7,10.45}{\draw[stage] (\x,0.02) rectangle ++(3.4,-5.02);}
 
 % ======================= inputs =======================
 \node[note, anchor=west] at (0,{\yT+0.86}) {tagged text $x$};
@@ -49,9 +49,9 @@
 \ovunits{\yB}
 
 % ======================= stage 1: localization =======================
-\node[num] at (3.46,-0.36) {1}; \node[head] at (3.74,-0.475) {Localization};
+\node[num] at (3.27,-0.36) {1}; \node[head] at (3.53,-0.475) {Localization};
 % the window is a span of TEXT positions, from the word before the tag to the word after it (margin not drawn)
-\def\lx{3.8}\def\cw{0.4}\def\rh{0.25}\pgfmathsetmacro{\gy}{\yT+4.5*\rh}
+\def\lx{3.63}\def\cw{0.4}\def\rh{0.25}\pgfmathsetmacro{\gy}{\yT+4.5*\rh}
 \fill[white] (\lx,\gy) rectangle ++({5*\cw},{-7.5*\rh});
 \fill[wgreenL] ({\lx+\cw},\gy) rectangle ({\lx+4*\cw},{\gy-5*\rh});
 % attention of the steps generated so far; the current step (row 4) lies on the tagged axis
@@ -76,45 +76,45 @@
 \node[font=\fsx, inner sep=0pt, anchor=south] at ({\lx+5*\cw+0.24},{\gy+0.07}) {$h_t$};
 \foreach \r in {0,1}{\draw[ink2!70, line width=0.5pt] ({\lx+5*\cw+0.24},{\gy-(\r+0.5)*\rh}) circle (0.055);}
 \foreach \r in {2,3,4}{\filldraw[wgreen, line width=0.5pt] ({\lx+5*\cw+0.24},{\gy-(\r+0.5)*\rh}) circle (0.055);}
-\draw[ink, line width=0.6pt] (3.8,{\yT-1.13}) rectangle ++(0.32,-0.18);
-\node[note, anchor=west] at (4.2,{\yT-1.22}) {read position $r_t$};
-\filldraw[fill=wgreenL, draw=wgreen, line width=0.9pt] (3.8,{\yT-1.51}) rectangle ++(0.32,-0.18);
-\node[note, anchor=west] at (4.2,{\yT-1.6}) {window ($h_t = 1$)};
+\draw[ink, line width=0.6pt] (3.63,{\yT-1.13}) rectangle ++(0.32,-0.18);
+\node[note, anchor=west] at (4.03,{\yT-1.22}) {read position $r_t$};
+\filldraw[fill=wgreenL, draw=wgreen, line width=0.9pt] (3.63,{\yT-1.51}) rectangle ++(0.32,-0.18);
+\node[note, anchor=west] at (4.03,{\yT-1.6}) {window ($h_t = 1$)};
 
 % ======================= stage 2: attention excitation =======================
-\node[num] at (7.36,-0.36) {2}; \node[head] at (7.64,-0.475) {Attention excitation};
-\node[note] at (8.62,{\yT+1.66}) {attention to the text};
-\ovbars{8.0}{\yT+1.02}{0.14,0.4,0.12,0.26,0.08,0.05}{2}{barB}
-\draw[arr] (8.52,{\yT+0.62}) -- (8.52,{\yT-0.52});
-\node[note, anchor=west, inner sep=2pt] at (8.575,{\yT+0.05}) {$+\,b$ on the tag};
-\ovbars{8.0}{\yT-0.98}{0.1,0.28,0.12,0.19,0.06,0.04}{2}{barB}
-\fill[bgreen] (8.445,{\yT-1.16}) rectangle ++(0.15,0.58);
-\node[font=\fsx, inner sep=1pt, text=barB] at (8.52,{\yT-1.5}) {\texttt{[laugh]}};
+\node[num] at (7.02,-0.36) {2}; \node[head] at (7.28,-0.475) {Attention excitation};
+\node[note] at (8.27,{\yT+1.66}) {attention to the text};
+\ovbars{7.65}{\yT+1.02}{0.14,0.4,0.12,0.26,0.08,0.05}{2}{barB}
+\draw[arr] (8.17,{\yT+0.62}) -- (8.17,{\yT-0.52});
+\node[note, anchor=west, inner sep=2pt] at (8.225,{\yT+0.05}) {$+\,b$ on the tag};
+\ovbars{7.65}{\yT-0.98}{0.1,0.28,0.12,0.19,0.06,0.04}{2}{barB}
+\fill[bgreen] (8.095,{\yT-1.16}) rectangle ++(0.15,0.58);
+\node[font=\fsx, inner sep=1pt, text=barB] at (8.17,{\yT-1.5}) {\texttt{[laugh]}};
 
 % ======================= stage 3: presence guidance =======================
-\node[num] at (11.26,-0.36) {3}; \node[head] at (11.54,-0.475) {Presence guidance};
-\node[inner sep=0pt, align=left, anchor=west] at (11.08,-1.36)
+\node[num] at (10.77,-0.36) {3}; \node[head] at (11.03,-0.475) {Presence guidance};
+\node[inner sep=0pt, align=left, anchor=west] at (10.66,-1.26)
   {$\hat{f}_t = \tilde{f}_{0,t} + \lambda\, h_t^{\mathrm{PG}}$\\[3pt]$\quad\big(\tilde{f}_\theta(x,s_t) - f_\theta(\bar{x},s_t)\big)$};
-\ovbars{11.06}{\yT}{0.2,0.3,0.16,0.48,0.12,0.16}{3}{barB}
-\node[note, anchor=south] at (11.68,{\yT+0.24}) {$\tilde{f}_\theta(x, s_t)$};
-\ovbars{11.06}{\yB}{0.26,0.34,0.22,0.08,0.18,0.22}{3}{barM}
-\node[note, anchor=south] at (11.68,{\yB+0.14}) {$f_\theta(\bar{x}, s_t)$};
-\draw[decorate, decoration={brace, amplitude=4pt}, ink2, line width=0.7pt] (12.38,{\yT+0.5}) -- (12.38,{\yB-0.35});
-\draw[arr] (12.58,\yG) -- (12.9,\yG);
-\ovbars{12.96}{\yG}{0.16,0.22,0.1,0.72,0.07,0.12}{3}{barN}
-\node[note] at (13.58,{\yG-0.58}) {$\hat{f}_t$};
+% the two predictions, on axes -2.64 and -4.24, and the guided one midway
+\ovbars{10.6}{-2.64}{0.2,0.3,0.16,0.48,0.12,0.16}{3}{barB}
+\node[note, anchor=south] at (11.22,-2.42) {$\tilde{f}_\theta(x, s_t)$};
+\ovbars{10.6}{-4.24}{0.26,0.34,0.22,0.08,0.18,0.22}{3}{barM}
+\node[note, anchor=south] at (11.22,-4.1) {$f_\theta(\bar{x}, s_t)$};
+\draw[decorate, decoration={brace, amplitude=4pt}, ink2, line width=0.7pt] (11.93,-2.2) -- (11.93,-4.6);
+\draw[arr] (12.12,\yG) -- (12.42,\yG);
+\ovbars{12.48}{\yG}{0.16,0.22,0.1,0.72,0.07,0.12}{3}{barN}
+\node[note] at (13.1,{\yG-0.58}) {$\hat{f}_t$};
 
-% ======================= output: everything on one centre line (x = 15.35) =======================
-\draw[arr] (14.46,\yG) -- (15.12,\yG);
-\node[note, anchor=south, align=center] at (15.35,{\yG+0.22}) {sampling\\or solver};
-\fill[ink2!22] (15.23,{\yG+0.12}) rectangle ++(0.24,-0.24);
-\draw[barB, line width=0.9pt] (15.2,{\yG+0.15}) rectangle ++(0.3,-0.3);
-\node[note, align=center, anchor=north] at (15.35,{\yG-0.24}) {next\\unit $y_t$};
+% ======================= output =======================
+\draw[arr] (13.91,\yG) -- (15.0,\yG);
+\node[note, anchor=south, align=center] at (14.43,{\yG+0.05}) {sampling\\or solver};
+\draw[draw=barB, fill=barM!30, line width=1.1pt] (15.08,{\yG+0.23}) rectangle ++(0.46,-0.46);
+\node[note, align=center, anchor=north] at (15.31,{\yG-0.32}) {next speech\\unit $y_t$};
 
 % ======================= flow =======================
-\draw[arr] (2.5,\yT) -- (3.04,\yT);
-\draw[arr] (6.66,\yT) -- (6.94,\yT);
-\draw[arr] (10.56,\yT) -- (10.84,\yT);
-\draw[arr, draw=navy] (2.5,\yB) -- (10.84,\yB);
-\node[note, anchor=south, inner sep=2pt] at (6.67,\yB) {untagged branch: same model, no intervention};
+\draw[arr] (2.4,\yT) -- (2.89,\yT);
+\draw[arr] (6.41,\yT) -- (6.64,\yT);
+\draw[arr] (10.16,\yT) -- (10.39,\yT);
+\draw[arr, draw=navy, rounded corners=3pt] (2.4,\yB) -- (11.22,\yB) -- (11.22,-5.06);
+\node[note, anchor=north, inner sep=3pt] at (6.5,\yB) {untagged branch: same model, no intervention};
 \end{tikzpicture}
