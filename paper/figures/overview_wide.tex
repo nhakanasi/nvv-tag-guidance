@@ -23,7 +23,7 @@
   stage/.style={draw=barB, line width=0.8pt, fill=boxbg, rounded corners=3pt},
   num/.style={circle, fill=barN, text=white, font=\fontsize{7}{7}\selectfont\bfseries, inner sep=0pt, minimum size=0.36cm}]
 \def\yT{-3.05}\def\yB{-5.5}\def\yG{-3.44}
-\useasboundingbox (0,0.04) rectangle (16,{\yB-0.56});
+\useasboundingbox (0,0.04) rectangle (16,{\yB-0.42});
 
 % \ovbars{x0}{axis}{heights}{highlighted bar}{colour}: bars on a baseline 0.3 below the axis; spans x0 .. x0+1.24,
 % centred on x0+0.62, third bar (the tag) centred on x0+0.52
@@ -32,21 +32,24 @@
     \ifnum\k=#4 \def\bc{#5}\else\def\bc{barL}\fi
     \fill[\bc] ({#1+0.045+\k*0.2},{#2-0.3}) rectangle ++(0.15,\h);}
   \draw[ink2, line width=0.5pt] (#1,{#2-0.3}) -- ++(1.24,0);}
-% \ovunits{axis}: five generated speech units under an axis
-\def\ovunits#1{\foreach \k in {0,...,4}{
-  \filldraw[fill=ink2!22, draw=ink2!60, line width=0.4pt] ({0.04+\k*0.3},{#1-0.27}) rectangle ++(0.23,-0.23);}}
+% \ovspeech{axis}: the generated speech, four units and their name on one line
+\def\ovspeech#1{\foreach \k in {0,...,3}{
+  \filldraw[fill=ink2!22, draw=ink2!60, line width=0.4pt] ({0.04+\k*0.25},{#1+0.1}) rectangle ++(0.2,-0.2);}
+  \node[note, anchor=west] at (1.06,#1) {speech $y_{<t}$};}
 
 \foreach \x in {2.95,6.7,10.45}{\draw[stage] (\x,0.02) rectangle ++(3.4,-5.02);}
 
 % ======================= inputs =======================
-\node[note, anchor=west] at (0,{\yT+0.86}) {tagged text $x$};
-\node[anchor=west, inner sep=1pt, font=\fsx, align=left] at (0,{\yT+0.44}) {\itshape \ldots{}that? {\color{barB}\upshape\texttt{[laugh]}} That's\,\ldots};
-\node[note, anchor=west] at (0,\yT) {speech $y_{<t}$};
-\ovunits{\yT}
-\node[note, anchor=west] at (0,{\yB+0.86}) {untagged text $\bar{x}$};
-\node[anchor=west, inner sep=1pt, font=\fsx] at (0,{\yB+0.44}) {\itshape \ldots{}that? That's\,\ldots};
-\node[note, anchor=west] at (0,\yB) {speech $y_{<t}$};
-\ovunits{\yB}
+% one block per branch: a heading in the colour of the stage titles, the text, the speech
+\node[head] at (0.04,{\yT+0.86}) {Tagged text $\boldsymbol{x}$};
+\node[anchor=base west, inner sep=0pt, font=\fsx] (ta) at (0.04,{\yT+0.4}) {\itshape\ldots{}that?};
+\node[anchor=base west, inner xsep=1pt, inner ysep=1.8pt, font=\fsx, fill=barM!35, text=barN, rounded corners=1pt]
+  (tb) at ([xshift=1.2pt]ta.base east) {\texttt{[laugh]}};
+\node[anchor=base west, inner sep=0pt, font=\fsx] at ([xshift=1.2pt]tb.base east) {\itshape That's\ldots};
+\ovspeech{\yT}
+\node[head] at (0.04,{\yB+0.86}) {Untagged text $\boldsymbol{\bar{x}}$};
+\node[anchor=base west, inner sep=0pt, font=\fsx] at (0.04,{\yB+0.4}) {\itshape\ldots{}that? That's\ldots};
+\ovspeech{\yB}
 
 % ======================= stage 1: localization =======================
 \node[num] at (3.27,-0.36) {1}; \node[head] at (3.53,-0.475) {Localization};
@@ -112,9 +115,9 @@
 \node[note, align=center, anchor=north] at (15.31,{\yG-0.32}) {next speech\\unit $y_t$};
 
 % ======================= flow =======================
-\draw[arr] (2.4,\yT) -- (2.89,\yT);
+\draw[arr] (2.56,\yT) -- (2.89,\yT);
 \draw[arr] (6.41,\yT) -- (6.64,\yT);
 \draw[arr] (10.16,\yT) -- (10.39,\yT);
-\draw[arr, draw=navy, rounded corners=3pt] (2.4,\yB) -- (11.22,\yB) -- (11.22,-5.06);
+\draw[arr, draw=navy, rounded corners=3pt] (2.56,\yB) -- (11.22,\yB) -- (11.22,-5.06);
 \node[note, anchor=north, inner sep=3pt] at (6.5,\yB) {untagged branch: same model, no intervention};
 \end{tikzpicture}
