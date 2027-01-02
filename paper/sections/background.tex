@@ -21,7 +21,7 @@ u_{t,\tau} = u_\theta\big(z_\tau, \tau \mid x, y_{<t}\big),
 \end{equation}
 where \(z_\tau\) denotes the intermediate latent state. Integrating the velocity field from an initial noise sample produces the next speech patch \(y_t\).
 
-For both representations, we denote the conditional prediction by \(f_\theta(x, s_t)\), where \(s_t\) comprises the generated speech history and, for continuous generation, the current latent state and solver time. We evaluate the corresponding untagged prediction \(f_\theta(\bar{x}, s_t)\) under the same generation state to estimate the effect of tag conditioning. We write \(f_{0,t}\) for the prediction the model natively decodes from, which is \(f_\theta(x, s_t)\) itself or its form under the model's own guidance. In both cases, predictions are conditioned on the text through attention from speech positions to text tokens, which provides a second point of intervention. Throughout, model parameters remain fixed, and speaker conditioning is omitted from the notation for simplicity.
+To unify both representations, we denote the conditional prediction by \(f_\theta(x, s_t)\), where the generation state \(s_t\) comprises the speech history and, for continuous generation, the current latent state and solver time. We evaluate the untagged prediction \(f_\theta(\bar{x}, s_t)\) under the same state and denote the model's native prediction, including any existing guidance, by \(f_{0,t}\). In both cases, predictions are conditioned on the text through attention from speech positions to text tokens. Throughout, speaker conditioning is omitted from the notation for simplicity.
 
 \subsection{Local influence of NVV tags}
 \label{sec:tag-influence}
