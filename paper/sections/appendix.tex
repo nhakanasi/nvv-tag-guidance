@@ -20,23 +20,6 @@
 
 \paragraph{Scope of attention excitation.} The bias applies to every layer and head of the Qwen2 language model in CosyVoice~2, of the GPT-2 model in Chatterbox Turbo, and of the first language model (\texttt{base\_lm}) in VoxCPM2-NVV. The second language model of VoxCPM2-NVV (\texttt{residual\_lm}), which receives the text through the outputs of the first, and its flow-matching decoder are not biased directly. Localization restricts the direct application of the bias to the window, while its effects may propagate to subsequent generation steps through cached representations and the generated speech history.
 
-\paragraph{Bound on the head-level perturbation.}\phantomsection\label{app:bound} We characterize the largest change that attention excitation can induce in the attention mass of a single head, under the assumptions of Section~\ref{sec:relation}. From Eq.~\eqref{eq:excite-mass},
-\begin{equation}
-\tilde{\alpha}_t - \alpha_t = \frac{\alpha_t (1 - \alpha_t)(e^b - 1)}{1 + \alpha_t (e^b - 1)}.
-\label{eq:mass-change}
-\end{equation}
-For \(b > 0\), setting the derivative with respect to \(\alpha_t\) to zero gives \((e^b - 1)\,\alpha_t^2 + 2\alpha_t - 1 = 0\), whose only root in \((0, 1)\) is \(\alpha^* = 1/(1 + e^{b/2})\). As the change is positive on \((0, 1)\) and vanishes at both ends, \(\alpha^*\) is its maximizer. There, \(\tilde{\alpha}_t = 1 - \alpha^*\), so that
-\begin{equation}
-\tilde{\alpha}_t - \alpha_t \leq 1 - 2\alpha^* = \tanh\!\left(\frac{b}{4}\right),
-\label{eq:mass-bound}
-\end{equation}
-with equality if and only if \(\alpha_t = \alpha^*\). Combined with Eq.~\eqref{eq:perturbation}, this yields, for any norm,
-\begin{equation}
-\big\| \tilde{o}_t - o_t \big\| \leq \tanh\!\left(\frac{b}{4}\right) \big\| v_t^{\mathrm{tag}} - v_t^{\mathrm{rest}} \big\|.
-\label{eq:output-bound}
-\end{equation}
-The bound is tight over the admissible attention masses \(\alpha_t \in (0, 1)\). As an illustration, \(b = 2\) gives \(\alpha^* \approx 0.269\) and a maximum increase in attention mass of about 0.462. This is a theoretical maximum rather than an observed value: the change in a given head depends on its own \(\alpha_t\) and is smaller whenever \(\alpha_t \neq \alpha^*\), and the value difference varies across heads and generation steps.
-
 \paragraph{Effect of excitation on the read position.} Although alignment is estimated from pre-bias attention scores within each selected layer, excitation may indirectly influence subsequent alignment estimates through preceding layers and cached representations.
 
 \paragraph{Tag mapping.}\phantomsection\label{app:tags} Table~\ref{tab:tags} lists the native tag used for each evaluated NVV category. The benchmark's marker is replaced by this tag, separated by spaces from the neighboring words, and the untagged text \(\bar{x}\) is obtained by deleting it. VoxCPM2-NVV was trained with Chinese tag tokens, which we use unchanged; English tag names are not in its vocabulary. The Track~2 categories are mapped by name in the same way. Chatterbox Turbo also has tags for throat clearing, gasp, groan, and chuckle, which we leave out because our development set is built from these categories (Appendix~\ref{app:dev}). \textcolor{blue}{TODO: VoxCPM2-NVV is the baseline of Track~2, but we map only six of the 16 Track~2 categories; confirm that this is intended.}
@@ -63,6 +46,66 @@ The bound is tight over the admissible attention masses \(\alpha_t \in (0, 1)\).
   \caption{Native tag used for each evaluated category. Chatterbox: Chatterbox Turbo; VoxCPM2: VoxCPM2-NVV, whose tags are Chinese words in brackets, given here in pinyin. --: not evaluated.}
   \label{tab:tags}
 \end{table}
+
+\section{Contrastive interpretation of attention excitation}
+\label{sec:relation}
+Although presence guidance and attention excitation operate at different levels of the generation process, both admit a common contrastive formulation. We establish this relationship by examining the effect of the additive attention bias on an individual attention head at an active autoregressive step \(t\), holding its query, keys, and values fixed.
+
+\paragraph{Implicit contrastive guidance.} Let \(v_t^{\mathrm{tag}}\) and \(v_t^{\mathrm{rest}}\) denote the attention-weighted averages of the value vectors associated with the target tag and all remaining accessible positions, respectively, normalized within each group. Since attention excitation preserves the relative attention weights within each group (Section~\ref{sec:excite}), the original and excited head outputs decompose as
+\begin{equation}
+\begin{aligned}
+o_t &= \alpha_t\, v_t^{\mathrm{tag}} + (1 - \alpha_t)\, v_t^{\mathrm{rest}},\\
+\tilde{o}_t &= \tilde{\alpha}_t\, v_t^{\mathrm{tag}} + (1 - \tilde{\alpha}_t)\, v_t^{\mathrm{rest}}.
+\end{aligned}
+\label{eq:head-decomp}
+\end{equation}
+Let \(o_t^{\setminus\mathrm{tag}} = v_t^{\mathrm{rest}}\) denote the head output obtained by excluding the target tag from attention and renormalizing the remaining weights. Substituting Eq.~\eqref{eq:excite-mass} and rearranging yields
+\begin{equation}
+\begin{aligned}
+\tilde{o}_t &= o_t + w_t \big(o_t - o_t^{\setminus\mathrm{tag}}\big),\\
+w_t &= \frac{(e^b - 1)(1 - \alpha_t)}{1 - \alpha_t + \alpha_t e^b}.
+\end{aligned}
+\label{eq:relation}
+\end{equation}
+This identity establishes that, at the level of the head output, a constant additive attention bias implicitly implements contrastive guidance with an adaptive coefficient \(w_t\) determined by the original attention mass. Both interventions amplify a difference between a conditioned prediction or representation and a reference excluding the target tag. However, presence guidance explicitly evaluates the model under an alternative textual input, whereas attention excitation constructs its reference locally within each attention head without an additional forward pass. The two references are therefore analogous rather than equivalent: the remaining positions may already encode information from the tag.
+
+\paragraph{Dependence on conditioning strength.} The magnitude of the head-level perturbation depends on the attention mass originally allocated to the target tag. Specifically,
+\begin{equation}
+\tilde{o}_t - o_t = \frac{\alpha_t (1 - \alpha_t)(e^b - 1)}{1 + \alpha_t (e^b - 1)} \big(v_t^{\mathrm{tag}} - v_t^{\mathrm{rest}}\big).
+\label{eq:perturbation}
+\end{equation}
+For a fixed finite bias \(b\) and bounded value vectors, the perturbation vanishes in two distinct regimes: as \(\alpha_t \to 0\), when the head allocates negligible attention to the tag and there is little conditioning signal to amplify, and as \(\alpha_t \to 1\), when its attention to the tag is already saturated. Presence guidance exhibits a limitation related to the first regime when the conditional predictions under \(x\) and \(\bar{x}\) are nearly identical, causing the contrastive term \(f_\theta(x, s_t) - f_\theta(\bar{x}, s_t)\) to approach zero. Both interventions therefore depend on the availability of an existing conditioning signal to amplify. We bound the change in attention mass, and hence the head-level perturbation, as a function of \(b\) at the end of this section.
+
+\paragraph{Geometry of the interventions.} Despite their shared contrastive structure, the two interventions differ in how they amplify conditioning. For \(b \geq 0\), the excited head output can equivalently be expressed as
+\begin{equation}
+\begin{aligned}
+\tilde{o}_t &= (1 - \eta_t)\, o_t + \eta_t\, v_t^{\mathrm{tag}},\\
+\eta_t &= \frac{\alpha_t (e^b - 1)}{1 + \alpha_t (e^b - 1)}.
+\end{aligned}
+\label{eq:interp}
+\end{equation}
+Since \(\eta_t \in [0, 1)\), attention excitation interpolates between the original head output and the tag-associated value aggregate. This reconciles Eqs.~\eqref{eq:relation} and~\eqref{eq:interp}: as \(o_t\) lies on the segment connecting \(v_t^{\mathrm{rest}}\) and \(v_t^{\mathrm{tag}}\), extrapolation away from the tag-excluded reference moves the head output toward \(v_t^{\mathrm{tag}}\) without extending beyond it.
+
+Presence guidance, in contrast, adds a scaled difference between conditional predictions in either log-probability or velocity space, without imposing an analogous interpolation constraint. In discrete generation, this can substantially amplify tokens with low absolute probabilities under both conditions when their likelihood ratios are sufficiently large.
+
+The interpolation property holds locally within an individual attention head at the current generation step. Its effects may propagate through subsequent transformer layers and cached representations, and therefore do not imply an equivalent bound on the resulting speech predictions.
+
+\paragraph{Bound on the head-level perturbation.}\phantomsection\label{app:bound} We characterize the largest change that attention excitation can induce in the attention mass of a single head, under the assumptions above. From Eq.~\eqref{eq:excite-mass},
+\begin{equation}
+\tilde{\alpha}_t - \alpha_t = \frac{\alpha_t (1 - \alpha_t)(e^b - 1)}{1 + \alpha_t (e^b - 1)}.
+\label{eq:mass-change}
+\end{equation}
+For \(b > 0\), setting the derivative with respect to \(\alpha_t\) to zero gives \((e^b - 1)\,\alpha_t^2 + 2\alpha_t - 1 = 0\), whose only root in \((0, 1)\) is \(\alpha^* = 1/(1 + e^{b/2})\). As the change is positive on \((0, 1)\) and vanishes at both ends, \(\alpha^*\) is its maximizer. There, \(\tilde{\alpha}_t = 1 - \alpha^*\), so that
+\begin{equation}
+\tilde{\alpha}_t - \alpha_t \leq 1 - 2\alpha^* = \tanh\!\left(\frac{b}{4}\right),
+\label{eq:mass-bound}
+\end{equation}
+with equality if and only if \(\alpha_t = \alpha^*\). Combined with Eq.~\eqref{eq:perturbation}, this yields, for any norm,
+\begin{equation}
+\big\| \tilde{o}_t - o_t \big\| \leq \tanh\!\left(\frac{b}{4}\right) \big\| v_t^{\mathrm{tag}} - v_t^{\mathrm{rest}} \big\|.
+\label{eq:output-bound}
+\end{equation}
+The bound is tight over the admissible attention masses \(\alpha_t \in (0, 1)\). As an illustration, \(b = 2\) gives \(\alpha^* \approx 0.269\) and a maximum increase in attention mass of about 0.462. This is a theoretical maximum rather than an observed value: the change in a given head depends on its own \(\alpha_t\) and is smaller whenever \(\alpha_t \neq \alpha^*\), and the value difference varies across heads and generation steps.
 
 \section{Diagnostic details}
 \label{app:diag}

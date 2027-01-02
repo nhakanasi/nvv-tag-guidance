@@ -85,61 +85,21 @@ Consequently, attention excitation multiplies the odds of attending to the targe
 
 We apply excitation across all layers and attention heads of the autoregressive language model encoding the input text, exclusively within the tagged branch. The read position \(r_t\) is estimated from the pre-bias attention scores within each selected alignment head, avoiding direct distortion of its attention distribution by the additive bias. Attention excitation can be implemented through an additive attention mask and requires neither gradient-based optimization nor additional forward passes; Table~\ref{tab:main} reports the resulting real-time factors.
 
-\subsection{Contrastive interpretation of attention excitation}
-\label{sec:relation}
-Although presence guidance and attention excitation operate at different levels of the generation process, both admit a common contrastive formulation. We establish this relationship by examining the effect of the additive attention bias on an individual attention head at an active autoregressive step \(t\), holding its query, keys, and values fixed.
-
-\paragraph{Implicit contrastive guidance.} Let \(v_t^{\mathrm{tag}}\) and \(v_t^{\mathrm{rest}}\) denote the attention-weighted averages of the value vectors associated with the target tag and all remaining accessible positions, respectively, normalized within each group. Since attention excitation preserves the relative attention weights within each group (Section~\ref{sec:excite}), the original and excited head outputs decompose as
-\begin{equation}
-\begin{aligned}
-o_t &= \alpha_t\, v_t^{\mathrm{tag}} + (1 - \alpha_t)\, v_t^{\mathrm{rest}},\\
-\tilde{o}_t &= \tilde{\alpha}_t\, v_t^{\mathrm{tag}} + (1 - \tilde{\alpha}_t)\, v_t^{\mathrm{rest}}.
-\end{aligned}
-\label{eq:head-decomp}
-\end{equation}
-Let \(o_t^{\setminus\mathrm{tag}} = v_t^{\mathrm{rest}}\) denote the head output obtained by excluding the target tag from attention and renormalizing the remaining weights. Substituting Eq.~\eqref{eq:excite-mass} and rearranging yields
-\begin{equation}
-\begin{aligned}
-\tilde{o}_t &= o_t + w_t \big(o_t - o_t^{\setminus\mathrm{tag}}\big),\\
-w_t &= \frac{(e^b - 1)(1 - \alpha_t)}{1 - \alpha_t + \alpha_t e^b}.
-\end{aligned}
-\label{eq:relation}
-\end{equation}
-This identity establishes that, at the level of the head output, a constant additive attention bias implicitly implements contrastive guidance with an adaptive coefficient \(w_t\) determined by the original attention mass. Both interventions amplify a difference between a conditioned prediction or representation and a reference excluding the target tag. However, presence guidance explicitly evaluates the model under an alternative textual input, whereas attention excitation constructs its reference locally within each attention head without an additional forward pass. The two references are therefore analogous rather than equivalent: the remaining positions may already encode information from the tag.
-
-\paragraph{Dependence on conditioning strength.} The magnitude of the head-level perturbation depends on the attention mass originally allocated to the target tag. Specifically,
-\begin{equation}
-\tilde{o}_t - o_t = \frac{\alpha_t (1 - \alpha_t)(e^b - 1)}{1 + \alpha_t (e^b - 1)} \big(v_t^{\mathrm{tag}} - v_t^{\mathrm{rest}}\big).
-\label{eq:perturbation}
-\end{equation}
-For a fixed finite bias \(b\) and bounded value vectors, the perturbation vanishes in two distinct regimes: as \(\alpha_t \to 0\), when the head allocates negligible attention to the tag and there is little conditioning signal to amplify, and as \(\alpha_t \to 1\), when its attention to the tag is already saturated. Presence guidance exhibits a limitation related to the first regime when the conditional predictions under \(x\) and \(\bar{x}\) are nearly identical, causing the contrastive term \(f_\theta(x, s_t) - f_\theta(\bar{x}, s_t)\) to approach zero. Both interventions therefore depend on the availability of an existing conditioning signal to amplify. Appendix~\ref{app:bound} further bounds the change in attention mass, and hence the head-level perturbation, as a function of \(b\).
-
-\paragraph{Geometry of the interventions.} Despite their shared contrastive structure, the two interventions differ in how they amplify conditioning. For \(b \geq 0\), the excited head output can equivalently be expressed as
-\begin{equation}
-\begin{aligned}
-\tilde{o}_t &= (1 - \eta_t)\, o_t + \eta_t\, v_t^{\mathrm{tag}},\\
-\eta_t &= \frac{\alpha_t (e^b - 1)}{1 + \alpha_t (e^b - 1)}.
-\end{aligned}
-\label{eq:interp}
-\end{equation}
-Since \(\eta_t \in [0, 1)\), attention excitation interpolates between the original head output and the tag-associated value aggregate. This reconciles Eqs.~\eqref{eq:relation} and~\eqref{eq:interp}: as \(o_t\) lies on the segment connecting \(v_t^{\mathrm{rest}}\) and \(v_t^{\mathrm{tag}}\), extrapolation away from the tag-excluded reference moves the head output toward \(v_t^{\mathrm{tag}}\) without extending beyond it.
-
-Presence guidance, in contrast, adds a scaled difference between conditional predictions in either log-probability or velocity space, without imposing an analogous interpolation constraint. In discrete generation, this can substantially amplify tokens with low absolute probabilities under both conditions when their likelihood ratios are sufficiently large.
-
-The interpolation property holds locally within an individual attention head at the current generation step. Its effects may propagate through subsequent transformer layers and cached representations, and therefore do not imply an equivalent bound on the resulting speech predictions.
-
 \subsection{Combined decoding rule}
 \label{sec:combined}
-Since presence guidance and attention excitation operate at different levels of the generation process, they can be applied jointly without modifying their respective formulations. Specifically, we first apply attention excitation to the forward pass conditioned on the tagged text \(x\), following Section~\ref{sec:excite}. We then use the resulting prediction in both the model's native decoding rule and the contrastive term of presence guidance.
-
-Let \(\tilde{f}_\theta(x, s_t)\) denote the conditional prediction obtained with attention excitation, including its effects carried over from earlier steps through cached representations, and \(\tilde{f}_{0,t}\) the corresponding native prediction, incorporating the model's existing guidance mechanism where applicable. The combined decoding rule is given by
+Although presence guidance and attention excitation operate at different levels of the generation process, they share a contrastive structure. Within an individual attention head, the additive bias shifts the head output \(o_t\) to \(\tilde{o}_t\), with
 \begin{equation}
-\hat{f}_t = \tilde{f}_{0,t} + \lambda\, h_t^{\mathrm{PG}} \big( \tilde{f}_\theta(x, s_t) - f_\theta(\bar{x}, s_t) \big).
+\tilde{o}_t - o_t = (\tilde{\alpha}_t - \alpha_t)\,\big(v_t^{\mathrm{tag}} - v_t^{\mathrm{rest}}\big),
+\label{eq:head-shift}
+\end{equation}
+where \(v_t^{\mathrm{tag}}\) and \(v_t^{\mathrm{rest}}\) denote the attention-weighted averages of the value vectors of the target tag and of the remaining positions. Attention excitation thus amplifies a contrast between the tag and the remaining context, analogous to that of presence guidance, but constructs its reference within each attention head rather than through an additional forward pass (Appendix~\ref{sec:relation}).
+
+Since the two interventions act at different levels, they can be applied jointly. We first apply attention excitation to the forward pass conditioned on the tagged text \(x\), and then use the resulting prediction in both the model's native decoding rule and the contrastive term of presence guidance. Let \(\tilde{f}_\theta(x, s_t)\) denote the conditional prediction obtained with attention excitation and \(\tilde{f}_{0,t}\) the corresponding native prediction. The combined decoding rule is given by
+\begin{equation}
+\hat{f}_t = \tilde{f}_{0,t} + \lambda\, h_t^{\mathrm{PG}} \big( \tilde{f}_\theta(x, s_t) - f_\theta(\bar{x}, s_t) \big),
 \label{eq:combined}
 \end{equation}
-The reference prediction \(f_\theta(\bar{x}, s_t)\) is computed without excitation, as the target tag is absent from \(\bar{x}\). Consequently, presence guidance reinforces the contrast induced by both the presence of the tag and the additional attention allocated to it. The two interventions retain their respective masks \(h_t^{\mathrm{PG}}\) and \(h_t^{\mathrm{AE}}\), allowing their activation schedules to differ according to Section~\ref{sec:window}.
-
-For discrete speech generation, the resulting scores are passed to the model's native sampling procedure. For continuous speech generation, the combined rule is applied whenever the solver evaluates the conditional velocity, with both predictions evaluated along the same latent trajectory. Setting \(b = 0\) recovers presence guidance alone, while setting \(\lambda = 0\) recovers attention excitation alone. Setting both to zero recovers the original decoding procedure. Algorithm~\ref{alg:decode} summarizes the overall framework.
+where the reference prediction \(f_\theta(\bar{x}, s_t)\) is computed without excitation, as the target tag is absent from \(\bar{x}\). Setting \(b = 0\) recovers presence guidance alone, setting \(\lambda = 0\) recovers attention excitation alone, and setting both to zero recovers the original decoding procedure. Algorithm~\ref{alg:decode} summarizes the overall framework.
 
 \begin{algorithm}[t]
 \caption{Localized NVV guidance during autoregressive decoding. The inner loop runs once per step for discrete tokens and once per solver evaluation for continuous patches.}
