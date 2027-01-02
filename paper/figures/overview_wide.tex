@@ -8,8 +8,9 @@
 % Font sizes are set explicitly, so the figure looks the same in the paper and in the standalone build:
 %   \fsh headings 9 pt bold, \fse the combined rule 8 pt, \fsn notes and labels 7 pt, \fsx example text 6 pt
 % Layout grid. Everything in a row is centred on one axis, and arrows stop 0.06 short of what they point to:
-%   \yT  tagged row      \yB  untagged row      \yG  guided prediction, midway between the two
-%   boxes (left, right): localization 2.85 / 6.14, excitation 6.34 / 10.06 (centre line 8.2), guidance 10.75 / 16.1
+%   \yT  tagged row      \yB  untagged row      \yP  excited attention and tagged prediction (\yT - 0.92)
+%   \yG  guided prediction, midway between \yP and \yB
+%   boxes (left, right): localization 2.85 / 6.14, excitation 6.34 / 10.06 (centre line 8.2), guidance 10.75 / 15.15
 \definecolor{barL}{HTML}{B5D2F3}
 \definecolor{barM}{HTML}{6AA5EA}
 \definecolor{barB}{HTML}{2A66B8}
@@ -24,7 +25,7 @@
   arr/.style={->, draw=ink2, line width=0.6pt},
   lab/.style={rotate=50, anchor=south west, inner sep=1pt, font=\fsx},
   stage/.style={draw=ink2!40, line width=0.5pt, fill=ink2!4, rounded corners=1.5pt}]
-\def\yT{-2.6}\def\yB{-5.5}\def\yG{-4.05}
+\def\yT{-2.6}\def\yB{-5.5}\def\yP{-3.52}\def\yG{-4.51}
 
 % \ovbars{x0}{axis}{heights}{highlighted bar}{its colour}: a bar chart centred on an axis (baseline 0.28 below it);
 % it spans x0-0.06 .. x0+1.32, is centred on x0+0.63, and its third bar (the tag) on x0+0.52
@@ -41,7 +42,7 @@
 % boxes first, so that everything else lies on top
 \draw[stage] (2.85,0.02) rectangle (6.14,{\yT-2.2});
 \draw[stage] (6.34,0.02) rectangle (10.06,{\yT-2.2});
-\draw[stage] (10.75,0.02) rectangle (16.1,{\yB-0.75});
+\draw[stage] (10.75,0.02) rectangle (15.15,{\yB-0.75});
 
 % ======================= inputs (outside the boxes) =======================
 \node[note, anchor=west] at (0,{\yT+0.68}) {tagged text $x$};
@@ -99,33 +100,34 @@
 \node[note] at (8.2,{\yT-1.82}) {$\tilde{\phi}_{tj} = \phi_{tj} + b\, h_t^{\mathrm{AE}}\, \mathds{1}[\, j \in \mathcal{J}_{\text{tag}} \,]$};
 
 % ======================= stage 3: presence guidance =======================
+% the tagged prediction sits on the axis of the excited attention (\yP), so the arrow between them is straight
 \node[head] at (10.95,-0.36) {Presence guidance};
-\node[inner sep=1pt, font=\fse] at (13.42,-1.1)
-  {$\hat{f}_t = \tilde{f}_{0,t} + \lambda\, h_t^{\mathrm{PG}} \big( \tilde{f}_\theta(x, s_t) - f_\theta(\bar{x}, s_t) \big)$};
+\node[inner sep=1pt, font=\fse, align=left] at (12.95,-1.35)
+  {$\hat{f}_t = \tilde{f}_{0,t}$\\[2pt]$\quad +\, \lambda\, h_t^{\mathrm{PG}} \big( \tilde{f}_\theta(x, s_t) - f_\theta(\bar{x}, s_t) \big)$};
 % the two predictions, one per branch
-\ovbars{11.0}{\yT}{0.2,0.3,0.16,0.46,0.12,0.16}{3}{barB}
-\node[note, anchor=south] at (11.63,{\yT+0.27}) {$\tilde{f}_\theta(x, s_t)$};
+\ovbars{11.0}{\yP}{0.2,0.3,0.16,0.46,0.12,0.16}{3}{barB}
+\node[note, anchor=south] at (11.63,{\yP+0.27}) {$\tilde{f}_\theta(x, s_t)$};
 \ovbars{11.0}{\yB}{0.26,0.34,0.22,0.08,0.18,0.22}{3}{barM}
 \node[note, anchor=south] at (11.63,{\yB+0.27}) {$f_\theta(\bar{x}, s_t)$};
 % both enter the combined rule: a brace over the two rows, pointing at the guided prediction
-\draw[decorate, decoration={brace, amplitude=4pt}, ink2, line width=0.6pt] (12.62,{\yT+0.45}) -- (12.62,{\yB-0.3});
-\draw[arr] (12.84,\yG) -- (13.72,\yG);
-\ovbars{13.84}{\yG}{0.16,0.22,0.1,0.7,0.07,0.12}{3}{barN}
-\node[note] at (14.47,{\yG-0.5}) {$\hat{f}_t$};
+\draw[decorate, decoration={brace, amplitude=4pt}, ink2, line width=0.6pt] (12.62,{\yP+0.45}) -- (12.62,{\yB-0.3});
+\draw[arr] (12.84,\yG) -- (13.48,\yG);
+\ovbars{13.6}{\yG}{0.16,0.22,0.1,0.7,0.07,0.12}{3}{barN}
+\node[note] at (14.23,{\yG-0.5}) {$\hat{f}_t$};
 
 % ======================= output (outside the boxes) =======================
-\draw[arr] (15.24,\yG) -- (17.2,\yG);
-\node[note, anchor=south, align=center] at (16.7,{\yG+0.04}) {sampling\\[-1pt]or solver};
-\fill[ink2!22] (17.32,{\yG+0.11}) rectangle ++(0.22,-0.22);
-\draw[barB, line width=0.9pt] (17.29,{\yG+0.14}) rectangle ++(0.28,-0.28);
-\node[note, anchor=west] at (17.62,\yG) {$y_t$};
-\node[note, align=center] at (17.43,{\yG-0.55}) {next speech unit,\\[-1pt]appended to $y_{<t}$};
+\draw[arr] (15.0,\yG) -- (16.3,\yG);
+\node[note, anchor=south, align=center] at (15.78,{\yG+0.04}) {sampling\\[-1pt]or solver};
+\fill[ink2!22] (16.42,{\yG+0.11}) rectangle ++(0.22,-0.22);
+\draw[barB, line width=0.9pt] (16.39,{\yG+0.14}) rectangle ++(0.28,-0.28);
+\node[note, anchor=west] at (16.72,\yG) {$y_t$};
+\node[note, align=center] at (16.53,{\yG-0.55}) {next speech unit,\\[-1pt]appended to $y_{<t}$};
 
 % ======================= flow =======================
 % tagged branch: inputs -> current step -> the bias -> excited attention -> tagged prediction
 \draw[arr] (2.55,\yT) -- (3.2,\yT);
 \draw[arr] (5.36,\yT) -- (8.01,\yT);
-\draw[arr, rounded corners=2pt] (8.97,{\yT-0.92}) -- (10.52,{\yT-0.92}) -- (10.52,\yT) -- (10.88,\yT);
+\draw[arr] (8.97,\yP) -- (10.88,\yP);
 % untagged branch: the same model, without the tag and without any intervention; it passes under stages 1 and 2
 \draw[arr, draw=navy] (2.55,\yB) -- (10.88,\yB);
 \node[note, anchor=south, inner sep=2pt] at (6.7,\yB) {untagged branch: the same model, with no intervention};
