@@ -22,9 +22,9 @@
 % one box per stage, drawn first so that everything else lies on top. Stages 1 and 3 span both rows;
 % stage 2 spans only the tagged row, so the untagged branch passes under it
 \tikzset{stage/.style={draw=ink2!40, line width=0.5pt, fill=ink2!4, rounded corners=1.5pt}}
-\draw[stage] (-0.18,0.02) rectangle (5.62,{\yB-0.62});
-\draw[stage] (5.82,0.02) rectangle (9.86,{\yT-2.08});
-\draw[stage] (10.14,0.02) rectangle (16.2,{\yB-0.62});
+\draw[stage] (-0.18,0.02) rectangle (6.07,{\yB-0.62});
+\draw[stage] (6.27,0.02) rectangle (10.31,{\yT-2.08});
+\draw[stage] (10.59,0.02) rectangle (16.65,{\yB-0.62});
 
 % \ovbars{x0}{axis}{heights}{highlighted bar}{its colour}: a bar chart centred on an axis (baseline 0.28 below it);
 % it spans x0-0.06 .. x0+1.32, is centred on x0+0.63, and its third bar (the tag) on x0+0.52
@@ -40,17 +40,17 @@
 \ovhead{0}{5.5}{Localization}
 % inputs of the tagged branch, around the tagged axis
 \node[note, anchor=west] at (0,{\yT+0.6}) {tagged text $x$};
-\node[anchor=west, inner sep=0pt, font=\tiny] at (0.03,{\yT+0.3}) {that? {\color{barB}\texttt{[laugh]}} That's};
+\node[anchor=west, inner sep=0pt, font=\tiny] at (0.03,{\yT+0.3}) {\ldots{} that? {\color{barB}\texttt{[laugh]}} That's \ldots};
 \node[note, anchor=west] at (0,{\yT-0.14}) {generated speech $y_{<t}$};
 \foreach \k in {0,...,4}{
   \fill[ink2!22] ({0.03+\k*0.27},{\yT-0.36}) rectangle ++(0.2,-0.2);
   \draw[ink2!60, line width=0.4pt] ({0.03+\k*0.27},{\yT-0.36}) rectangle ++(0.2,-0.2);}
 % inputs of the untagged branch, around the untagged axis
 \node[note, anchor=west] at (0,{\yB+0.3}) {untagged text $\bar{x}$};
-\node[anchor=west, inner sep=0pt, font=\tiny] at (0.03,\yB) {that? That's};
+\node[anchor=west, inner sep=0pt, font=\tiny] at (0.03,\yB) {\ldots{} that? That's \ldots};
 \node[note, anchor=west] at (0,{\yB-0.32}) {and the same speech $y_{<t}$};
 % attention of the steps generated so far (rows 0-4); the current step (row 4) lies on the tagged axis
-\def\lx{2.45}\def\cw{0.32}\def\rh{0.2}\pgfmathsetmacro{\gy}{\yT+4.5*\rh}
+\def\lx{2.9}\def\cw{0.32}\def\rh{0.2}\pgfmathsetmacro{\gy}{\yT+4.5*\rh}
 \foreach \r in {0,...,4}{
   \foreach \c in {0,...,4}{
     \pgfmathsetmacro{\a}{{0,0.3,0.8,1.2,2}[\r]}
@@ -78,6 +78,8 @@
 \draw[ink, line width=0.5pt] ({\lx+0.014},{\yT-0.986}) rectangle ++(0.292,-0.172);
 \node[note, anchor=west] at ({\lx+0.36},{\yT-1.07}) {read position $r_t$};
 
+% stages 2 and 3 are drawn 0.45 to the right of the coordinates below
+\begin{scope}[xshift=0.45cm]
 % ======================= stage 2: attention excitation =======================
 % vertical, on the centre line of the stage (x = 7.9): native attention above the tagged axis, excited below it
 \ovhead{6.0}{4.0}{Attention excitation}
@@ -112,12 +114,14 @@
 \node[font=\tiny, inner sep=1pt, anchor=west] at (15.39,\yG) {$y_t$};
 \node[note, align=center] at (15.22,{\yG-0.5}) {next speech unit,\\[-1pt]appended to $y_{<t}$};
 
+\end{scope}
+
 % ======================= flow =======================
 % tagged branch: inputs -> current step -> the bias -> excited attention -> tagged prediction
-\draw[arr] (1.86,\yT) -- (2.2,\yT);
-\draw[arr] (4.3,\yT) -- (7.71,\yT);
-\draw[arr, rounded corners=2pt] (8.67,{\yT-0.9}) -- (10.0,{\yT-0.9}) -- (10.0,\yT) -- (10.3,\yT);
+\draw[arr] (2.36,\yT) -- (2.66,\yT);
+\draw[arr] (4.75,\yT) -- (8.16,\yT);
+\draw[arr, rounded corners=2pt] (9.12,{\yT-0.9}) -- (10.45,{\yT-0.9}) -- (10.45,\yT) -- (10.75,\yT);
 % untagged branch: the same model, without the tag and without any intervention; it bypasses stage 2
-\draw[arr, draw=navy] (1.45,\yB) -- (10.3,\yB);
-\node[note, anchor=south, inner sep=2pt] at (5.9,\yB) {untagged branch: the same model, with no intervention};
+\draw[arr, draw=navy] (1.95,\yB) -- (10.75,\yB);
+\node[note, anchor=south, inner sep=2pt] at (6.35,\yB) {untagged branch: the same model, with no intervention};
 \end{tikzpicture}
