@@ -49,7 +49,7 @@
 
 \section{Contrastive interpretation of attention excitation}
 \label{sec:relation}
-Although presence guidance and attention excitation operate at different levels of the generation process, both admit a common contrastive formulation. We establish this relationship by examining the effect of the additive attention bias on an individual attention head at an active decoding step \(t\), holding its query, keys, and values fixed.
+Although attention excitation and presence guidance operate at different levels of the generation process, both admit a common contrastive formulation. We establish this relationship by examining the effect of the additive attention bias on an individual attention head at an active decoding step \(t\), holding its query, keys, and values fixed.
 
 \paragraph{Implicit contrastive guidance.} Let \(v_t^{\mathrm{tag}}\) and \(v_t^{\mathrm{rest}}\) denote the attention-weighted averages of the value vectors associated with the target tag and all remaining accessible positions, respectively, normalized within each group. Since attention excitation preserves the relative attention weights within each group (Section~\ref{sec:excite}), the original and excited head outputs decompose as
 \begin{equation}
