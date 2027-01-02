@@ -46,9 +46,12 @@
   \fill[ink2!22] ({0.03+\k*0.27},{\yT-0.36}) rectangle ++(0.2,-0.2);
   \draw[ink2!60, line width=0.4pt] ({0.03+\k*0.27},{\yT-0.36}) rectangle ++(0.2,-0.2);}
 % inputs of the untagged branch, around the untagged axis
-\node[note, anchor=west] at (0,{\yB+0.3}) {untagged text $\bar{x}$};
-\node[anchor=west, inner sep=0pt, font=\tiny] at (0.03,\yB) {\itshape \ldots{} that? That's \ldots};
-\node[note, anchor=west] at (0,{\yB-0.32}) {and the same speech $y_{<t}$};
+\node[note, anchor=west] at (0,{\yB+0.6}) {untagged text $\bar{x}$};
+\node[anchor=west, inner sep=0pt, font=\tiny] at (0.03,{\yB+0.3}) {\itshape \ldots{} that? That's \ldots};
+\node[note, anchor=west] at (0,{\yB-0.14}) {generated speech $y_{<t}$};
+\foreach \k in {0,...,4}{
+  \fill[ink2!22] ({0.03+\k*0.27},{\yB-0.36}) rectangle ++(0.2,-0.2);
+  \draw[ink2!60, line width=0.4pt] ({0.03+\k*0.27},{\yB-0.36}) rectangle ++(0.2,-0.2);}
 % attention of the steps generated so far (rows 0-4); the current step (row 4) lies on the tagged axis
 \def\lx{2.9}\def\cw{0.32}\def\rh{0.2}\pgfmathsetmacro{\gy}{\yT+4.5*\rh}
 \foreach \r in {0,...,4}{
@@ -122,6 +125,6 @@
 \draw[arr] (4.75,\yT) -- (8.16,\yT);
 \draw[arr, rounded corners=2pt] (9.12,{\yT-0.9}) -- (10.45,{\yT-0.9}) -- (10.45,\yT) -- (10.75,\yT);
 % untagged branch: the same model, without the tag and without any intervention; it bypasses stage 2
-\draw[arr, draw=navy] (1.95,\yB) -- (10.75,\yB);
+\draw[arr, draw=navy] (2.36,\yB) -- (10.75,\yB);
 \node[note, anchor=south, inner sep=2pt] at (6.35,\yB) {untagged branch: the same model, with no intervention};
 \end{tikzpicture}
