@@ -18,7 +18,7 @@
 
 \paragraph{Solver initialization in VoxCPM2-NVV.} The native solver sets the velocity to zero at the first of its 10 steps, without evaluating the model. Presence guidance leaves this step unchanged and applies to the remaining nine.
 
-\paragraph{Scope of attention excitation.} The bias applies to every layer and head of the Qwen2 language model in CosyVoice~2, of the GPT-2 model in Chatterbox Turbo, and of the first language model (\texttt{base\_lm}) in VoxCPM2-NVV. The second language model of VoxCPM2-NVV (\texttt{residual\_lm}), which receives the text through the outputs of the first, and its flow-matching decoder are not biased directly. Localization restricts the direct application of the bias to the window, while its effects may propagate to subsequent generation steps through cached representations and the generated speech history.
+\paragraph{Scope of attention excitation.} The bias applies to every layer and head of the Qwen2 language model in CosyVoice~2, of the GPT-2 model in Chatterbox Turbo, and of the first language model (\texttt{base\_lm}) in VoxCPM2-NVV. The second language model of VoxCPM2-NVV (\texttt{residual\_lm}), which receives the text through the outputs of the first, and its flow-matching decoder are not biased directly. Localization restricts the direct application of the bias to the window, while its effects may propagate to subsequent decoding steps through cached representations and the generated speech history.
 
 \paragraph{Effect of excitation on the read position.} Although alignment is estimated from pre-bias attention scores within each selected layer, excitation may indirectly influence subsequent alignment estimates through preceding layers and cached representations.
 
@@ -49,7 +49,7 @@
 
 \section{Contrastive interpretation of attention excitation}
 \label{sec:relation}
-Although presence guidance and attention excitation operate at different levels of the generation process, both admit a common contrastive formulation. We establish this relationship by examining the effect of the additive attention bias on an individual attention head at an active autoregressive step \(t\), holding its query, keys, and values fixed.
+Although presence guidance and attention excitation operate at different levels of the generation process, both admit a common contrastive formulation. We establish this relationship by examining the effect of the additive attention bias on an individual attention head at an active decoding step \(t\), holding its query, keys, and values fixed.
 
 \paragraph{Implicit contrastive guidance.} Let \(v_t^{\mathrm{tag}}\) and \(v_t^{\mathrm{rest}}\) denote the attention-weighted averages of the value vectors associated with the target tag and all remaining accessible positions, respectively, normalized within each group. Since attention excitation preserves the relative attention weights within each group (Section~\ref{sec:excite}), the original and excited head outputs decompose as
 \begin{equation}
@@ -88,7 +88,7 @@ Since \(\eta_t \in [0, 1)\), attention excitation interpolates between the origi
 
 Presence guidance, in contrast, adds a scaled difference between conditional predictions in either log-probability or velocity space, without imposing an analogous interpolation constraint. In discrete generation, this can substantially amplify tokens with low absolute probabilities under both conditions when their likelihood ratios are sufficiently large.
 
-The interpolation property holds locally within an individual attention head at the current generation step. Its effects may propagate through subsequent transformer layers and cached representations, and therefore do not imply an equivalent bound on the resulting speech predictions.
+The interpolation property holds locally within an individual attention head at the current decoding step. Its effects may propagate through subsequent transformer layers and cached representations, and therefore do not imply an equivalent bound on the resulting speech predictions.
 
 \paragraph{Bound on the head-level perturbation.}\phantomsection\label{app:bound} We characterize the largest change that attention excitation can induce in the attention mass of a single head, under the assumptions above. From Eq.~\eqref{eq:excite-mass},
 \begin{equation}

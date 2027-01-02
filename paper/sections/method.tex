@@ -10,18 +10,18 @@ Drawing on the observations in Section~\ref{sec:background}, we propose LACE-NV,
   \label{fig:overview}
 \end{figure}
 
-\subsection{Intervention localization and scheduling}
+\subsection{Intervention localization}
 \label{sec:window}
 An NVV typically occupies a short temporal region of an utterance, encompassing the vocalization itself and its transitions to neighboring words. To concentrate the influence of guidance around the target vocalization while limiting changes to the surrounding speech, we dynamically localize both interventions, exploiting the approximately monotonic alignment between text and speech in autoregressive TTS \citep{tachibana2018guided,ghosh2026magpielf} to estimate the current text position as generation progresses.
 
-\paragraph{Attention-based alignment.} Let \(\mathcal{J}\) denote the set of target text positions and \(\mathcal{H}\) a set of layer--head pairs selected according to the monotonicity of their attention trajectories. At autoregressive step \(t\), we estimate the model's current read position as
+\paragraph{Attention-based alignment.} Let \(\mathcal{J}\) denote the set of positions of the input text \(x\) and \(\mathcal{H}\) a set of layer--head pairs selected according to the monotonicity of their attention trajectories. At decoding step \(t\), we estimate the model's current read position as
 \begin{equation}
 r_t = \operatorname*{arg\,max}_{j \in \mathcal{J}}\, \big(\kappa * \hat{a}_t\big)_j,
 \label{eq:read-pos}
 \end{equation}
 where \(\hat{a}_t\) denotes the attention distribution averaged over \(\mathcal{H}\), with each head normalized over \(\mathcal{J}\), and \(\kappa\) is a three-token box filter that smooths local fluctuations in attention. We obtain these distributions from the attention scores prior to applying the excitation bias within each selected head. The head selection procedure is detailed in Appendix~\ref{app:window}.
 
-\paragraph{Intervention window.} Since the influence of an NVV tag is not confined to the steps at which the read position coincides with the tag itself, we define a localization window spanning the words immediately preceding and following the target tag, expanded by a margin of \(\delta\) text tokens to accommodate alignment uncertainty. Let \(j_s\) denote the beginning of the preceding word and \(j_e\) the exclusive end of the following word in \(x\). For each intervention \(m \in \{\mathrm{PG}, \mathrm{AE}\}\), we determine its activation at generation step \(t\) through a binary mask
+\paragraph{Intervention window.} Since the influence of an NVV tag is not confined to the steps at which the read position coincides with the tag itself, we define a localization window spanning the words immediately preceding and following the target tag, expanded by a margin of \(\delta\) text tokens to accommodate alignment uncertainty. Let \(j_s\) denote the beginning of the preceding word and \(j_e\) the exclusive end of the following word in \(x\). For each intervention \(m \in \{\mathrm{PG}, \mathrm{AE}\}\), we determine its activation at decoding step \(t\) through a binary mask
 \begin{equation}
 h_t^{m} = \ind\big[\, j_s - \delta \leq r_{t-\Delta_m} < j_e + \delta \,\big],
 \label{eq:mask}
@@ -34,7 +34,7 @@ This formulation accommodates both discrete speech tokens and continuous latent 
 \label{sec:presence}
 Drawing on context-aware decoding \citep{shi2024cad}, we formulate presence guidance as a contrastive intervention that amplifies the influence of the target NVV tag on speech generation. Specifically, we contrast the model's predictions conditioned on the tagged input \(x\) and its untagged counterpart \(\bar{x}\), while maintaining the same generation state. Unlike conventional classifier-free guidance (CFG; \citealp{ho2022cfg}), which contrasts conditional and unconditional predictions, presence guidance retains the surrounding linguistic context in both branches, allowing the intervention to target the contribution of the NVV tag.
 
-We define the guided prediction at autoregressive step \(t\) as
+We define the guided prediction at decoding step \(t\) as
 \begin{equation}
 \hat{f}_t = f_{0,t} + \lambda\, h_t^{\mathrm{PG}} \big( f_\theta(x, s_t) - f_\theta(\bar{x}, s_t) \big),
 \label{eq:presence}
@@ -52,9 +52,9 @@ where \(p_{0,t}\) denotes the native distribution. Presence guidance thus prefer
 
 \subsection{Attention excitation}
 \label{sec:excite}
-While presence guidance reinforces NVV conditioning at the prediction level, attention excitation directly modulates the allocation of attention to the target tag within the autoregressive backbone. Since the tag influences speech generation through attention, reinforcing this pathway offers a complementary point of intervention. Building on prior work in attention steering \citep{zhang2024pasta}, we adopt the additive attention bias of InstABoost \citep{guardieiro2025instaboost} and restrict its application to the target region through the localization mechanism introduced in Section~\ref{sec:window}.
+While presence guidance reinforces NVV conditioning at the prediction level, attention excitation directly modulates the allocation of attention to the target tag within the autoregressive backbone. Building on prior work in attention steering \citep{zhang2024pasta}, we adopt the additive attention bias of InstABoost \citep{guardieiro2025instaboost} and restrict its application to the intervention window.
 
-Let \(\phi_{tj}\) denote the pre-softmax attention score from the speech query at autoregressive step \(t\) to position \(j\), suppressing layer and head indices for clarity. We modify the attention scores as follows:
+Let \(\phi_{tj}\) denote the pre-softmax attention score from the speech query at decoding step \(t\) to position \(j\), suppressing layer and head indices for clarity. We modify the attention scores as follows:
 \begin{equation}
 \tilde{\phi}_{tj} = \phi_{tj} + b\, h_t^{\mathrm{AE}}\, \ind[\, j \in \Ttag \,],
 \label{eq:excite}
@@ -66,10 +66,6 @@ where \(b \geq 0\) controls the excitation strength. For an active intervention 
 \end{equation}
 Consequently, attention excitation multiplies the odds of attending to the target tag by \(e^b\) while preserving the relative attention weights within the tag and non-tag groups.
 
-We apply excitation across all layers and attention heads of the autoregressive language model encoding the input text, exclusively within the tagged branch. Attention excitation can be implemented through an additive attention mask and requires neither gradient-based optimization nor additional forward passes.
-
-\subsection{Combined decoding rule}
-\label{sec:combined}
 Although presence guidance and attention excitation operate at different levels of the generation process, they share a contrastive structure. Within an individual attention head, the additive bias shifts the head output \(o_t\) to \(\tilde{o}_t\), with
 \begin{equation}
 \tilde{o}_t - o_t = (\tilde{\alpha}_t - \alpha_t)\,\big(v_t^{\mathrm{tag}} - v_t^{\mathrm{rest}}\big),
@@ -77,6 +73,10 @@ Although presence guidance and attention excitation operate at different levels 
 \end{equation}
 where \(v_t^{\mathrm{tag}}\) and \(v_t^{\mathrm{rest}}\) denote the attention-weighted averages of the value vectors of the target tag and of the remaining positions. Attention excitation thus amplifies a contrast between the tag and the remaining context, analogous to that of presence guidance, but constructs its reference within each attention head rather than through an additional forward pass (Appendix~\ref{sec:relation}).
 
+We apply excitation across all layers and attention heads of the autoregressive language model encoding the input text, exclusively within the tagged branch. Attention excitation can be implemented through an additive attention mask and requires neither gradient-based optimization nor additional forward passes.
+
+\subsection{Combined decoding rule}
+\label{sec:combined}
 Since the two interventions act at different levels, they can be applied jointly. We first apply attention excitation to the forward pass conditioned on the tagged text \(x\), and then use the resulting prediction in both the model's native decoding rule and the contrastive term of presence guidance. Let \(\tilde{f}_\theta(x, s_t)\) denote the conditional prediction obtained with attention excitation and \(\tilde{f}_{0,t}\) the corresponding native prediction. The combined decoding rule is given by
 \begin{equation}
 \hat{f}_t = \tilde{f}_{0,t} + \lambda\, h_t^{\mathrm{PG}} \big( \tilde{f}_\theta(x, s_t) - f_\theta(\bar{x}, s_t) \big),
