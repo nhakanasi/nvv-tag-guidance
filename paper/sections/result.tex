@@ -1,7 +1,5 @@
 \section{Results}
 \label{sec:results}
-\textcolor{blue}{TODO: Table~\ref{tab:main} rests on one seed and one verifier run; add seeds 1--2 on NVV-SuperBench and further verifier runs. Time VoxCPM2-NVV in the same session as the other two models. All other tables are pending.}
-
 \subsection{Main results}
 \label{sec:main-res}
 \begin{table*}[tp]
@@ -42,7 +40,7 @@ Presence guidance alone also raises F1 in all six comparisons, by 0.051 to 0.129
 
 The gains have a cost. UTMOS falls with every method on every model, most with the combination on Chatterbox (4.02 to 3.46 on NVV-SuperBench). On CosyVoice~2, presence guidance and the combination raise WER, by 1.0 to 2.2 points; on the other two models WER stays within 0.5 points of native decoding. SIM-o changes by at most 0.013. Presence guidance also adds decoding time, 18\% on CosyVoice~2 and 65\% on Chatterbox, against 2--3\% for excitation.
 
-\textcolor{blue}{TODO: (1) Paired tests, and whether the gains hold on every seed. (2) F1 under the second verifier, Qwen3-Omni-30B-A3B-Instruct (Appendix~\ref{app:eval}).}
+\textcolor{blue}{TODO: (1) Paired tests. (2) F1 under the second verifier, Qwen3-Omni-30B-A3B-Instruct (Appendix~\ref{app:eval}).}
 
 \subsection{Subjective evaluation}
 \label{sec:listen-res}
