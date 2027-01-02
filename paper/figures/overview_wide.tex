@@ -19,10 +19,10 @@
   lab/.style={rotate=50, anchor=south west, inner sep=1pt, font=\tiny}]
 \def\yT{-2.5}\def\yB{-5.2}\def\yG{-3.85}
 
-% one box per stage, drawn first so that everything else lies on top. Stages 1 and 3 span both rows;
-% stage 2 spans only the tagged row, so the untagged branch passes under it
+% one box per stage, drawn first so that everything else lies on top. The inputs stand outside, on the left.
+% Stages 1 and 2 span only the tagged row, so the untagged branch passes under them; stage 3 spans both rows
 \tikzset{stage/.style={draw=ink2!40, line width=0.5pt, fill=ink2!4, rounded corners=1.5pt}}
-\draw[stage] (-0.18,0.02) rectangle (6.07,{\yB-0.62});
+\draw[stage] (2.5,0.02) rectangle (6.07,{\yT-2.08});
 \draw[stage] (6.27,0.02) rectangle (10.31,{\yT-2.08});
 \draw[stage] (10.59,0.02) rectangle (16.65,{\yB-0.62});
 
@@ -37,7 +37,7 @@
 \def\ovhead#1#2#3{\node[head] at (#1,-0.32) {#3};}
 
 % ======================= stage 1: localization (and the inputs) =======================
-\ovhead{0}{5.5}{Localization}
+\ovhead{2.68}{3.4}{Localization}
 % inputs of the tagged branch, around the tagged axis
 \node[note, anchor=west] at (0,{\yT+0.6}) {tagged text $x$};
 \node[anchor=west, inner sep=0pt, font=\tiny] at (0.03,{\yT+0.3}) {\ldots{} that? {\color{barB}\texttt{[laugh]}} That's \ldots};
