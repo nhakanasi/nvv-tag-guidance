@@ -123,4 +123,11 @@ The gains have a cost. UTMOS falls with every method on every model, most with t
 \label{sec:gains}
 \label{sec:why}
 \label{sec:neglect}
-\textcolor{blue}{TODO: From the per-utterance outcomes (hit, off, other, none; in the text): which misses each method turns into hits (sound misplaced or absent), and the unrequested sounds it adds. The attention example figure, with the time the read position stays near the tag under excitation (CosyVoice~2: median 32.5 to 43 steps for laughter, 22 to 23 over all eight tags).}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/fig_attention_layers.pdf}
+  \caption{Effect of attention excitation (\(b = 2\)) on CosyVoice~2. (a) One laughter utterance in three layers of the language model (numbered from 0; layer 11 is one of the two layers used to estimate the read position). Rows are words and columns are 0.24\,s of speech; shading is the word's share of the layer's attention on the text, averaged over heads. Top: native decoding. Middle: with excitation, the model's attention before the bias is added. Bottom: with excitation, the attention as used, in which the tag's row is raised directly by the bias. The utterance is the one whose change in time near the tag is closest to the median. (b) Median number of decoding steps at which the read position is within one text token of the tag, over the 50 laughter utterances and over all 400.}
+  \label{fig:attention-layers}
+\end{figure}
+
+\textcolor{blue}{TODO: From the per-utterance outcomes (hit, off, other, none; in the text): which misses each method turns into hits (sound misplaced or absent), and the unrequested sounds it adds. Discuss Figure~\ref{fig:attention-layers}: with excitation the read position stays near the tag longer for laughter (median 32.5 to 43 steps, longer in 38 of 50 utterances) but not for the other seven tags (21 to 21); the added steps fall on the token after the tag, and the model's own attention to the tag, without the bias, is unchanged.}
