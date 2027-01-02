@@ -25,8 +25,6 @@ To unify both representations, we denote the conditional prediction by \(f_\thet
 
 \subsection{Local influence of NVV tags}
 \label{sec:tag-influence}
-\textcolor{blue}{TODO: cross-seed analysis on the three models (how often the same utterance is realized under one seed and missed under another), as the first observation motivating decoding-time intervention.}
-
 We first investigate where an NVV tag affects speech generation and what this effect favors. We examine CosyVoice~2 \citep{du2024cosyvoice2} on 400 English utterances from NVV-SuperBench \citep{xue2026nvvsuperbench}, covering eight NVV categories with 50 utterances each. For each utterance, we generate speech with the model's native decoding procedure and replay the generated speech tokens under both the original text \(x\) and its untagged counterpart \(\bar{x}\), so that the two conditions share an identical speech history. At each decoding step, we estimate the model's current read position \(r_t\) as the text position receiving the highest attention from a set of alignment heads, using the tagged input for both conditions. \textcolor{blue}{TODO: the same diagnostics on Chatterbox Turbo and VoxCPM2-NVV; on VoxCPM2-NVV, which has no speech tokens, measure locality on the velocity difference.}
 
 \begin{figure}[t]
