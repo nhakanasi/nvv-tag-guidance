@@ -1,12 +1,13 @@
-% Overview figure, two columns wide, read left to right. Two rows: the tagged branch (top), where both
-% interventions act, and the untagged branch (bottom), the same model without the tag.
+% Overview figure, two columns wide, read left to right, in three stages:
+%   1. inputs and localization   2. attention excitation   3. presence guidance (with the combined rule)
+% Two rows: the tagged branch (top), where both interventions act, and the untagged branch (bottom),
+% the same model without the tag, which bypasses stage 2.
 % Plain styling: blues for attention and bar charts, wgreen for the window, bgreen for the excitation bias,
 % navy for the untagged branch, ink / ink2 for everything else, on white.
 %
 % Layout grid. Everything in a row is centred on one axis, and arrows stop 0.06 short of what they point to:
 %   \yT  tagged row      \yB  untagged row      \yG  guided prediction, midway between the two
-%   columns (left edge, width): inputs 0 / 2.3, localization 2.7 / 3.05, excitation 6.4 / 3.26,
-%   presence guidance 10.1 / 2.45, combined decoding 13.1 / 2.95
+%   stages (left edge, width): 1 at 0 / 5.5, 2 at 5.9 / 4.0 (centre line 7.9), 3 at 10.3 / 5.8
 \definecolor{barL}{HTML}{B5D2F3}
 \definecolor{barM}{HTML}{6AA5EA}
 \definecolor{barB}{HTML}{2A66B8}
@@ -19,33 +20,30 @@
 \def\yT{-2.5}\def\yB{-5.2}\def\yG{-3.85}
 
 % \ovbars{x0}{axis}{heights}{highlighted bar}{its colour}: a bar chart centred on an axis (baseline 0.28 below it);
-% it spans x0-0.06 .. x0+1.32
+% it spans x0-0.06 .. x0+1.32, is centred on x0+0.63, and its third bar (the tag) on x0+0.52
 \def\ovbars#1#2#3#4#5{%
   \foreach \h [count=\k from 0] in {#3}{
     \ifnum\k=#4 \def\bc{#5}\else\def\bc{barL}\fi
     \fill[\bc] ({#1+\k*0.22},{#2-0.28}) rectangle ++(0.16,\h);}
   \draw[ink2, line width=0.4pt] ({#1-0.06},{#2-0.28}) -- ++(1.38,0);}
-% \ovhead{x}{width}{title}: a column header with a rule under it
+% \ovhead{x}{width}{title}: a stage header with a rule under it
 \def\ovhead#1#2#3{\node[head] at (#1,-0.3) {#3}; \draw[ink2, line width=0.4pt] (#1,-0.52) -- ++(#2,0);}
 
-% ================= inputs: the text and the speech generated so far =================
-\ovhead{0}{2.3}{Inputs at step $t$}
+% ======================= stage 1: inputs and localization =======================
+\ovhead{0}{5.5}{Inputs and localization}
+% inputs of the tagged branch, around the tagged axis
 \node[note, anchor=west] at (0,{\yT+0.6}) {tagged text $x$};
-\node[anchor=west, inner sep=0pt, font=\tiny] at (0.05,{\yT+0.3}) {\ldots{} that? {\color{barB}\texttt{[laugh]}} That's \ldots};
+\node[anchor=west, inner sep=0pt, font=\tiny] at (0.03,{\yT+0.3}) {that? {\color{barB}\texttt{[laugh]}} That's};
 \node[note, anchor=west] at (0,{\yT-0.14}) {generated speech $y_{<t}$};
 \foreach \k in {0,...,4}{
-  \fill[ink2!22] ({0.05+\k*0.27},{\yT-0.36}) rectangle ++(0.2,-0.2);
-  \draw[ink2!60, line width=0.4pt] ({0.05+\k*0.27},{\yT-0.36}) rectangle ++(0.2,-0.2);}
+  \fill[ink2!22] ({0.03+\k*0.27},{\yT-0.36}) rectangle ++(0.2,-0.2);
+  \draw[ink2!60, line width=0.4pt] ({0.03+\k*0.27},{\yT-0.36}) rectangle ++(0.2,-0.2);}
+% inputs of the untagged branch, around the untagged axis
 \node[note, anchor=west] at (0,{\yB+0.3}) {untagged text $\bar{x}$};
-\node[anchor=west, inner sep=0pt, font=\tiny] at (0.05,\yB) {\ldots{} that? That's \ldots};
+\node[anchor=west, inner sep=0pt, font=\tiny] at (0.03,\yB) {that? That's};
 \node[note, anchor=west] at (0,{\yB-0.32}) {and the same speech $y_{<t}$};
-
-% ================= localization: where the model is reading =================
-\begin{scope}[shift={(2.7,0)}]
-\ovhead{0}{3.05}{Localization}
-% the current step (row 4) lies on the tagged axis
-\def\lx{0.62}\def\cw{0.32}\def\rh{0.2}\pgfmathsetmacro{\gy}{\yT+4.5*\rh}
-% attention of the steps generated so far (rows 0-4); later steps do not exist yet
+% attention of the steps generated so far (rows 0-4); the current step (row 4) lies on the tagged axis
+\def\lx{2.45}\def\cw{0.32}\def\rh{0.2}\pgfmathsetmacro{\gy}{\yT+4.5*\rh}
 \foreach \r in {0,...,4}{
   \foreach \c in {0,...,4}{
     \pgfmathsetmacro{\a}{{0,0.3,0.8,1.2,2}[\r]}
@@ -65,57 +63,54 @@
 \foreach \w [count=\k from 0] in {believe,that?,,That's,ridiculous.}{
   \node[lab] at ({\lx+(\k+0.35)*\cw},{\gy+0.03}) {\w};}
 \node[lab, text=barB] at ({\lx+2.35*\cw},{\gy+0.03}) {\texttt{[laugh]}};
-\node[note, anchor=east] at ({\lx-0.06},\yT) {step $t$};
+\node[note, anchor=east] at ({\lx-0.06},\yT) {$t$};
 \draw[decorate, decoration={brace, amplitude=2.5pt}, wgreen, line width=0.7pt]
   ({\lx+5*\cw+0.1},{\gy-2*\rh}) -- ({\lx+5*\cw+0.1},{\gy-5*\rh});
-\node[anchor=west, inner sep=1pt, font=\tiny] at ({\lx+5*\cw+0.2},{\gy-3.5*\rh}) {window};
-\draw[ink, line width=0.5pt] (0.014,{\yT-0.986}) rectangle ++(0.292,-0.172);
-\node[note, anchor=west] at (0.36,{\yT-1.07}) {read position $r_t$};
-\end{scope}
+\node[anchor=south west, align=left, inner sep=1pt, font=\tiny] at ({\lx+5*\cw+0.22},{\yT+0.1})
+  {window:\\[1pt]$h_t^{\mathrm{AE}}, h_t^{\mathrm{PG}}{=}1$};
+\draw[ink, line width=0.5pt] ({\lx+0.014},{\yT-0.986}) rectangle ++(0.292,-0.172);
+\node[note, anchor=west] at ({\lx+0.36},{\yT-1.07}) {read position $r_t$};
 
-% ================= attention excitation =================
-% vertical, centred in its column (x = 8.03): native attention above the tagged axis, excited attention below it.
-% Charts start at x0 = 7.40, so they are centred on 8.03 and the tag's bar is centred on 7.92.
-\ovhead{6.4}{3.26}{Attention excitation}
-\node[note] at (8.03,{\yT+1.32}) {attention of step $t$ to the text};
-\ovbars{7.4}{\yT+0.85}{0.12,0.34,0.1,0.22,0.07,0.04}{2}{barB}
-\draw[arr] (7.92,{\yT+0.5}) -- (7.92,{\yT-0.5});
-\node[anchor=west, inner sep=2pt, font=\tiny] at (7.98,\yT) {$+\,b$ on the tag};
-\ovbars{7.4}{\yT-0.9}{0.09,0.24,0.1,0.16,0.05,0.03}{2}{barB}
-\fill[bgreen] ({7.4+2*0.22},{\yT-1.08}) rectangle ++(0.16,0.52);
-\node[font=\tiny, inner sep=1pt, text=barB] at (7.92,{\yT-1.34}) {\texttt{[laugh]}};
-\node[font=\tiny, inner sep=1pt] at (8.03,{\yT-1.78}) {$\tilde{\phi}_{tj} = \phi_{tj} + b\, h_t^{\mathrm{AE}}\, \mathds{1}[\, j \in \mathcal{J}_{\text{tag}} \,]$};
+% ======================= stage 2: attention excitation =======================
+% vertical, on the centre line of the stage (x = 7.9): native attention above the tagged axis, excited below it
+\ovhead{5.9}{4.0}{Attention excitation}
+\node[note] at (7.9,{\yT+1.32}) {attention of step $t$ to the text};
+\ovbars{7.27}{\yT+0.85}{0.12,0.34,0.1,0.22,0.07,0.04}{2}{barB}
+\draw[arr] (7.79,{\yT+0.5}) -- (7.79,{\yT-0.5});
+\node[anchor=west, inner sep=2pt, font=\tiny] at (7.85,\yT) {$+\,b$ on the tag};
+\ovbars{7.27}{\yT-0.9}{0.09,0.24,0.1,0.16,0.05,0.03}{2}{barB}
+\fill[bgreen] ({7.27+2*0.22},{\yT-1.08}) rectangle ++(0.16,0.52);
+\node[font=\tiny, inner sep=1pt, text=barB] at (7.79,{\yT-1.34}) {\texttt{[laugh]}};
+\node[font=\tiny, inner sep=1pt] at (7.9,{\yT-1.78}) {$\tilde{\phi}_{tj} = \phi_{tj} + b\, h_t^{\mathrm{AE}}\, \mathds{1}[\, j \in \mathcal{J}_{\text{tag}} \,]$};
 
-% ================= presence guidance and the combined rule =================
-\ovhead{10.1}{2.45}{Presence guidance}
-\ovhead{13.1}{2.95}{Combined decoding}
-\node[inner sep=1pt, font=\scriptsize] at (13.08,-1.1)
+% ======================= stage 3: presence guidance =======================
+\ovhead{10.3}{5.8}{Presence guidance}
+\node[inner sep=1pt, font=\scriptsize] at (13.2,-1.02)
   {$\hat{f}_t = \tilde{f}_{0,t} + \lambda\, h_t^{\mathrm{PG}} \big( \tilde{f}_\theta(x, s_t) - f_\theta(\bar{x}, s_t) \big)$};
-% the two predictions
-\ovbars{10.16}{\yT}{0.2,0.3,0.16,0.46,0.12,0.16}{3}{barB}
-\node[inner sep=1pt, font=\tiny, anchor=south] at (10.79,{\yT+0.27}) {$\tilde{f}_\theta(x, s_t)$};
-\ovbars{10.16}{\yB}{0.26,0.34,0.22,0.08,0.18,0.22}{3}{barM}
-\node[inner sep=1pt, font=\tiny, anchor=south] at (10.79,{\yB+0.27}) {$f_\theta(\bar{x}, s_t)$};
-% both predictions enter the combined rule: a brace over the two rows, pointing at the guided prediction
-\draw[decorate, decoration={brace, amplitude=4pt}, ink2, line width=0.6pt] (11.7,{\yT+0.45}) -- (11.7,{\yB-0.3});
+% the two predictions, one per branch
+\ovbars{10.42}{\yT}{0.2,0.3,0.16,0.46,0.12,0.16}{3}{barB}
+\node[inner sep=1pt, font=\tiny, anchor=south] at (11.05,{\yT+0.27}) {$\tilde{f}_\theta(x, s_t)$};
+\ovbars{10.42}{\yB}{0.26,0.34,0.22,0.08,0.18,0.22}{3}{barM}
+\node[inner sep=1pt, font=\tiny, anchor=south] at (11.05,{\yB+0.27}) {$f_\theta(\bar{x}, s_t)$};
+% both enter the combined rule: a brace over the two rows, pointing at the guided prediction
+\draw[decorate, decoration={brace, amplitude=4pt}, ink2, line width=0.6pt] (12.0,{\yT+0.45}) -- (12.0,{\yB-0.3});
+\draw[arr] (12.22,\yG) -- (13.0,\yG);
 % the guided prediction and the next speech unit
-\ovbars{13.4}{\yG}{0.16,0.22,0.1,0.7,0.07,0.12}{3}{barN}
-\draw[arr] (11.92,\yG) -- (13.28,\yG);
-\node[font=\tiny, inner sep=1pt] at (14.03,{\yG-0.46}) {$\hat{f}_t$};
-\draw[arr] (14.8,\yG) -- (15.31,\yG);
-\node[font=\tiny, inner sep=1pt, anchor=south, align=center] at (15.05,{\yG+0.04}) {sampling\\[-1pt]or solver};
-\fill[ink2!22] (15.4,{\yG+0.1}) rectangle ++(0.2,-0.2);
-\draw[barB, line width=0.9pt] (15.37,{\yG+0.13}) rectangle ++(0.26,-0.26);
-\node[font=\tiny, inner sep=1pt, anchor=west] at (15.67,\yG) {$y_t$};
-\node[note, align=center] at (15.5,{\yG-0.5}) {next speech unit,\\[-1pt]appended to $y_{<t}$};
+\ovbars{13.12}{\yG}{0.16,0.22,0.1,0.7,0.07,0.12}{3}{barN}
+\node[font=\tiny, inner sep=1pt] at (13.75,{\yG-0.46}) {$\hat{f}_t$};
+\draw[arr] (14.52,\yG) -- (15.03,\yG);
+\node[font=\tiny, inner sep=1pt, anchor=south, align=center] at (14.77,{\yG+0.04}) {sampling\\[-1pt]or solver};
+\fill[ink2!22] (15.12,{\yG+0.1}) rectangle ++(0.2,-0.2);
+\draw[barB, line width=0.9pt] (15.09,{\yG+0.13}) rectangle ++(0.26,-0.26);
+\node[font=\tiny, inner sep=1pt, anchor=west] at (15.39,\yG) {$y_t$};
+\node[note, align=center] at (15.22,{\yG-0.5}) {next speech unit,\\[-1pt]appended to $y_{<t}$};
 
-% ================= flow =================
-% tagged branch, on its axis
-\draw[arr] (2.38,\yT) -- (2.76,\yT);
-\draw[arr] (5.8,\yT) -- (7.84,\yT);
-\node[font=\tiny, inner sep=1pt, anchor=south] at (6.6,{\yT+0.04}) {$h_t^{\mathrm{AE}}$};
-\draw[arr, rounded corners=2pt] (8.8,{\yT-0.9}) -- (9.74,{\yT-0.9}) -- (9.74,\yT) -- (10.04,\yT);
-% untagged branch, on its axis: the same model, without the tag and without any intervention
-\draw[arr, draw=navy] (1.7,\yB) -- (10.04,\yB);
-\node[note, anchor=south, inner sep=2pt] at (6.0,\yB) {untagged branch: the same model, with no intervention};
+% ======================= flow =======================
+% tagged branch: inputs -> current step -> the bias -> excited attention -> tagged prediction
+\draw[arr] (1.86,\yT) -- (2.2,\yT);
+\draw[arr] (4.3,\yT) -- (7.71,\yT);
+\draw[arr, rounded corners=2pt] (8.67,{\yT-0.9}) -- (10.0,{\yT-0.9}) -- (10.0,\yT) -- (10.3,\yT);
+% untagged branch: the same model, without the tag and without any intervention; it bypasses stage 2
+\draw[arr, draw=navy] (1.45,\yB) -- (10.3,\yB);
+\node[note, anchor=south, inner sep=2pt] at (5.9,\yB) {untagged branch: the same model, with no intervention};
 \end{tikzpicture}
